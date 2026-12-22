@@ -39,6 +39,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 
 // Component Imports
 import PageHeader from '@components/dashboard/PageHeader'
+import TableMessage from '@components/dashboard/TableMessage'
 
 // Util Imports
 import { formatDay } from '@components/dashboard/format'
@@ -426,9 +427,11 @@ const CampaignListTable = () => {
                   <tbody>
                     <tr>
                       <td colSpan={table.getVisibleLeafColumns().length} className='text-center'>
-                        <Typography color='text.secondary' className='py-8'>
-                          No campaigns found. Create your first campaign to get started.
-                        </Typography>
+                        <TableMessage>
+                          <Typography color='text.secondary' className='py-8'>
+                            No campaigns found. Create your first campaign to get started.
+                          </Typography>
+                        </TableMessage>
                       </td>
                     </tr>
                   </tbody>

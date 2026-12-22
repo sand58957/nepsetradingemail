@@ -34,6 +34,7 @@ import Alert from '@mui/material/Alert'
 
 // Component Imports
 import PageHeader from '@components/dashboard/PageHeader'
+import TableMessage from '@components/dashboard/TableMessage'
 
 // Util Imports
 import { formatDay } from '@components/dashboard/format'
@@ -278,9 +279,11 @@ const UserListView = () => {
                   {users.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={6} align='center'>
-                        <Typography color='text.secondary' className='py-4'>
-                          No users found
-                        </Typography>
+                        <TableMessage>
+                          <Typography color='text.secondary' className='py-4'>
+                            No users found
+                          </Typography>
+                        </TableMessage>
                       </TableCell>
                     </TableRow>
                   ) : (

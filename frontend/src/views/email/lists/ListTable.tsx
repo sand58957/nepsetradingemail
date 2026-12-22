@@ -42,6 +42,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 
 // Component Imports
 import PageHeader from '@components/dashboard/PageHeader'
+import TableMessage from '@components/dashboard/TableMessage'
 
 // Util Imports
 import { formatDay } from '@components/dashboard/format'
@@ -374,7 +375,7 @@ const ListTable = () => {
                   <tbody>
                     <tr>
                       <td colSpan={table.getVisibleLeafColumns().length} className='text-center'>
-                        No lists found
+                        <TableMessage>No lists found</TableMessage>
                       </td>
                     </tr>
                   </tbody>

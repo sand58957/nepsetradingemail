@@ -24,6 +24,7 @@ import Divider from '@mui/material/Divider'
 // Component Imports
 import PageHeader from '@components/dashboard/PageHeader'
 import StatStrip from '@components/dashboard/StatStrip'
+import TableMessage from '@components/dashboard/TableMessage'
 import { formatCount } from '@components/dashboard/format'
 
 import { blogService } from '@/services/blog'
@@ -135,7 +136,9 @@ const BlogAnalytics = () => {
                     {topPosts.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={5} align='center'>
-                          <Typography color='text.secondary'>No posts yet</Typography>
+                          <TableMessage>
+                            <Typography color='text.secondary'>No posts yet</Typography>
+                          </TableMessage>
                         </TableCell>
                       </TableRow>
                     ) : (

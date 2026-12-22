@@ -59,6 +59,11 @@
 
 .stat {
   position: relative;
+
+  /* Label, number and hint share their rows with the tiles beside them, so a label on two lines moves them all */
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
   padding-block: 1.25rem;
   padding-inline: 1.5rem;
 
@@ -73,6 +78,7 @@
 
   dt {
     display: flex;
+    align-self: end;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
@@ -318,6 +324,20 @@
     font-size: 2rem;
     color: var(--mui-palette-text-disabled);
   }
+}
+
+/* ---------- Message in a table without rows ---------- */
+
+div:has(> table .tableMessage) {
+  container-type: inline-size;
+}
+
+.tableMessage {
+  position: sticky;
+  inset-inline-start: 1.5rem;
+  inline-size: calc(100cqi - 3rem);
+  text-align: center;
+  white-space: normal;
 }
 
 /* ---------- Recent campaigns ---------- */

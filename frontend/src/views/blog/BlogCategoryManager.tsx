@@ -25,6 +25,7 @@ import Chip from '@mui/material/Chip'
 
 // Component Imports
 import PageHeader from '@components/dashboard/PageHeader'
+import TableMessage from '@components/dashboard/TableMessage'
 
 import { blogService } from '@/services/blog'
 import type { BlogCategory } from '@/types/blog'
@@ -147,7 +148,9 @@ const BlogCategoryManager = () => {
                 {categories.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} align='center'>
-                      <Typography color='text.secondary'>No categories yet</Typography>
+                      <TableMessage>
+                        <Typography color='text.secondary'>No categories yet</Typography>
+                      </TableMessage>
                     </TableCell>
                   </TableRow>
                 ) : (

@@ -33,6 +33,7 @@ import CircularProgress from '@mui/material/CircularProgress'
 
 // Component Imports
 import PageHeader from '@components/dashboard/PageHeader'
+import TableMessage from '@components/dashboard/TableMessage'
 
 // Service Imports
 import { blogService } from '@/services/blog'
@@ -245,9 +246,11 @@ const BlogPostList = () => {
                     {posts.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={8} align='center'>
-                          <Typography variant='body2' color='text.secondary' py={4}>
-                            No blog posts found
-                          </Typography>
+                          <TableMessage>
+                            <Typography variant='body2' color='text.secondary' py={4}>
+                              No blog posts found
+                            </Typography>
+                          </TableMessage>
                         </TableCell>
                       </TableRow>
                     ) : (

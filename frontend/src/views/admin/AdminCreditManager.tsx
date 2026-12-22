@@ -35,6 +35,9 @@ import Tooltip from '@mui/material/Tooltip'
 import CircularProgress from '@mui/material/CircularProgress'
 import Divider from '@mui/material/Divider'
 
+// Component Imports
+import TableMessage from '@components/dashboard/TableMessage'
+
 // Util Imports
 import { formatDateTime } from '@components/dashboard/format'
 
@@ -362,7 +365,9 @@ const AdminCreditManager = () => {
                     {transactions.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={7} align='center' sx={{ py: 4 }}>
-                          <Typography color='text.secondary'>No transactions yet.</Typography>
+                          <TableMessage>
+                            <Typography color='text.secondary'>No transactions yet.</Typography>
+                          </TableMessage>
                         </TableCell>
                       </TableRow>
                     ) : (
@@ -412,7 +417,9 @@ const AdminCreditManager = () => {
                     {messages.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={6} align='center' sx={{ py: 4 }}>
-                          <Typography color='text.secondary'>No API messages yet.</Typography>
+                          <TableMessage>
+                            <Typography color='text.secondary'>No API messages yet.</Typography>
+                          </TableMessage>
                         </TableCell>
                       </TableRow>
                     ) : (

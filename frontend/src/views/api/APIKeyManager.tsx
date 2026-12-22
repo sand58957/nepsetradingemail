@@ -39,6 +39,7 @@ import Divider from '@mui/material/Divider'
 
 import PageHeader from '@components/dashboard/PageHeader'
 import StatStrip from '@components/dashboard/StatStrip'
+import TableMessage from '@components/dashboard/TableMessage'
 
 // Util Imports
 import { formatCount, formatDateTime, formatDay } from '@components/dashboard/format'
@@ -282,7 +283,9 @@ const APIKeyManager = () => {
                     {keys.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={8} align='center' sx={{ py: 4 }}>
-                          <Typography color='text.secondary'>No API keys yet. Create one to get started.</Typography>
+                          <TableMessage>
+                            <Typography color='text.secondary'>No API keys yet. Create one to get started.</Typography>
+                          </TableMessage>
                         </TableCell>
                       </TableRow>
                     ) : (
@@ -383,7 +386,9 @@ const APIKeyManager = () => {
                     {transactions.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={6} align='center' sx={{ py: 4 }}>
-                          <Typography color='text.secondary'>No transactions yet.</Typography>
+                          <TableMessage>
+                            <Typography color='text.secondary'>No transactions yet.</Typography>
+                          </TableMessage>
                         </TableCell>
                       </TableRow>
                     ) : (

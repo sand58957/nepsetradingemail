@@ -25,6 +25,9 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogContentText from '@mui/material/DialogContentText'
 import DialogActions from '@mui/material/DialogActions'
 
+// Component Imports
+import TableMessage from '@components/dashboard/TableMessage'
+
 // Util Imports
 import { formatDay } from '@components/dashboard/format'
 
@@ -233,9 +236,11 @@ const SubscriberCleanup = () => {
                 {inactiveSubscribers.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={4} className='text-center'>
-                      <Typography color='text.secondary' className='py-4'>
-                        No inactive subscribers found. Great job!
-                      </Typography>
+                      <TableMessage>
+                        <Typography color='text.secondary' className='py-4'>
+                          No inactive subscribers found. Great job!
+                        </Typography>
+                      </TableMessage>
                     </TableCell>
                   </TableRow>
                 ) : (

@@ -47,6 +47,7 @@ import subscriberService from '@/services/subscribers'
 import listService from '@/services/lists'
 
 // Component Imports
+import TableMessage from '@components/dashboard/TableMessage'
 import OptionMenu from '@core/components/option-menu'
 
 // Hook Imports
@@ -454,12 +455,14 @@ const SubscriberListTable = () => {
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleLeafColumns().length} className='text-center'>
-                    <div className='flex justify-center items-center py-8'>
-                      <CircularProgress size={32} />
-                      <Typography className='ml-3' color='text.secondary'>
-                        Loading subscribers...
-                      </Typography>
-                    </div>
+                    <TableMessage>
+                      <div className='flex justify-center items-center py-8'>
+                        <CircularProgress size={32} />
+                        <Typography className='ml-3' color='text.secondary'>
+                          Loading subscribers...
+                        </Typography>
+                      </div>
+                    </TableMessage>
                   </td>
                 </tr>
               </tbody>
@@ -467,9 +470,11 @@ const SubscriberListTable = () => {
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleLeafColumns().length} className='text-center'>
-                    <div className='py-8'>
-                      <Typography color='text.secondary'>No subscribers found</Typography>
-                    </div>
+                    <TableMessage>
+                      <div className='py-8'>
+                        <Typography color='text.secondary'>No subscribers found</Typography>
+                      </div>
+                    </TableMessage>
                   </td>
                 </tr>
               </tbody>
