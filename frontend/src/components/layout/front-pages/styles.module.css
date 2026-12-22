@@ -1,33 +1,32 @@
 /*
- * Colours for every public page, light first. Crimson, navy and white come from the
- * flag of Nepal: crimson is for things you can press, navy is for text. Green only
- * marks "included" or "delivered". All text pairs meet WCAG AA in both modes.
+ * Colours for every public page, light first: white, one clear blue for anything you can
+ * press, and near-black navy for text. Yellow is for buttons on posters, and red (the
+ * flag's crimson) for the free tickets. All text pairs meet WCAG AA in both modes.
  */
 .root {
-  --nf-header: 72px;
+  --nf-header: 64px;
   --nf-bg: #fff;
-  --nf-tint: #eef4fc;
+  --nf-tint: #f3f6fc;
   --nf-raised: #fff;
-  --nf-ink: #0b1f4b;
-  --nf-body: #3f4d70;
-  --nf-muted: #5a6786;
-  --nf-line: #dce4f0;
-  --nf-line-strong: #b9c5da;
-  --nf-action: #c8102e;
-  --nf-action-hover: #a80c25;
-  --nf-link: #c8102e;
-  --nf-soft: #e6eefa;
+  --nf-ink: #0f1a33;
+  --nf-body: #414c66;
+  --nf-muted: #5d6880;
+  --nf-line: #e0e6f0;
+  --nf-line-strong: #b8c2d4;
+  --nf-action: #1a56e8;
+  --nf-action-hover: #1345c2;
+  --nf-link: #1a56e8;
+  --nf-accent: #c8102e;
+  --nf-ticket: #ffeaed;
+  --nf-ticket-line: #f3c0c8;
+  --nf-soft: #ebf1ff;
   --nf-ok: #007036;
-  --nf-sky: #d9e8fb;
-  --nf-dawn: #ffe6d8;
-  --nf-shadow: 0 1px 2px rgb(11 31 75 / 6%), 0 28px 64px -24px rgb(11 31 75 / 30%);
+  --nf-sky: #d9e5ff;
+  --nf-dawn: #ffedd0;
+  --nf-shadow: 0 0 3px rgb(15 26 51 / 12%), 0 6px 24px rgb(15 26 51 / 9%);
 
   background-color: var(--nf-bg);
   color: var(--nf-body);
-
-  @media (max-width: 599px) {
-    --nf-header: 64px;
-  }
 }
 
 :global([data-dark]) .root {
@@ -39,14 +38,17 @@
   --nf-muted: #96a3c3;
   --nf-line: #243056;
   --nf-line-strong: #405080;
-  --nf-action: #d61f3a;
-  --nf-action-hover: #e5354f;
-  --nf-link: #ff8d9c;
+  --nf-action: #2c66f2;
+  --nf-action-hover: #1a56e8;
+  --nf-link: #8db2ff;
+  --nf-accent: #ff8d9c;
+  --nf-ticket: #33203f;
+  --nf-ticket-line: #6b3a52;
   --nf-soft: #1a2549;
   --nf-ok: #3fcb83;
-  --nf-sky: #14214a;
-  --nf-dawn: #2b2140;
-  --nf-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 28px 64px -24px rgb(0 0 0 / 70%);
+  --nf-sky: #1a2b5e;
+  --nf-dawn: #3a2c33;
+  --nf-shadow: 0 0 3px rgb(0 0 0 / 40%), 0 8px 28px rgb(0 0 0 / 35%);
 }
 
 /* Header */
@@ -55,16 +57,8 @@
   inset-block-start: 0;
   z-index: var(--header-z-index);
   inline-size: 100%;
-  border-block-end: 1px solid transparent;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease;
-}
-
-/* Clear at the top of the page, so the homepage artwork runs behind it */
-.headerScrolled {
+  border-block-end: 1px solid var(--nf-line);
   background-color: var(--nf-bg);
-  border-block-end-color: var(--nf-line);
 }
 
 .navbar {
@@ -73,6 +67,18 @@
   justify-content: space-between;
   gap: 1rem;
   min-block-size: var(--nf-header);
+  padding-inline: 1rem;
+
+  @media (min-width: 600px) {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* The homepage puts its side menu's button at the start of the header */
+.root:has([data-side-menu]) .navbar {
+  @media (min-width: 1200px) {
+    padding-inline-start: 4.5rem;
+  }
 }
 
 /* The logo, theme switch and signup button have to share one line on a phone */
@@ -82,6 +88,17 @@
   @media (max-width: 599px) {
     font-size: 1.125rem;
     margin-inline-start: 8px;
+  }
+}
+
+/* A very narrow window: the logo's mark alone, with its name kept for screen readers */
+@media (max-width: 309px) {
+  .brand span {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
   }
 }
 
@@ -124,9 +141,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 44px;
+  min-block-size: 40px;
   padding-inline: 1.125rem;
-  border-radius: 10px;
+  border-radius: 6px;
   background-color: var(--nf-action);
   color: #fff;
   font-size: 0.9375rem;
@@ -145,18 +162,34 @@
 }
 
 /* Footer */
-/* The night sky, in both modes: it continues the closing artwork on the homepage */
 .footer {
-  background-color: #0a1024;
-  color: #b8c2dc;
-  font-size: 0.9375rem;
+  background-color: var(--nf-tint);
+  font-size: 0.875rem;
+}
+
+/* On the homepage, in line with the sections beside its side menu */
+.root:has([data-side-menu]) .footer {
+  @media (min-width: 1200px) {
+    padding-inline-start: 4.5rem;
+  }
+
+  @media (min-width: 1360px) {
+    padding-inline-start: 13.5rem;
+  }
+
+  > div {
+    @media (min-width: 1200px) {
+      max-inline-size: 85rem;
+      padding-inline: 2.5rem;
+    }
+  }
 }
 
 .footerGrid {
   display: grid;
   gap: 2.5rem 2rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding-block: 4rem 3rem;
+  padding-block: 2.5rem 2rem;
 
   @media (min-width: 900px) {
     grid-template-columns: minmax(0, 2.2fr) repeat(3, minmax(0, 1fr));
@@ -185,10 +218,10 @@
 }
 
 .footerHeading {
-  margin-block: 0 0.75rem;
-  color: #fff;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  margin-block: 0 0.5rem;
+  color: var(--nf-ink);
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 .footerList {
@@ -208,7 +241,7 @@
   text-decoration: none;
 
   &:hover {
-    color: #fff;
+    color: var(--nf-link);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -221,7 +254,7 @@
   justify-content: space-between;
   gap: 0.75rem 1.5rem;
   padding-block: 1.25rem;
-  border-block-start: 1px solid #243056;
+  border-block-start: 1px solid var(--nf-line);
   font-size: 0.875rem;
 }
 

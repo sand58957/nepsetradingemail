@@ -8,7 +8,6 @@ import Link from 'next/link'
 
 // MUI Imports
 import IconButton from '@mui/material/IconButton'
-import useScrollTrigger from '@mui/material/useScrollTrigger'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -22,22 +21,15 @@ import FrontMenu from './FrontMenu'
 import { frontLayoutClasses } from '@layouts/utils/layoutClasses'
 
 // Styles Imports
-import frontCommonStyles from '@views/front-pages/styles.module.css'
 import styles from './styles.module.css'
 
 const Header = () => {
   // States
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
 
-  // Detect window scroll
-  const trigger = useScrollTrigger({
-    threshold: 0,
-    disableHysteresis: true
-  })
-
   return (
-    <header className={classnames(frontLayoutClasses.header, styles.header, { [styles.headerScrolled]: trigger })}>
-      <div className={classnames(frontLayoutClasses.navbar, styles.navbar, frontCommonStyles.layoutSpacing)}>
+    <header className={classnames(frontLayoutClasses.header, styles.header)}>
+      <div className={classnames(frontLayoutClasses.navbar, styles.navbar)}>
         {/* Both layouts are rendered and CSS chooses between them. Branching on
             useMediaQuery instead put the desktop navigation into the HTML sent
             to phones -- six links across a 375px screen, overlapping the logo --

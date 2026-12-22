@@ -1,5 +1,5 @@
 // Next Imports
-import { Anek_Devanagari } from 'next/font/google'
+import { Figtree } from 'next/font/google'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -18,12 +18,10 @@ import { frontLayoutClasses } from '@layouts/utils/layoutClasses'
 // Styles Imports
 import styles from './styles.module.css'
 
-// Headings on the public pages. Only the two weights they use: the variable file is
-// 112 KB, and its Devanagari half another 709 KB. Not preloaded, because the bundler
-// then preloads it on the dashboard too, which has no use for it.
-const displayFont = Anek_Devanagari({
+// Headings on the public pages. Not preloaded, because the bundler then preloads it on
+// the dashboard too, which has no use for it.
+const displayFont = Figtree({
   subsets: ['latin'],
-  weight: ['600', '700'],
   display: 'swap',
   preload: false,
   variable: '--nf-font-display'

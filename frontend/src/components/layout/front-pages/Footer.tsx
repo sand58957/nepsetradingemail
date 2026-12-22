@@ -56,7 +56,7 @@ const Footer = () => {
         <div className={styles.footerGrid}>
           <div className={styles.footerBrand}>
             <Link href='/'>
-              <Logo color='#fff' />
+              <Logo color='var(--nf-ink)' />
             </Link>
             <p>Email, SMS, WhatsApp, Telegram and Messenger campaigns for businesses in Nepal.</p>
           </div>

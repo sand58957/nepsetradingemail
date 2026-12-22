@@ -22,20 +22,12 @@ export const IntersectionProvider = ({ children }: { children: ReactNode }) => {
   // States
   const [intersections, setIntersections] = useState(initialIntersections)
 
+  // One section is current at a time: a section that arrives takes over, and one that
+  // leaves only clears itself
   const updateIntersections = (data: Record<string, boolean>) => {
-    setIntersections(prev => {
-      const isAnyActive = Object.values(intersections).some(value => value === true)
-
-      if (!Object.values(data)[0] && !isAnyActive) return prev
-
-      Object.keys(prev).forEach(key => {
-        if (prev[key] === true && Object.keys(data).some(dataKey => data[dataKey] === true)) {
-          prev[key] = false
-        }
-      })
-
-      return { ...prev, ...data }
-    })
+    setIntersections(prev =>
+      Object.values(data).some(Boolean) ? { ...initialIntersections, ...data } : { ...prev, ...data }
+    )
   }
 
   return (

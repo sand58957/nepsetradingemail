@@ -1,0 +1,404 @@
+.pills {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-block: 0.25rem 1.25rem;
+  padding-inline: var(--gutter);
+  scrollbar-width: none;
+
+  button {
+    flex-shrink: 0;
+    min-block-size: 40px;
+    padding-inline: 0.9375rem;
+    border: 1px solid var(--nf-line-strong);
+    border-radius: 999px;
+    background-color: var(--nf-raised);
+    color: var(--nf-ink);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+
+    @media (hover: none) {
+      min-block-size: 44px;
+    }
+
+    &:hover {
+      border-color: var(--nf-link);
+      color: var(--nf-link);
+    }
+
+    &[aria-pressed='true'] {
+      box-shadow: inset 0 0 0 1px var(--nf-ink);
+      border-color: var(--nf-ink);
+      color: var(--nf-ink);
+      font-weight: 600;
+    }
+  }
+}
+
+/* Each kind of business has its own colour and its own scene. White words sit on the dark end. */
+.stage {
+  --dark: #a5173f;
+  --light: #ee7d97;
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  overflow: hidden;
+  border-radius: 16px;
+  background-image:
+    radial-gradient(circle at 60% 75%, rgb(255 255 255 / 30%), transparent 45%),
+    linear-gradient(175deg, var(--dark) 30%, var(--light));
+  color: #fff;
+
+  @media (min-width: 768px) {
+    grid-template: 'text phone' auto 'scene phone' 1fr / minmax(0, 1fr) auto;
+    min-block-size: 33rem;
+    background-image:
+      radial-gradient(circle at 58% 60%, rgb(255 255 255 / 26%), transparent 42%),
+      linear-gradient(100deg, var(--dark) 42%, var(--light));
+  }
+
+  @media (min-width: 1200px) {
+    grid-template: 'text scene phone' 1fr / minmax(0, 1fr) var(--art, 25rem) auto;
+    min-block-size: 28rem;
+    background-image:
+      radial-gradient(circle at 58% 60%, rgb(255 255 255 / 26%), transparent 42%),
+      linear-gradient(100deg, var(--dark) 32%, var(--light));
+  }
+
+  @media (min-width: 1200px) and (max-width: 1439px) {
+    --art: 21rem;
+  }
+
+  &[data-business='restaurants'] {
+    --dark: #8f3212;
+    --light: #f29b4b;
+  }
+
+  &[data-business='clinics'] {
+    --dark: #055a55;
+    --light: #45bfae;
+  }
+
+  &[data-business='schools'] {
+    --dark: #2140b8;
+    --light: #6d95ff;
+  }
+
+  &[data-business='travel'] {
+    --dark: #0d5899;
+    --light: #63b7ee;
+  }
+
+  &[data-business='trading'] {
+    --dark: #1d2468;
+    --light: #5767d8;
+  }
+}
+
+.scene {
+  align-self: end;
+  justify-self: center;
+  inline-size: 100%;
+  block-size: 13.5rem;
+  margin-block: 1rem -0.5rem;
+  object-fit: contain;
+  object-position: 50% 100%;
+  filter: drop-shadow(0 18px 22px rgb(0 0 0 / 22%));
+  animation: rise 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+
+  @media (min-width: 768px) {
+    grid-area: scene;
+    block-size: 17rem;
+    margin-block: 0 1rem;
+  }
+
+  @media (min-width: 1200px) {
+    align-self: center;
+    block-size: 25rem;
+    margin-block: 1rem;
+    object-position: 50% 50%;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+}
+
+.stageText {
+  align-self: center;
+  min-block-size: 10.75rem;
+  padding: clamp(1.25rem, 3.4vw, 2.5rem);
+
+  @media (max-width: 1199px) {
+    padding-block-end: 0;
+  }
+
+  @media (min-width: 768px) {
+    grid-area: text;
+    min-block-size: 0;
+  }
+
+  @media (min-width: 1200px) {
+    padding-inline-end: 0;
+  }
+
+  h3 {
+    margin-block: 0.25rem 0.5rem;
+    max-inline-size: 13em;
+    color: #fff;
+    font-family: var(--nf-font-display), sans-serif;
+    font-size: clamp(1.75rem, 1.1rem + 2.4vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+
+    /* Two lines at most here, so the panel keeps its height from one business to the next */
+    @media (min-width: 768px) and (max-width: 1199px) {
+      font-size: 2rem;
+    }
+
+    @media (min-width: 1200px) and (max-width: 1439px) {
+      font-size: 2.375rem;
+    }
+  }
+
+  p {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+
+  p:first-child {
+    font-size: 1rem;
+    font-weight: 500;
+  }
+}
+
+/* The top of a phone, standing on the lower edge of the picture */
+.phone {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  align-self: end;
+  justify-self: center;
+  inline-size: min(17.5rem, 86%);
+  min-block-size: 19rem;
+  margin-inline: 1rem;
+  padding-block: 1.75rem 1.25rem;
+  padding-inline: 0.625rem;
+  border: 8px solid #0b1020;
+  border-block-end: 0;
+  border-start-start-radius: 40px;
+  border-start-end-radius: 40px;
+  background-color: #6f9be8;
+  box-shadow: 0 16px 48px rgb(4 12 40 / 45%);
+
+  @media (min-width: 768px) {
+    grid-area: phone;
+    inline-size: 17.5rem;
+    min-block-size: 21.5rem;
+    margin-block-start: 1.5rem;
+    margin-inline: 1rem clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline: 0;
+    inline-size: 4.75rem;
+    block-size: 1.25rem;
+    margin-inline: auto;
+    border-radius: 999px;
+    background-color: #0b1020;
+  }
+}
+
+.wallpaper img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 60% 60%;
+}
+
+.clock {
+  margin-block: 0.75rem 1.25rem;
+  margin-inline: 0;
+  color: #fff;
+  font-family: var(--nf-font-display), sans-serif;
+  font-size: 3.5rem;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  text-shadow: 0 1px 12px rgb(11 27 74 / 45%);
+  font-variant-numeric: tabular-nums;
+
+  span {
+    display: block;
+    margin-block-end: 0.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+}
+
+.notice {
+  padding: 0.75rem;
+  border-radius: 16px;
+  background-color: rgb(255 255 255 / 94%);
+  color: #26324d;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  animation: arrive 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+
+  p {
+    margin: 0;
+  }
+
+  p:first-child {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-block-end: 0.375rem;
+    color: #55607a;
+    font-size: 0.75rem;
+  }
+
+  p:first-child span {
+    margin-inline-start: auto;
+  }
+
+  strong {
+    color: #0f1a33;
+  }
+
+  i {
+    font-size: 1.125rem;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.97);
+  }
+}
+
+.ideas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-block: 1rem 0;
+  margin-inline: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (max-width: 299px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 900px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+.idea {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.125rem;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0.875rem;
+  border: 1px solid var(--nf-line);
+  border-radius: 12px;
+  background-color: var(--nf-raised);
+  color: var(--nf-body);
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--nf-link);
+  }
+
+  strong {
+    color: var(--nf-ink);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  i {
+    margin-block-end: 0.375rem;
+    font-size: 1.5rem;
+  }
+}
+
+/* Points up at the phone it controls */
+.ideaChosen {
+  border-color: var(--nf-link);
+  box-shadow: inset 0 0 0 1px var(--nf-link);
+
+  @media (min-width: 900px) {
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block-start: -8px;
+      inset-inline-start: calc(50% - 7px);
+      inline-size: 13px;
+      block-size: 13px;
+      border: solid var(--nf-link);
+      border-width: 2px 0 0 2px;
+      background-color: var(--nf-raised);
+      transform: rotate(45deg);
+    }
+  }
+}
+
+.stage,
+.ideas {
+  i[data-channel='email'] {
+    color: #1a56e8;
+  }
+
+  i[data-channel='telegram'] {
+    color: #1583c7;
+  }
+
+  i[data-channel='whatsapp'] {
+    color: #0f8a5f;
+  }
+
+  i[data-channel='sms'] {
+    color: #b86e00;
+  }
+
+  i[data-channel='messenger'] {
+    color: #6b46d9;
+  }
+}
+
+:global([data-dark]) .ideas {
+  i[data-channel] {
+    filter: brightness(1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .notice {
+    animation: none;
+  }
+}

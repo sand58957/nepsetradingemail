@@ -1,12 +1,8 @@
-// Third-party Imports
-import classnames from 'classnames'
-
 // Hook Imports
 import { useSectionInView } from '@/hooks/useSectionInView'
 
 // Styles Imports
-import styles from './styles.module.css'
-import frontCommonStyles from '@views/front-pages/styles.module.css'
+import styles from './home.module.css'
 
 const phones = [
   { label: '+977-9802348957', tel: '+9779802348957' },
@@ -25,57 +21,42 @@ const ContactUs = () => {
 
   return (
     <section id='contact-us' ref={ref} className={styles.section}>
-      <div className={classnames(styles.split, frontCommonStyles.layoutSpacing)}>
+      <h2 className={styles.heading}>Talk to us</h2>
+      <p className={styles.lede}>Upgrade your plan, buy API credits, or get help setting up a channel.</p>
+      {/* No message form: the old one posted nowhere, so every enquiry was lost
+          while looking sent. Add one only when it reaches an inbox someone reads. */}
+      <div className={styles.contact}>
         <div>
-          <h2 className={styles.title}>Talk to us</h2>
-          <p className={styles.lede}>
-            Upgrade your plan, buy API credits, or get help setting up a channel. Call or send an email.
-          </p>
-          <a href='tel:+9779802348957' className={styles.phoneSign}>
-            980-2348957
-          </a>
-          {/* No message form: the old one posted nowhere, so every enquiry was lost
-              while looking sent. Add one only when it reaches an inbox someone reads. */}
-          <div className={styles.actions}>
-            <a
-              href='mailto:admin@nepalfillings.com?subject=Nepal%20Fillings%20enquiry'
-              className={classnames(styles.button, styles.buttonSecondary)}
-            >
-              <i className='tabler-mail' aria-hidden='true' />
-              Send an email
-            </a>
-          </div>
+          <i className='tabler-phone' aria-hidden='true' />
+          <h3>Call</h3>
+          <ul className={styles.phones}>
+            {phones.map(phone => (
+              <li key={phone.tel}>
+                <a href={`tel:${phone.tel}`}>{phone.label}</a>
+              </li>
+            ))}
+          </ul>
         </div>
-        <dl className={styles.contact}>
-          <div>
-            <dt>Phone</dt>
-            <dd className={styles.phones}>
-              {phones.map(phone => (
-                <a key={phone.tel} href={`tel:${phone.tel}`}>
-                  {phone.label}
-                </a>
-              ))}
-            </dd>
-          </div>
-          <div>
-            <dt>Email</dt>
-            <dd>
-              {emails.map(email => (
-                <a key={email} href={`mailto:${email}`}>
-                  {email}
-                </a>
-              ))}
-            </dd>
-          </div>
-          <div>
-            <dt>Office</dt>
-            <dd>
-              Koteshwor, Kathmandu, Nepal
-              <br />
-              Near Rastriya Banijya Bank, Koteshwor
-            </dd>
-          </div>
-        </dl>
+        <div>
+          <i className='tabler-mail' aria-hidden='true' />
+          <h3>Email</h3>
+          <ul>
+            {emails.map(email => (
+              <li key={email}>
+                <a href={`mailto:${email}?subject=Nepal%20Fillings%20enquiry`}>{email}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <i className='tabler-map-pin' aria-hidden='true' />
+          <h3>Visit</h3>
+          <p>
+            Koteshwor, Kathmandu, Nepal
+            <br />
+            Near Rastriya Banijya Bank, Koteshwor
+          </p>
+        </div>
       </div>
     </section>
   )
