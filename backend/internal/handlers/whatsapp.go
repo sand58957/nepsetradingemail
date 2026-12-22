@@ -1347,6 +1347,7 @@ func (h *WhatsAppHandler) ListCampaigns(c echo.Context) error {
 	offset := (page - 1) * perPage
 
 	status := c.QueryParam("status")
+	query := strings.TrimSpace(c.QueryParam("query"))
 
 	where := "account_id = $1"
 	args := []interface{}{accountID}
@@ -1355,6 +1356,12 @@ func (h *WhatsAppHandler) ListCampaigns(c echo.Context) error {
 	if status != "" {
 		where += fmt.Sprintf(" AND status = $%d", argIdx)
 		args = append(args, status)
+		argIdx++
+	}
+
+	if query != "" {
+		where += fmt.Sprintf(" AND name ILIKE $%d", argIdx)
+		args = append(args, "%"+query+"%")
 		argIdx++
 	}
 
