@@ -1,18 +1,20 @@
 'use client'
 
-// React Imports
-import { useState, useEffect } from 'react'
-
 // Next Imports
-import { useSession } from 'next-auth/react'
+import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Grid from '@mui/material/Grid'
-import Card from '@mui/material/Card'
-import CardContent from '@mui/material/CardContent'
-import Typography from '@mui/material/Typography'
-import Box from '@mui/material/Box'
-import CircularProgress from '@mui/material/CircularProgress'
+
+// Component Imports
+import EmptyState from '@components/dashboard/EmptyState'
+import LoadError from '@components/dashboard/LoadError'
+import MeterList from '@components/dashboard/MeterList'
+import PageHeader from '@components/dashboard/PageHeader'
+import Panel from '@components/dashboard/Panel'
+import RecentCampaigns from '@components/dashboard/RecentCampaigns'
+import StatStrip from '@components/dashboard/StatStrip'
+import { emailCampaignRow, listMeters } from '@components/dashboard/emailStats'
 
 // Service Imports
 import analyticsService from '@/services/analytics'
@@ -22,311 +24,185 @@ import { importService } from '@/services/import'
 // Type Imports
 import type { AnalyticsOverview } from '@/services/analytics'
 import type { ImportAnalytics } from '@/types/email'
+import type { EmailCampaign, EmailList } from '@components/dashboard/emailStats'
 
-// Component Imports
-import StatCard from './StatCard'
-import CampaignPerformanceChart from './CampaignPerformanceChart'
-import EmailPerformanceRadial from './EmailPerformanceRadial'
-import SubscriberStatusBreakdown from './SubscriberStatusBreakdown'
-import CampaignStatusOverview from './CampaignStatusOverview'
-import ImportAnalyticsCard from './ImportAnalyticsCard'
-import ListStatisticsTable from './ListStatisticsTable'
-import RecentCampaignsTable from './RecentCampaignsTable'
+// Hook Imports
+import useLoad from '@/hooks/useLoad'
 
-// Dashboard data from /dashboard/stats
-interface DashboardData {
-  total_subscribers: number
-  active_subscribers: number
-  total_lists: number
-  total_campaigns: number
-  campaigns_sent: number
-  open_rate: number
-  click_rate: number
-  recent_campaigns: any[]
-  list_stats: any[]
+// Util Imports
+import { formatCount } from '@components/dashboard/format'
+
+type AnalyticsData = {
+  overview: AnalyticsOverview | null
+  campaigns: EmailCampaign[]
+  lists: EmailList[]
+  totalLists: number
+  imports: ImportAnalytics | null
 }
 
-// Delivery Stat Card — centered design with percentage + count
-const DeliveryStatCard = ({
-  label,
-  percentage,
-  count,
-  color,
-  loading
-}: {
-  label: string
-  percentage?: string
-  count: number | string
-  color: string
-  loading?: boolean
-}) => (
-  <Card sx={{ textAlign: 'center', height: '100%' }}>
-    <CardContent sx={{ py: 3, px: 2, '&:last-child': { pb: 3 } }}>
-      <Typography
-        variant='overline'
-        sx={{ letterSpacing: 1.2, color: 'text.secondary', fontWeight: 600, fontSize: '0.65rem' }}
-      >
-        {label}
-      </Typography>
-      {loading ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1.5 }}>
-          <CircularProgress size={26} />
-        </Box>
-      ) : (
-        <>
-          <Typography variant='h5' sx={{ color, fontWeight: 700, mt: 0.5 }}>
-            {percentage !== undefined ? percentage : count}
-          </Typography>
-          {percentage !== undefined && (
-            <Typography variant='caption' sx={{ color: 'text.disabled' }}>
-              {count}
-            </Typography>
-          )}
-        </>
-      )}
-    </CardContent>
-  </Card>
-)
+const valueOf = <T,>(result: PromiseSettledResult<{ data: T }>) =>
+  result.status === 'fulfilled' ? (result.value?.data ?? null) : null
+
+// The three sources load side by side. One of them failing must not empty the whole page.
+const loadAnalytics = async (): Promise<AnalyticsData | null> => {
+  const results = await Promise.allSettled([
+    analyticsService.getOverview(),
+    dashboardService.getStats(),
+    importService.getAnalytics()
+  ] as const)
+
+  const firstFailure = results.find(result => result.status === 'rejected')
+
+  if (firstFailure && results.every(result => result.status === 'rejected')) throw firstFailure.reason
+
+  const overview = valueOf(results[0])
+
+  const dashboard = valueOf(results[1]) as {
+    recent_campaigns?: EmailCampaign[] | null
+    list_stats?: EmailList[] | null
+    total_lists?: number
+  } | null
+
+  return {
+    overview,
+    campaigns: dashboard?.recent_campaigns ?? [],
+    lists: overview?.lists?.details ?? dashboard?.list_stats ?? [],
+    totalLists: overview?.lists?.total ?? dashboard?.total_lists ?? 0,
+    imports: valueOf(results[2]) as ImportAnalytics | null
+  }
+}
+
+const rate = (value?: number) => `${(value ?? 0).toFixed(1)}%`
 
 const AnalyticsDashboard = () => {
-  const { data: session, status } = useSession()
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  // Hooks
+  const { lang: locale } = useParams()
+  const { data, loading, failed, reload } = useLoad(loadAnalytics)
 
-  // Data states
-  const [overviewData, setOverviewData] = useState<AnalyticsOverview | null>(null)
-  const [dashboardData, setDashboardData] = useState<DashboardData | null>(null)
-  const [importData, setImportData] = useState<ImportAnalytics | null>(null)
+  // Vars
+  const { performance, subscribers, campaigns: campaignTotals } = data?.overview ?? {}
+  const campaigns = data?.campaigns ?? []
+  const lists = data?.lists ?? []
+  const imports = data?.imports
 
-  useEffect(() => {
-    const fetchAllData = async () => {
-      try {
-        setLoading(true)
-        setError(null)
-
-        // Fetch from 3 endpoints in parallel — use allSettled for partial failure handling
-        const [overviewResult, dashboardResult, importResult] = await Promise.allSettled([
-          analyticsService.getOverview(),
-          dashboardService.getStats(),
-          importService.getAnalytics()
-        ])
-
-        if (overviewResult.status === 'fulfilled' && overviewResult.value?.data) {
-          setOverviewData(overviewResult.value.data)
-        }
-
-        if (dashboardResult.status === 'fulfilled' && dashboardResult.value?.data) {
-          setDashboardData(dashboardResult.value.data as unknown as DashboardData)
-        }
-
-        if (importResult.status === 'fulfilled' && importResult.value?.data) {
-          setImportData(importResult.value.data)
-        }
-
-        // Only show error if ALL requests failed
-        const allFailed =
-          overviewResult.status === 'rejected' &&
-          dashboardResult.status === 'rejected' &&
-          importResult.status === 'rejected'
-
-        if (allFailed) {
-          setError('Failed to load analytics data. Please try again.')
-        }
-      } catch (err) {
-        console.error('Analytics fetch error:', err)
-        setError('Failed to connect to server')
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    // If session is still loading, wait
-    if (status === 'loading') return
-
-    if (session) {
-      fetchAllData()
-    } else {
-      setLoading(false)
-    }
-  }, [session, status])
-
-  // Extract data for child components
-  const recentCampaigns = dashboardData?.recent_campaigns || []
-  const listDetails = overviewData?.lists?.details || dashboardData?.list_stats || []
+  const campaignCounts = [
+    { label: 'Sent', value: campaignTotals?.sent ?? 0 },
+    { label: 'Sending now', value: campaignTotals?.running ?? 0 },
+    { label: 'Draft', value: campaignTotals?.draft ?? 0 }
+  ]
 
   return (
-    <Grid container spacing={6}>
-      {/* Error Banner */}
-      {error && (
-        <Grid size={{ xs: 12 }}>
-          <Card>
-            <CardContent>
-              <Typography color='error'>{error}</Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-      )}
+    <div className='flex flex-col gap-6'>
+      <PageHeader channel='email' title='Email analytics' description='Everything sent from this account' />
 
-      {/* Row 0: Email Delivery Stats */}
-      <Grid size={{ xs: 12 }}>
-        <Grid container spacing={3}>
-          <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-            <DeliveryStatCard
-              label='REQUESTS'
-              count={overviewData?.performance?.total_sent?.toLocaleString() || '0'}
-              color='#555'
-              loading={loading}
-            />
-          </Grid>
-          <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-            <DeliveryStatCard
-              label='DELIVERED'
-              percentage={`${overviewData?.performance?.delivery_rate?.toFixed(1) || '0.0'}%`}
-              count={overviewData?.performance?.total_delivered?.toLocaleString() || '0'}
-              color='#8BC34A'
-              loading={loading}
-            />
-          </Grid>
-          <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-            <DeliveryStatCard
-              label='OPENED'
-              percentage={`${overviewData?.performance?.avg_open_rate?.toFixed(1) || '0.0'}%`}
-              count={overviewData?.performance?.total_opens?.toLocaleString() || '0'}
-              color='#00BCD4'
-              loading={loading}
-            />
-          </Grid>
-          <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-            <DeliveryStatCard
-              label='CLICKED'
-              percentage={`${overviewData?.performance?.avg_click_rate?.toFixed(1) || '0.0'}%`}
-              count={overviewData?.performance?.total_clicks?.toLocaleString() || '0'}
-              color='#78909C'
-              loading={loading}
-            />
-          </Grid>
-          <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-            <DeliveryStatCard
-              label='BOUNCES'
-              percentage={`${overviewData?.performance?.bounce_rate?.toFixed(1) || '0.0'}%`}
-              count={overviewData?.performance?.total_bounces?.toLocaleString() || '0'}
-              color='#FF9800'
-              loading={loading}
-            />
-          </Grid>
-          <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-            <DeliveryStatCard
-              label='SPAM REPORTS'
-              percentage={`${overviewData?.performance?.spam_rate?.toFixed(1) || '0.0'}%`}
-              count={overviewData?.performance?.spam_reports?.toLocaleString() || '0'}
-              color='#F44336'
-              loading={loading}
-            />
-          </Grid>
-        </Grid>
-      </Grid>
+      {failed && <LoadError onRetry={reload} />}
 
-      {/* Row 1: KPI Stat Cards (6 cards — same grid as delivery row) */}
-      <Grid size={{ xs: 12 }}>
-        <Grid container spacing={3}>
-          <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-            <StatCard
-              title='Total Subscribers'
-              value={
-                overviewData?.subscribers?.total?.toLocaleString() ||
-                dashboardData?.total_subscribers?.toLocaleString() ||
-                '0'
-              }
-              icon='tabler-users'
-              color='primary'
+      <StatStrip
+        loading={loading}
+        stats={[
+          { label: 'Emails sent', value: formatCount(performance?.total_sent), hint: 'All campaigns' },
+          {
+            label: 'Delivered',
+            value: rate(performance?.delivery_rate),
+            hint: `${formatCount(performance?.total_delivered)} emails`
+          },
+          {
+            label: 'Opened',
+            value: rate(performance?.avg_open_rate),
+            hint: `${formatCount(performance?.total_opens)} opens`
+          },
+          {
+            label: 'Clicked',
+            value: rate(performance?.avg_click_rate),
+            hint: `${formatCount(performance?.total_clicks)} clicks`
+          },
+          {
+            label: 'Bounced',
+            value: rate(performance?.bounce_rate),
+            hint: `${formatCount(performance?.total_bounces)} emails`
+          },
+          {
+            label: 'Marked as spam',
+            value: rate(performance?.spam_rate),
+            hint: `${formatCount(performance?.spam_reports)} reports`
+          }
+        ]}
+      />
+
+      <RecentCampaigns
+        loading={loading}
+        rows={campaigns.map(campaign => emailCampaignRow(campaign, `/${locale}`))}
+        reachedLabel='Opened'
+        countLabels={['Clicks']}
+        allHref={`/${locale}/campaigns/list`}
+        createHref={`/${locale}/campaigns/create`}
+      />
+
+      <Grid container spacing={6}>
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <Panel title='Subscribers' link={{ label: 'All subscribers', href: `/${locale}/subscribers/list` }}>
+            <MeterList
               loading={loading}
+              meters={[
+                { label: 'Active', value: subscribers?.active ?? 0, of: subscribers?.total ?? 0, tone: 'good' },
+                {
+                  label: 'Unsubscribed',
+                  value: subscribers?.unsubscribed ?? 0,
+                  of: subscribers?.total ?? 0,
+                  tone: 'quiet'
+                },
+                {
+                  label: 'Blocklisted',
+                  value: subscribers?.blocklisted ?? 0,
+                  of: subscribers?.total ?? 0,
+                  tone: 'bad'
+                },
+                { label: 'Total', value: subscribers?.total ?? 0 }
+              ]}
             />
-          </Grid>
-          <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-            <StatCard
-              title='Active Subscribers'
-              value={
-                overviewData?.subscribers?.active?.toLocaleString() ||
-                dashboardData?.active_subscribers?.toLocaleString() ||
-                '0'
-              }
-              icon='tabler-user-check'
-              color='success'
+          </Panel>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <Panel
+            title='Subscribers by list'
+            link={{ label: `All lists${data ? ` (${formatCount(data.totalLists)})` : ''}`, href: `/${locale}/lists` }}
+          >
+            {!loading && lists.length === 0 ? (
+              <EmptyState icon='tabler-list' title='No lists yet'>
+                Lists group your subscribers, so you can email some of them and not others.
+              </EmptyState>
+            ) : (
+              <MeterList loading={loading} showShare={false} meters={listMeters(lists, loading, 8)} />
+            )}
+          </Panel>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <Panel title='Campaigns' link={{ label: 'All campaigns', href: `/${locale}/campaigns/list` }}>
+            <MeterList
               loading={loading}
+              meters={[
+                ...campaignCounts.map(count => ({ ...count, of: campaignTotals?.total ?? 0 })),
+                { label: 'Total', value: campaignTotals?.total ?? 0 }
+              ]}
             />
-          </Grid>
-          <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-            <StatCard
-              title='Blocklisted'
-              value={overviewData?.subscribers?.blocklisted?.toLocaleString() || '0'}
-              icon='tabler-user-off'
-              color='error'
+          </Panel>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <Panel title='Imports' link={{ label: 'Import subscribers', href: `/${locale}/subscribers/import` }}>
+            <MeterList
               loading={loading}
+              meters={[
+                { label: 'Files imported', value: imports?.total_imports ?? 0 },
+                { label: 'People added', value: imports?.total_successful ?? 0 },
+                { label: 'Skipped', value: imports?.total_skipped ?? 0 },
+                { label: 'Failed', value: imports?.total_failed ?? 0 },
+                { label: 'Active webhooks', value: imports?.active_webhooks ?? 0 }
+              ]}
             />
-          </Grid>
-          <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-            <StatCard
-              title='Unsubscribed'
-              value={overviewData?.subscribers?.unsubscribed?.toLocaleString() || '0'}
-              icon='tabler-user-minus'
-              color='warning'
-              loading={loading}
-            />
-          </Grid>
-          <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-            <StatCard
-              title='Total Campaigns'
-              value={
-                overviewData?.campaigns?.total?.toLocaleString() ||
-                dashboardData?.total_campaigns?.toLocaleString() ||
-                '0'
-              }
-              icon='tabler-speakerphone'
-              color='secondary'
-              loading={loading}
-            />
-          </Grid>
-          <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-            <StatCard
-              title='Mailing Lists'
-              value={
-                overviewData?.lists?.total?.toLocaleString() || dashboardData?.total_lists?.toLocaleString() || '0'
-              }
-              icon='tabler-list'
-              color='info'
-              loading={loading}
-            />
-          </Grid>
+          </Panel>
         </Grid>
       </Grid>
-
-      {/* Row 2: Campaign Performance Chart + Email Performance Radial */}
-      <Grid size={{ xs: 12, lg: 8 }}>
-        <CampaignPerformanceChart campaigns={recentCampaigns} loading={loading} />
-      </Grid>
-      <Grid size={{ xs: 12, md: 6, lg: 4 }}>
-        <EmailPerformanceRadial performance={overviewData?.performance || null} loading={loading} />
-      </Grid>
-
-      {/* Row 3: Subscriber Status + Campaign Status + Import Analytics */}
-      <Grid size={{ xs: 12, md: 6, lg: 4 }}>
-        <SubscriberStatusBreakdown subscribers={overviewData?.subscribers || null} loading={loading} />
-      </Grid>
-      <Grid size={{ xs: 12, md: 6, lg: 4 }}>
-        <CampaignStatusOverview campaigns={overviewData?.campaigns || null} loading={loading} />
-      </Grid>
-      <Grid size={{ xs: 12, md: 6, lg: 4 }}>
-        <ImportAnalyticsCard importData={importData} loading={loading} />
-      </Grid>
-
-      {/* Row 4: Recent Campaigns Table + List Statistics */}
-      <Grid size={{ xs: 12, lg: 8 }}>
-        <RecentCampaignsTable campaigns={recentCampaigns} loading={loading} />
-      </Grid>
-      <Grid size={{ xs: 12, md: 6, lg: 4 }}>
-        <ListStatisticsTable lists={listDetails} loading={loading} />
-      </Grid>
-    </Grid>
+    </div>
   )
 }
 

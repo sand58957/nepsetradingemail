@@ -96,7 +96,7 @@ const UploadDialog = ({ open, onClose, onSuccess }: Props) => {
               opacity: uploading ? 0.5 : 1
             }}
           >
-            <input {...getInputProps()} />
+            <input {...getInputProps()} aria-label='Choose files to upload' />
             <CustomAvatar color='primary' skin='light' sx={{ width: { xs: 48, sm: 64 }, height: { xs: 48, sm: 64 } }}>
               <i className='tabler-cloud-upload text-[24px] sm:text-[32px]' />
             </CustomAvatar>

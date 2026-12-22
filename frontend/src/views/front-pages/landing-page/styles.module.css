@@ -1,78 +1,528 @@
-.heroSectionBg {
-  background-repeat: no-repeat;
-  background-size: cover;
-  object-fit: cover;
-  position: absolute;
-  inline-size: 100%;
-  inset-block-start: -12%;
-  pointer-events: none;
-  z-index: 0;
-  border-end-start-radius: 3.5rem;
-  border-end-end-radius: 3.5rem;
-  &.bgLight {
-    background: linear-gradient(138.18deg, #eae8fd 0%, #fce5e6 94.44%);
-  }
-  &.bgDark {
-    background:
-      radial-gradient(60% 50% at 50% 0%, rgb(115 103 240 / 18%) 0%, rgb(115 103 240 / 0%) 100%),
-      var(--mui-palette-background-default);
+/* Colours come from the --nf-* tokens on the front layout root. */
+
+/* Shared pieces */
+.section {
+  padding-block: clamp(4.5rem, 7.5vw, 7rem);
+  scroll-margin-block-start: 64px;
+}
+
+.tint {
+  background-color: var(--nf-tint);
+}
+
+.heading {
+  max-inline-size: 50rem;
+  margin-block-end: clamp(2rem, 4vw, 3.5rem);
+}
+
+.headingCentre {
+  max-inline-size: 64rem;
+  margin-inline: auto;
+  text-align: center;
+
+  .lede {
+    margin-inline: auto;
   }
 }
 
-.heroSecDashboard {
-  inline-size: 100%;
+.headingNext {
+  margin-block-start: clamp(5rem, 9.5vw, 8.5rem);
 }
 
-.heroSectionElements {
-  inset-block-start: 0%;
-  inset-inline-end: 0%;
+.title,
+.subtitle {
+  margin: 0;
+  color: var(--nf-ink);
+  font-family: var(--nf-font-display), sans-serif;
+  text-wrap: balance;
+}
+
+.title {
+  font-size: clamp(2.25rem, 4.7vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.subtitle {
+  font-size: clamp(1.625rem, 2.5vw, 2.125rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+.lede {
+  margin-block: 1.25rem 0;
+  max-inline-size: 38rem;
+  color: var(--nf-body);
+  font-size: clamp(1.0625rem, 1.4vw, 1.1875rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-start: 2rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 52px;
+  padding-block: 0.5rem;
+  padding-inline: 1.5rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+
+  i {
+    font-size: 1.25rem;
+  }
+}
+
+.buttonPrimary {
+  background-color: var(--nf-action);
+  color: #fff;
+
+  &:hover {
+    background-color: var(--nf-action-hover);
+  }
+}
+
+.buttonSecondary {
+  border-color: var(--nf-line-strong);
+  background-color: var(--nf-raised);
+  color: var(--nf-ink);
+
+  &:hover {
+    border-color: var(--nf-link);
+  }
+}
+
+/* Pricing */
+.priceControls {
+  display: grid;
+  align-items: end;
+  gap: 1.5rem 3rem;
+  margin-block-end: 2rem;
+
+  @media (min-width: 900px) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.priceSlider {
+  max-inline-size: 34rem;
+  padding-inline: 0.625rem;
+
+  p {
+    margin-block: 0 0.25rem;
+    margin-inline: -0.625rem 0;
+  }
+
+  strong {
+    margin-inline-end: 0.25rem;
+    color: var(--nf-ink);
+    font-family: var(--nf-font-display), sans-serif;
+    font-size: 2.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.billing {
+  display: flex;
+  justify-self: start;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background-color: var(--nf-soft);
+
+  button {
+    min-block-size: 44px;
+    padding-inline: 1rem;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--nf-body);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  button[aria-pressed='true'] {
+    background-color: var(--nf-raised);
+    box-shadow: 0 1px 3px rgb(11 31 75 / 14%);
+    color: var(--nf-ink);
+    font-weight: 600;
+  }
+}
+
+/* One panel split by hairlines: the 1px gaps show the line colour behind */
+.plans {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--nf-line);
+  border-radius: 24px;
+  background-color: var(--nf-line);
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The page container is only 900px wide until here */
+  @media (min-width: 1200px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Subgrid lines up each row (price, button, list) across the cards, however the text wraps */
+.plan {
+  display: grid;
+  grid-row: span 7;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-content: start;
+  padding-block: 2rem 2.25rem;
+  padding-inline: 1.5rem;
+  background-color: var(--nf-raised);
+
+  p {
+    margin: 0;
+  }
+
+  .button {
+    align-self: start;
+    margin-block: 1.5rem;
+    padding-inline: 0.5rem;
+    font-size: 0.9375rem;
+  }
+}
+
+/* The best-value plan: a solid navy column in both modes */
+.planHighlight {
+  --nf-ink: #fff;
+  --nf-body: #cbd6ef;
+  --nf-link: #f8c420;
+  --nf-ok: #5fdc9b;
+
+  background-color: #0b1f4b;
+  color: var(--nf-body);
+}
+
+:global([data-dark]) .planHighlight {
+  background-color: #1d3f8f;
+}
+
+.planName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.5rem;
+  margin: 0;
+  color: var(--nf-ink);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.planBadge {
+  color: var(--nf-link);
+  font-size: 0.8125rem;
+}
+
+.planTagline {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.plan .planPrice {
+  margin-block-start: 1.25rem;
+  color: var(--nf-ink);
+  font-family: var(--nf-font-display), sans-serif;
+  font-size: 2.125rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+
+  small {
+    margin-inline-start: 0.25rem;
+    color: var(--nf-body);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+}
+
+.planSub {
+  font-size: 0.875rem;
+}
+
+.plan .planIncludes {
+  margin-block-end: 0.75rem;
+  color: var(--nf-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.planFeatures {
+  display: grid;
+  align-content: start;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  i {
+    flex-shrink: 0;
+    margin-block-start: 0.1em;
+    color: var(--nf-ok);
+    font-size: 1.125rem;
+  }
+}
+
+.priceNote {
+  margin-block: 1.5rem 0;
+  max-inline-size: 46rem;
+  color: var(--nf-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* FAQ and contact */
+.split {
+  display: grid;
+  gap: 2.5rem;
+
+  > * {
+    min-inline-size: 0;
+  }
+
+  @media (min-width: 1000px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 5rem;
+  }
+}
+
+.faqIntro {
+  @media (min-width: 1000px) {
+    position: sticky;
+    inset-block-start: 7rem;
+    align-self: start;
+  }
+
+  a {
+    color: var(--nf-link);
+    font-weight: 600;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+  }
+}
+
+.faqs {
+  border-block-start: 1px solid var(--nf-line-strong);
+
+  details {
+    border-block-end: 1px solid var(--nf-line);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.375rem;
+    color: var(--nf-ink);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      color: var(--nf-link);
+    }
+  }
+
+  summary i {
+    flex-shrink: 0;
+    color: var(--nf-muted);
+    font-size: 1.25rem;
+    transition: transform 0.2s ease;
+  }
+
+  details[open] summary i {
+    transform: rotate(180deg);
+  }
+
+  p {
+    margin: 0;
+    padding-block-end: 1.5rem;
+    max-inline-size: 42rem;
+    line-height: 1.65;
+  }
+}
+
+.contact {
+  margin: 0;
+  border-block-start: 1px solid var(--nf-line-strong);
+
+  > div {
+    display: grid;
+    gap: 0.5rem 1.5rem;
+    padding-block: 1.5rem;
+    border-block-end: 1px solid var(--nf-line);
+
+    @media (min-width: 600px) {
+      grid-template-columns: 6rem minmax(0, 1fr);
+    }
+  }
+
+  dt {
+    color: var(--nf-muted);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--nf-ink);
+    line-height: 1.6;
+  }
+
+  a {
+    display: block;
+    padding-block: 0.25rem;
+    color: var(--nf-ink);
+    font-weight: 500;
+    text-decoration: none;
+
+    @media (max-width: 899px) {
+      padding-block: 0.5625rem;
+    }
+
+    &:hover {
+      color: var(--nf-link);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .phones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* The number to call, set like a shop sign */
+.phoneSign {
+  display: inline-block;
+  margin-block-start: 1.75rem;
+  color: var(--nf-link);
+  font-family: var(--nf-font-display), sans-serif;
+  font-size: clamp(2rem, 4.4vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+
+  &:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+  }
+}
+
+/* Closing: the same mountains by moonlight, running into the footer */
+.closing {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+  min-block-size: clamp(620px, 50vw, 860px);
+  padding-block-start: clamp(4.5rem, 8vw, 7.5rem);
+  background-color: #0c1334;
+  color: #dbe3f7;
+
+  /* The tall picture leaves clear sky for the words on narrow screens */
+  @media (max-width: 767px) {
+    min-block-size: 780px;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(transparent 62%, #0a1024 100%);
+  }
+
   img {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 78% 100%;
+
+    @media (max-width: 767px) {
+      object-position: 50% 100%;
+    }
+  }
+
+  > div {
     inline-size: 100%;
   }
-}
 
-/*
- * The headline used to animate its gradient across
- * #28c76f -> #5a4aff -> #ff3739 on a 2s loop, so it spent half of every cycle
- * running into #FF3739 -- the error token -- and the other half into #28C76F,
- * the success token used on every pricing checkmark. Screenshots caught it both
- * ways and "Nepal" regularly landed on a washed mauve. A static brand ramp says
- * the same thing without the headline changing colour while you read it.
- */
-.heroText {
-  background: linear-gradient(135deg, #8f85f3 0%, #6e63e6 55%, #a78bfa 100%);
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: rgba(0, 0, 0, 0);
-}
-
-@keyframes shine {
-  0% {
-    background-position: 0% 50%;
+  .title {
+    max-inline-size: 9.5em;
+    color: #fff;
+    font-size: clamp(2.5rem, 5.6vw, 5.25rem);
   }
 
-  50% {
-    background-position: 100% 50%;
-  }
-
-  100% {
-    background-position: 0% 50%;
+  p {
+    margin-block: 1.25rem 2rem;
+    margin-inline: 0;
+    font-size: 1.1875rem;
   }
 }
 
-.teamCard {
-  border-start-start-radius: 90px;
-  border-start-end-radius: 20px;
-}
-
-.contactRadius {
-  border-start-start-radius: 3.75rem;
-  border-start-end-radius: var(--mui-shape-borderRadius);
-  border-end-end-radius: var(--mui-shape-borderRadius);
-  border-end-start-radius: var(--mui-shape-borderRadius);
-}
-
-.sectionStartRadius {
-  border-start-start-radius: 3.75rem;
-  border-start-end-radius: 3.75rem;
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .faqs summary i {
+    transition: none;
+  }
 }

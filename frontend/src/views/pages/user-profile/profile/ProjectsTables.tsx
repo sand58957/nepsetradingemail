@@ -221,12 +221,12 @@ const ProjectTables = ({ projectTable }: { projectTable?: ProjectTableRowType[] 
     <Card>
       <CardHeader
         className='flex-wrap gap-x-4 gap-y-2'
-        title='Project List'
+        title='Project list'
         action={
           <DebouncedInput
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}
-            placeholder='Search Project'
+            placeholder='Search project'
           />
         }
       />

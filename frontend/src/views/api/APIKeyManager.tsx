@@ -33,13 +33,32 @@ import Paper from '@mui/material/Paper'
 import Tabs from '@mui/material/Tabs'
 import Tab from '@mui/material/Tab'
 import Tooltip from '@mui/material/Tooltip'
+
+// Component Imports
 import Divider from '@mui/material/Divider'
+
+import PageHeader from '@components/dashboard/PageHeader'
+import StatStrip from '@components/dashboard/StatStrip'
+
+// Util Imports
+import { formatCount, formatDateTime, formatDay } from '@components/dashboard/format'
 
 import { apiKeyService } from '@/services/apikeys'
 import { creditService } from '@/services/apicredits'
 import whatsappService from '@/services/whatsapp'
 import type { APIKey, APIKeyCreateRequest, CreditBalance, CreditTransaction } from '@/types/api'
 import type { WANumber } from '@/types/whatsapp'
+
+const channelLabels: Record<string, string> = {
+  sms: 'SMS',
+  whatsapp: 'WhatsApp',
+  email: 'Email',
+  telegram: 'Telegram',
+  messenger: 'Messenger',
+  phone_sms: 'Phone SMS'
+}
+
+const channelLabel = (channel: string) => channelLabels[channel] ?? channel
 
 const APIKeyManager = () => {
   const [keys, setKeys] = useState<APIKey[]>([])
@@ -139,11 +158,16 @@ const APIKeyManager = () => {
         severity: 'success'
       })
     } catch (err: any) {
-      setSnackbar({ open: true, message: err.response?.data?.message || 'Failed to change the number', severity: 'error' })
+      setSnackbar({
+        open: true,
+        message: err.response?.data?.message || 'Failed to change the number',
+        severity: 'error'
+      })
     }
   }
 
-  const waNumberName = (n: WANumber) => (n.label ? `${n.label} (${n.linked_phone})` : n.linked_phone || `Number ${n.id}`)
+  const waNumberName = (n: WANumber) =>
+    n.label ? `${n.label} (${n.linked_phone})` : n.linked_phone || `Number ${n.id}`
 
   const handleToggle = async (id: number) => {
     try {
@@ -178,52 +202,37 @@ const APIKeyManager = () => {
     setTimeout(() => setCopied(false), 2000)
   }
 
-  const getChannelColor = (channel: string): 'primary' | 'success' | 'warning' | 'info' | 'secondary' => {
-    if (channel === 'sms') return 'primary'
-    if (channel === 'whatsapp') return 'success'
-    if (channel === 'telegram') return 'info'
-    if (channel === 'messenger') return 'secondary'
-    if (channel === 'phone_sms') return 'info'
-
-    return 'warning'
-  }
-
-  const channelLabel = (channel: string) => (channel === 'phone_sms' ? 'PHONE SMS' : channel.toUpperCase())
-
   const getCreditForChannel = (channel: string) => {
     return credits.find(c => c.channel === channel)
   }
 
   return (
     <Grid container spacing={6}>
-      {/* Credit Balances */}
       <Grid size={{ xs: 12 }}>
-        <Grid container spacing={4}>
-          {['sms', 'whatsapp', 'email', 'telegram', 'messenger', 'phone_sms'].map(ch => {
-            const credit = getCreditForChannel(ch)
+        <PageHeader
+          title='API keys'
+          description='Send messages from your own website or app, and see the credits you have left'
+          actions={
+            <Button variant='contained' onClick={() => setCreateOpen(true)}>
+              Create API key
+            </Button>
+          }
+        />
+      </Grid>
 
-            return (
-              <Grid size={{ xs: 12, sm: 6, md: 2 }} key={ch}>
-                <Card>
-                  <CardContent sx={{ textAlign: 'center', py: 4 }}>
-                    <Chip label={channelLabel(ch)} color={getChannelColor(ch)} size='small' sx={{ mb: 2 }} />
-                    <Typography variant='h4' fontWeight='bold'>
-                      {credit ? credit.balance.toLocaleString() : '0'}
-                    </Typography>
-                    <Typography variant='body2' color='text.secondary'>
-                      Credits Available
-                    </Typography>
-                    {credit && credit.reserved > 0 && (
-                      <Typography variant='caption' color='warning.main'>
-                        {credit.reserved} reserved
-                      </Typography>
-                    )}
-                  </CardContent>
-                </Card>
-              </Grid>
-            )
+      {/* Credit balances */}
+      <Grid size={{ xs: 12 }}>
+        <StatStrip
+          stats={['sms', 'whatsapp', 'email', 'telegram', 'messenger', 'phone_sms'].map(channel => {
+            const credit = getCreditForChannel(channel)
+
+            return {
+              label: channelLabel(channel),
+              value: formatCount(credit?.balance),
+              hint: credit && credit.reserved > 0 ? `credits, ${formatCount(credit.reserved)} reserved` : 'credits'
+            }
           })}
-        </Grid>
+        />
       </Grid>
 
       {/* Tabs */}
@@ -231,8 +240,8 @@ const APIKeyManager = () => {
         <Card>
           <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 3 }}>
             <Tabs value={activeTab} onChange={(_, v) => setActiveTab(v)}>
-              <Tab label='API Keys' />
-              <Tab label='Transaction History' />
+              <Tab label='API keys' />
+              <Tab label='Transaction history' />
               <Tab label='Documentation' />
             </Tabs>
           </Box>
@@ -244,7 +253,7 @@ const APIKeyManager = () => {
                 <FormControl size='small' sx={{ minWidth: 150 }}>
                   <InputLabel>Channel</InputLabel>
                   <Select value={channelFilter} label='Channel' onChange={e => setChannelFilter(e.target.value)}>
-                    <MenuItem value=''>All Channels</MenuItem>
+                    <MenuItem value=''>All channels</MenuItem>
                     <MenuItem value='sms'>SMS</MenuItem>
                     <MenuItem value='whatsapp'>WhatsApp</MenuItem>
                     <MenuItem value='email'>Email</MenuItem>
@@ -253,13 +262,6 @@ const APIKeyManager = () => {
                     <MenuItem value='phone_sms'>Phone SMS (Own SIM)</MenuItem>
                   </Select>
                 </FormControl>
-                <Button
-                  variant='contained'
-                  startIcon={<i className='tabler-plus' />}
-                  onClick={() => setCreateOpen(true)}
-                >
-                  Create API Key
-                </Button>
               </Box>
 
               <TableContainer component={Paper} variant='outlined'>
@@ -268,11 +270,11 @@ const APIKeyManager = () => {
                     <TableRow>
                       <TableCell>Name</TableCell>
                       <TableCell>Channel</TableCell>
-                      <TableCell>Key Prefix</TableCell>
+                      <TableCell>Key prefix</TableCell>
                       <TableCell>Type</TableCell>
                       <TableCell>Status</TableCell>
                       <TableCell>Sends from</TableCell>
-                      <TableCell>Last Used</TableCell>
+                      <TableCell>Last used</TableCell>
                       <TableCell align='right'>Actions</TableCell>
                     </TableRow>
                   </TableHead>
@@ -287,9 +289,7 @@ const APIKeyManager = () => {
                       keys.map(key => (
                         <TableRow key={key.id}>
                           <TableCell>{key.name}</TableCell>
-                          <TableCell>
-                            <Chip label={channelLabel(key.channel)} color={getChannelColor(key.channel)} size='small' />
-                          </TableCell>
+                          <TableCell>{channelLabel(key.channel)}</TableCell>
                           <TableCell>
                             <Typography variant='body2' fontFamily='monospace' fontSize={12}>
                               {key.key_prefix}...
@@ -340,7 +340,7 @@ const APIKeyManager = () => {
                           </TableCell>
                           <TableCell>
                             <Typography variant='body2' color='text.secondary'>
-                              {key.last_used_at ? new Date(key.last_used_at).toLocaleDateString() : 'Never'}
+                              {key.last_used_at ? formatDay(key.last_used_at) : 'Never'}
                             </Typography>
                           </TableCell>
                           <TableCell align='right'>
@@ -375,7 +375,7 @@ const APIKeyManager = () => {
                       <TableCell>Channel</TableCell>
                       <TableCell>Type</TableCell>
                       <TableCell align='right'>Amount</TableCell>
-                      <TableCell align='right'>Balance After</TableCell>
+                      <TableCell align='right'>Balance after</TableCell>
                       <TableCell>Description</TableCell>
                     </TableRow>
                   </TableHead>
@@ -389,10 +389,8 @@ const APIKeyManager = () => {
                     ) : (
                       transactions.map(txn => (
                         <TableRow key={txn.id}>
-                          <TableCell>{new Date(txn.created_at).toLocaleString()}</TableCell>
-                          <TableCell>
-                            <Chip label={channelLabel(txn.channel)} color={getChannelColor(txn.channel)} size='small' />
-                          </TableCell>
+                          <TableCell>{formatDateTime(txn.created_at)}</TableCell>
+                          <TableCell>{channelLabel(txn.channel)}</TableCell>
                           <TableCell>
                             <Chip
                               label={txn.type.replace('_', ' ')}
@@ -422,7 +420,7 @@ const APIKeyManager = () => {
           {activeTab === 2 && (
             <CardContent>
               <Typography variant='h6' gutterBottom>
-                API Endpoints
+                API endpoints
               </Typography>
               <Divider sx={{ mb: 3 }} />
 
@@ -437,13 +435,21 @@ const APIKeyManager = () => {
                   title: 'WhatsApp',
                   base: '/api/v1/whatsapp',
                   endpoints: [
-                    { method: 'POST', path: '/send', desc: 'Send one message. type: "text" with message, or type: "template" with template_name.' },
+                    {
+                      method: 'POST',
+                      path: '/send',
+                      desc: 'Send one message. type: "text" with message, or type: "template" with template_name.'
+                    },
                     { method: 'POST', path: '/send/bulk', desc: 'Send to many recipients (max 100 per call)' },
                     { method: 'GET', path: '/messages', desc: 'List messages you have sent, with status' },
                     { method: 'GET', path: '/messages/:id', desc: 'Status of one message' },
                     { method: 'GET', path: '/balance', desc: 'WhatsApp credit balance' },
                     { method: 'GET', path: '/status', desc: 'Whether a number is linked and ready to send' },
-                    { method: 'GET', path: '/templates', desc: 'Your approved templates, for use with type: "template"' }
+                    {
+                      method: 'GET',
+                      path: '/templates',
+                      desc: 'Your approved templates, for use with type: "template"'
+                    }
                   ]
                 },
                 {
@@ -510,9 +516,7 @@ const APIKeyManager = () => {
                 {
                   title: 'Account',
                   base: '/api/v1',
-                  endpoints: [
-                    { method: 'GET', path: '/me', desc: 'The account this key belongs to, and its channel' }
-                  ]
+                  endpoints: [{ method: 'GET', path: '/me', desc: 'The account this key belongs to, and its channel' }]
                 }
               ].map(section => (
                 <Box key={section.title} sx={{ mb: 4 }}>
@@ -583,7 +587,8 @@ const APIKeyManager = () => {
                     <TableRow>
                       <TableCell sx={{ fontWeight: 'bold' }}>Rate limit</TableCell>
                       <TableCell>
-                        30 requests per second per IP address, with bursts up to 60. Above that the API answers HTTP 429.
+                        30 requests per second per IP address, with bursts up to 60. Above that the API answers HTTP
+                        429.
                       </TableCell>
                     </TableRow>
                     <TableRow>
@@ -616,9 +621,9 @@ const APIKeyManager = () => {
               </Typography>
 
               <Alert severity='info' sx={{ mb: 3 }}>
-                SMS is sent through this account&apos;s <strong>own Aakash SMS account</strong>. Connect your Aakash auth
-                token and approved sender ID under SMS &gt; Settings first; SMS credits themselves are bought from Aakash
-                SMS. Each API send also uses 1 Nepal Fillings API credit.
+                SMS is sent through this account&apos;s <strong>own Aakash SMS account</strong>. Connect your Aakash
+                auth token and approved sender ID under SMS &gt; Settings first; SMS credits themselves are bought from
+                Aakash SMS. Each API send also uses 1 Nepal Fillings API credit.
               </Alert>
 
               <Typography variant='subtitle1' fontWeight='bold' gutterBottom>
@@ -763,8 +768,8 @@ curl -X POST https://nepalfillings.com/api/v1/phone-sms/send \\
               <Alert severity='warning' sx={{ mb: 3 }}>
                 Messages are sent from the WhatsApp number linked to this account under WhatsApp &gt; Settings (scan the
                 QR code). This is <strong>not Meta&apos;s WhatsApp Business API</strong>: there is no template approval,
-                and templates here are saved message bodies. WhatsApp can restrict a linked number, especially when people
-                who did not opt in report your messages. Each message uses 1 credit.
+                and templates here are saved message bodies. WhatsApp can restrict a linked number, especially when
+                people who did not opt in report your messages. Each message uses 1 credit.
               </Alert>
 
               <Typography variant='subtitle1' fontWeight='bold' gutterBottom>
@@ -913,9 +918,9 @@ curl https://nepalfillings.com/api/v1/whatsapp/templates \\
               </Typography>
 
               <Alert severity='info' sx={{ mb: 3 }}>
-                Messages are sent from the Facebook Page connected under Messenger &gt; Settings, to people identified by
-                their Page-scoped ID (PSID), which is recorded when they message your Page. Facebook limits when a Page may
-                message someone, generally to 24 hours after their last message. Each message uses 1 credit.
+                Messages are sent from the Facebook Page connected under Messenger &gt; Settings, to people identified
+                by their Page-scoped ID (PSID), which is recorded when they message your Page. Facebook limits when a
+                Page may message someone, generally to 24 hours after their last message. Each message uses 1 credit.
               </Alert>
 
               <Box component='pre' sx={{ p: 2, bgcolor: 'grey.100', borderRadius: 1, overflow: 'auto', fontSize: 13 }}>
@@ -954,17 +959,45 @@ curl -X POST https://nepalfillings.com/api/v1/messenger/send/bulk \\
                     {[
                       ['400', 'TEMPLATE_NOT_FOUND', 'WhatsApp: check template_name against GET /whatsapp/templates.'],
                       ['401', 'AUTH_ERROR', 'The key is missing, wrong, revoked or for another channel.'],
-                      ['402', 'INSUFFICIENT_CREDITS', 'Not enough API credits for this channel. Contact us to add credits.'],
-                      ['403', 'CHANNEL_NOT_CONFIGURED', 'Set the channel up in the dashboard first (for example the Aakash SMS token).'],
+                      [
+                        '402',
+                        'INSUFFICIENT_CREDITS',
+                        'Not enough API credits for this channel. Contact us to add credits.'
+                      ],
+                      [
+                        '403',
+                        'CHANNEL_NOT_CONFIGURED',
+                        'Set the channel up in the dashboard first (for example the Aakash SMS token).'
+                      ],
                       ['403', 'DOMAIN_NOT_VERIFIED', 'Email: verify the domain of the from address.'],
                       ['404', 'NOT_FOUND', 'No message with that id for this key.'],
                       ['422', 'VALIDATION_ERROR', 'A field is missing or invalid; error.field names it.'],
-                      ['422', 'UNDELIVERABLE', 'WhatsApp: the number cannot receive WhatsApp messages. Nothing was charged.'],
-                      ['429', 'RATE_LIMITED', 'WhatsApp: the linked number reached its sending allowance. Wait for the Retry-After header.'],
+                      [
+                        '422',
+                        'UNDELIVERABLE',
+                        'WhatsApp: the number cannot receive WhatsApp messages. Nothing was charged.'
+                      ],
+                      [
+                        '429',
+                        'RATE_LIMITED',
+                        'WhatsApp: the linked number reached its sending allowance. Wait for the Retry-After header.'
+                      ],
                       ['429', '(none)', 'Too many requests from this IP address. Slow down and retry.'],
-                      ['502', 'PROVIDER_ERROR or DELIVERY_FAILED', 'The provider refused or failed the send. Retry later.'],
-                      ['503', 'CHANNEL_UNAVAILABLE', 'WhatsApp: no linked number is connected. Check WhatsApp > Settings.'],
-                      ['500', 'PROVIDER_ERROR', 'Something failed on our side. Retry later, and contact us if it persists.']
+                      [
+                        '502',
+                        'PROVIDER_ERROR or DELIVERY_FAILED',
+                        'The provider refused or failed the send. Retry later.'
+                      ],
+                      [
+                        '503',
+                        'CHANNEL_UNAVAILABLE',
+                        'WhatsApp: no linked number is connected. Check WhatsApp > Settings.'
+                      ],
+                      [
+                        '500',
+                        'PROVIDER_ERROR',
+                        'Something failed on our side. Retry later, and contact us if it persists.'
+                      ]
                     ].map(([http, code, action]) => (
                       <TableRow key={http + code}>
                         <TableCell>
@@ -986,7 +1019,7 @@ curl -X POST https://nepalfillings.com/api/v1/messenger/send/bulk \\
 
       {/* Create Key Dialog */}
       <Dialog open={createOpen} onClose={() => setCreateOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>Create API Key</DialogTitle>
+        <DialogTitle>Create API key</DialogTitle>
         <DialogContent>
           <Grid container spacing={3} sx={{ mt: 0.5 }}>
             <Grid size={{ xs: 12 }}>
@@ -1005,7 +1038,7 @@ curl -X POST https://nepalfillings.com/api/v1/messenger/send/bulk \\
             <Grid size={{ xs: 12 }}>
               <TextField
                 fullWidth
-                label='Key Name'
+                label='Key name'
                 value={createName}
                 onChange={e => setCreateName(e.target.value)}
                 placeholder='e.g. Production Key'
@@ -1031,7 +1064,7 @@ curl -X POST https://nepalfillings.com/api/v1/messenger/send/bulk \\
         <DialogActions>
           <Button onClick={() => setCreateOpen(false)}>Cancel</Button>
           <Button variant='contained' onClick={handleCreate}>
-            Create Key
+            Create key
           </Button>
         </DialogActions>
       </Dialog>
@@ -1046,7 +1079,7 @@ curl -X POST https://nepalfillings.com/api/v1/messenger/send/bulk \\
         maxWidth='sm'
         fullWidth
       >
-        <DialogTitle>API Key Created</DialogTitle>
+        <DialogTitle>API key created</DialogTitle>
         <DialogContent>
           <Alert severity='warning' sx={{ mb: 3 }}>
             Save this key now! It will not be shown again.

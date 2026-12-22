@@ -54,6 +54,25 @@ const StyledVerticalNav = styled.aside<StyledVerticalNavProps>`
     }
   }
 
+  /*
+   * The server can't know the screen size, so it sends the wide layout. This keeps the menu
+   * off small screens until the scripts have loaded. The width matches the lg breakpoint.
+   */
+  @media (max-width: 1200px) {
+    &:not(.${verticalNavClasses.breakpointReached}) {
+      position: fixed;
+      inset-inline-start: ${({ width }) => `-${width}px`};
+      visibility: hidden;
+      transition: none;
+    }
+  }
+
+  /* A closed menu must not take keyboard focus */
+  &.${verticalNavClasses.breakpointReached}:not(.${verticalNavClasses.toggled}) {
+    visibility: hidden;
+    transition-property: inset-inline-start, visibility;
+  }
+
   ${({ width, isBreakpointReached }) =>
     !isBreakpointReached &&
     `

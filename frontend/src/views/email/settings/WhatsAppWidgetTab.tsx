@@ -92,7 +92,7 @@ const WhatsAppWidgetTab = () => {
   return (
     <Card>
       <CardHeader
-        title='WhatsApp Floating Button'
+        title='WhatsApp floating button'
         subheader='Configure the WhatsApp chat button that appears on your landing page'
       />
       <Divider />
@@ -118,7 +118,7 @@ const WhatsAppWidgetTab = () => {
           }
           label={
             <div>
-              <Typography fontWeight={600}>Enable WhatsApp Button</Typography>
+              <Typography fontWeight={600}>Enable WhatsApp button</Typography>
               <Typography variant='caption' color='text.secondary'>
                 Show floating WhatsApp chat button on all public pages
               </Typography>
@@ -132,7 +132,7 @@ const WhatsAppWidgetTab = () => {
           <Grid size={{ xs: 12, md: 6 }}>
             <TextField
               fullWidth
-              label='WhatsApp Phone Number'
+              label='WhatsApp phone number'
               placeholder='9779800000000'
               value={config.phone}
               onChange={e => setConfig({ ...config, phone: e.target.value })}
@@ -148,19 +148,19 @@ const WhatsAppWidgetTab = () => {
             <TextField
               fullWidth
               select
-              label='Button Position'
+              label='Button position'
               value={config.position}
               onChange={e => setConfig({ ...config, position: e.target.value })}
               helperText='Where the button appears on the screen'
             >
-              <MenuItem value='right'>Bottom Right</MenuItem>
-              <MenuItem value='left'>Bottom Left</MenuItem>
+              <MenuItem value='right'>Bottom right</MenuItem>
+              <MenuItem value='left'>Bottom left</MenuItem>
             </TextField>
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <TextField
               fullWidth
-              label='Tooltip Label'
+              label='Tooltip label'
               placeholder='Chat with us'
               value={config.label}
               onChange={e => setConfig({ ...config, label: e.target.value })}
@@ -172,7 +172,7 @@ const WhatsAppWidgetTab = () => {
               fullWidth
               multiline
               rows={3}
-              label='Pre-filled Message'
+              label='Pre-filled message'
               placeholder='Hello! I would like to know more about your services.'
               value={config.message}
               onChange={e => setConfig({ ...config, message: e.target.value })}
@@ -221,7 +221,7 @@ const WhatsAppWidgetTab = () => {
             disabled={saving}
             startIcon={saving ? <CircularProgress size={18} /> : <i className='tabler-device-floppy' />}
           >
-            {saving ? 'Saving...' : 'Save Settings'}
+            {saving ? 'Saving...' : 'Save settings'}
           </Button>
         </div>
       </CardContent>

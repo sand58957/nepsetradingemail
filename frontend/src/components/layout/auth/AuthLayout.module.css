@@ -1,0 +1,71 @@
+.root {
+  display: grid;
+  inline-size: 100%;
+  min-block-size: 100dvh;
+  background-color: var(--mui-palette-background-paper);
+
+  @media (min-width: 900px) {
+    grid-template-columns: minmax(0, 1fr) minmax(480px, 40%);
+  }
+}
+
+/* The homepage's mountains, so signing in feels like the same place. Phones skip the picture. */
+.side {
+  display: none;
+
+  @media (min-width: 900px) {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    padding: clamp(2rem, 4vw, 4rem);
+  }
+
+  p {
+    max-inline-size: 9em;
+    margin: 0;
+    color: #0b1f4b;
+    font-size: clamp(2.25rem, 4vw, 3.75rem);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+}
+
+:global([data-dark]) .side p {
+  color: #e2e8f8;
+}
+
+.scene {
+  object-position: 72% 100%;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+
+  @media (min-width: 600px) {
+    padding-block: 2rem;
+    padding-inline: 2.5rem;
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  inline-size: 100%;
+  max-inline-size: 26rem;
+  margin: auto;
+  padding-block: 2rem;
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: var(--mui-palette-text-primary);
+    text-wrap: balance;
+  }
+}

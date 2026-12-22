@@ -8,6 +8,9 @@ import classnames from 'classnames'
 // Type Imports
 import type { Locale } from '@configs/i18n'
 
+// Config Imports
+import { channels } from '@configs/channels'
+
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
 
@@ -22,103 +25,18 @@ type DefaultSuggestionsType = {
 
 const defaultSuggestions: DefaultSuggestionsType[] = [
   {
-    sectionLabel: 'Popular Searches',
-    items: [
-      {
-        label: 'Analytics',
-        href: '/dashboards/analytics',
-        icon: 'tabler-trending-up'
-      },
-      {
-        label: 'CRM',
-        href: '/dashboards/crm',
-        icon: 'tabler-chart-pie-2'
-      },
-      {
-        label: 'eCommerce',
-        href: '/dashboards/ecommerce',
-        icon: 'tabler-shopping-cart'
-      },
-      {
-        label: 'User List',
-        href: '/apps/user/list',
-        icon: 'tabler-file-description'
-      }
-    ]
+    sectionLabel: 'Start a campaign',
+    items: channels.map(channel => ({ label: channel.name, href: channel.createHref, icon: channel.icon }))
   },
   {
-    sectionLabel: 'Apps',
+    sectionLabel: 'Go to',
     items: [
-      {
-        label: 'Calendar',
-        href: '/apps/calendar',
-        icon: 'tabler-calendar'
-      },
-      {
-        label: 'Invoice List',
-        href: '/apps/invoice/list',
-        icon: 'tabler-file-info'
-      },
-      {
-        label: 'User List',
-        href: '/apps/user/list',
-        icon: 'tabler-file-invoice'
-      },
-      {
-        label: 'Roles & Permissions',
-        href: '/apps/roles',
-        icon: 'tabler-lock'
-      }
-    ]
-  },
-  {
-    sectionLabel: 'Pages',
-    items: [
-      {
-        label: 'User Profile',
-        href: '/pages/user-profile',
-        icon: 'tabler-user'
-      },
-      {
-        label: 'Account Settings',
-        href: '/pages/account-settings',
-        icon: 'tabler-settings'
-      },
-      {
-        label: 'Pricing',
-        href: '/pages/pricing',
-        icon: 'tabler-currency-dollar'
-      },
-      {
-        label: 'FAQ',
-        href: '/pages/faq',
-        icon: 'tabler-help-circle'
-      }
-    ]
-  },
-  {
-    sectionLabel: 'Forms & Charts',
-    items: [
-      {
-        label: 'Form Layouts',
-        href: '/forms/form-layouts',
-        icon: 'tabler-layout'
-      },
-      {
-        label: 'Form Validation',
-        href: '/forms/form-validation',
-        icon: 'tabler-checkup-list'
-      },
-      {
-        label: 'Form Wizard',
-        href: '/forms/form-wizard',
-        icon: 'tabler-git-merge'
-      },
-      {
-        label: 'Apex Charts',
-        href: '/charts/apex-charts',
-        icon: 'tabler-chart-ppf'
-      }
+      { label: 'Subscribers', href: '/subscribers/list', icon: 'tabler-users' },
+      { label: 'Email analytics', href: '/dashboards/analytics', icon: 'tabler-chart-bar' },
+      { label: 'WhatsApp templates', href: '/whatsapp/templates', icon: 'tabler-template' },
+      { label: 'Phone SMS inbox', href: '/phone-sms/inbox', icon: 'tabler-inbox' },
+      { label: 'API keys', href: '/api-keys', icon: 'tabler-key' },
+      { label: 'My profile', href: '/pages/user-profile', icon: 'tabler-user' }
     ]
   }
 ]
@@ -128,15 +46,13 @@ const DefaultSuggestions = ({ setOpen }: { setOpen: (value: boolean) => void }) 
   const { lang: locale } = useParams()
 
   return (
-    <div className='flex grow flex-wrap gap-x-[48px] gap-y-8 plb-14 pli-16 overflow-y-auto overflow-x-hidden bs-full'>
+    <div className='flex grow flex-wrap gap-x-[48px] gap-y-8 plb-8 pli-6 sm:pli-12 overflow-y-auto overflow-x-hidden bs-full'>
       {defaultSuggestions.map((section, index) => (
         <div
           key={index}
           className='flex flex-col justify-center overflow-x-hidden gap-4 basis-full sm:basis-[calc((100%-3rem)/2)]'
         >
-          <p className='text-xs leading-[1.16667] uppercase text-textDisabled tracking-[0.8px]'>
-            {section.sectionLabel}
-          </p>
+          <p className='text-sm font-medium text-textSecondary'>{section.sectionLabel}</p>
           <ul className='flex flex-col gap-4'>
             {section.items.map((item, i) => (
               <li key={i} className='flex'>

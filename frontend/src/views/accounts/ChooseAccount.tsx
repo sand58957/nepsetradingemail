@@ -236,12 +236,7 @@ const ChooseAccount = () => {
         <CardContent sx={{ p: { xs: 4, sm: 6 } }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
             <Typography variant='h4'>Choose account</Typography>
-            <Button
-              variant='contained'
-              color='success'
-              startIcon={<i className='tabler-plus' />}
-              onClick={() => setDialogOpen(true)}
-            >
+            <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={() => setDialogOpen(true)}>
               New account
             </Button>
           </Box>

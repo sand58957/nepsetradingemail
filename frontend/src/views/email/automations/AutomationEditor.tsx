@@ -22,8 +22,9 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Chip from '@mui/material/Chip'
 import Alert from '@mui/material/Alert'
 import Grid from '@mui/material/Grid'
-import Breadcrumbs from '@mui/material/Breadcrumbs'
-import Link from '@mui/material/Link'
+
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
 
 import automationService from '@/services/automation'
 import type { AutomationData, CreateAutomationPayload } from '@/services/automation'
@@ -265,41 +266,23 @@ const AutomationEditor = ({ automationId }: { automationId?: number }) => {
   return (
     <Box>
       {/* Header */}
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          flexWrap: 'wrap',
-          gap: 2,
-          mb: 4
-        }}
-      >
-        <Box>
-          <Breadcrumbs sx={{ mb: 1 }}>
-            <Link
-              underline='hover'
-              color='primary'
-              sx={{ cursor: 'pointer' }}
-              onClick={() => router.push(`/${locale}/automations/list`)}
-            >
-              Automations
-            </Link>
-            <Typography color='text.primary'>{automationId ? 'Edit' : 'Create'}</Typography>
-          </Breadcrumbs>
-          <Typography variant='h5' fontWeight={700}>
-            {automationId ? 'Edit Automation' : 'Edit Automation'}
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 2 }}>
-          <Button variant='outlined' onClick={() => router.push(`/${locale}/automations/list`)}>
-            Cancel
-          </Button>
-          <Button variant='contained' onClick={handleSave} disabled={saving}>
-            {saving ? <CircularProgress size={20} /> : 'Save'}
-          </Button>
-        </Box>
-      </Box>
+      <div className='mbe-6'>
+        <PageHeader
+          channel='email'
+          title={automationId ? 'Edit automation' : 'New automation'}
+          back={{ label: 'Automations', href: `/${locale}/automations/list` }}
+          actions={
+            <>
+              <Button variant='outlined' color='secondary' onClick={() => router.push(`/${locale}/automations/list`)}>
+                Cancel
+              </Button>
+              <Button variant='contained' onClick={handleSave} disabled={saving}>
+                {saving ? <CircularProgress size={20} /> : 'Save'}
+              </Button>
+            </>
+          }
+        />
+      </div>
 
       {error && (
         <Alert severity='error' sx={{ mb: 3 }} onClose={() => setError(null)}>
@@ -308,7 +291,7 @@ const AutomationEditor = ({ automationId }: { automationId?: number }) => {
       )}
       {success && (
         <Alert severity='success' sx={{ mb: 3 }}>
-          Automation saved successfully!
+          Automation saved
         </Alert>
       )}
 
@@ -329,7 +312,7 @@ const AutomationEditor = ({ automationId }: { automationId?: number }) => {
           </Box>
           <TextField
             fullWidth
-            label='Automation Name'
+            label='Automation name'
             required
             value={name}
             onChange={e => setName(e.target.value)}
@@ -382,7 +365,7 @@ const AutomationEditor = ({ automationId }: { automationId?: number }) => {
               <Typography variant='body2'>The first time a contact is added to</Typography>
               <FormControl size='small' sx={{ minWidth: 180 }}>
                 <Select value={triggerListId} onChange={e => setTriggerListId(e.target.value)} displayEmpty>
-                  <MenuItem value=''>All Contacts</MenuItem>
+                  <MenuItem value=''>All contacts</MenuItem>
                   {lists.map(list => (
                     <MenuItem key={list.id} value={list.id}>
                       {list.name}
@@ -481,12 +464,12 @@ const AutomationEditor = ({ automationId }: { automationId?: number }) => {
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <FormControl fullWidth>
-                  <InputLabel>Trigger Type</InputLabel>
-                  <Select value={triggerType} label='Trigger Type' onChange={e => setTriggerType(e.target.value)}>
-                    <MenuItem value='subscriber_added'>Subscriber Added to List</MenuItem>
-                    <MenuItem value='manual'>Manual Trigger</MenuItem>
-                    <MenuItem value='campaign_open'>Campaign Opened</MenuItem>
-                    <MenuItem value='campaign_click'>Campaign Link Clicked</MenuItem>
+                  <InputLabel>Trigger type</InputLabel>
+                  <Select value={triggerType} label='Trigger type' onChange={e => setTriggerType(e.target.value)}>
+                    <MenuItem value='subscriber_added'>Subscriber added to list</MenuItem>
+                    <MenuItem value='manual'>Manual trigger</MenuItem>
+                    <MenuItem value='campaign_open'>Campaign opened</MenuItem>
+                    <MenuItem value='campaign_click'>Campaign link clicked</MenuItem>
                   </Select>
                 </FormControl>
               </Grid>
@@ -570,7 +553,7 @@ const AutomationEditor = ({ automationId }: { automationId?: number }) => {
                           top: '50%',
                           transform: 'translateY(-50%)',
                           bgcolor: 'primary.main',
-                          color: 'white',
+                          color: 'primary.contrastText',
                           px: 0.8,
                           py: 2,
                           borderRadius: '4px 0 0 4px',
@@ -666,7 +649,7 @@ const AutomationEditor = ({ automationId }: { automationId?: number }) => {
 
                             updateWaitDelay(index, v, unit as 'minutes' | 'hours' | 'days')
                           }}
-                          inputProps={{ min: 1, max: 365 }}
+                          inputProps={{ min: 1, max: 365, 'aria-label': 'How long to wait' }}
                           sx={{ width: 70 }}
                         />
                         <Select
@@ -698,7 +681,7 @@ const AutomationEditor = ({ automationId }: { automationId?: number }) => {
               onClick={addEmailStep}
               sx={{ borderStyle: 'dashed' }}
             >
-              Add Another Email
+              Add another email
             </Button>
           </Box>
         </CardContent>
@@ -710,7 +693,7 @@ const AutomationEditor = ({ automationId }: { automationId?: number }) => {
           Cancel
         </Button>
         <Button variant='contained' size='large' onClick={handleSave} disabled={saving}>
-          {saving ? <CircularProgress size={20} /> : automationId ? 'Update Automation' : 'Save Automation'}
+          {saving ? <CircularProgress size={20} /> : automationId ? 'Update automation' : 'Save automation'}
         </Button>
       </Box>
     </Box>

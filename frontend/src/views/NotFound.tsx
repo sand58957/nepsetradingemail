@@ -1,76 +1,28 @@
-'use client'
-
 // Next Imports
 import Link from 'next/link'
 
-// MUI Imports
-import useMediaQuery from '@mui/material/useMediaQuery'
-import { styled, useTheme } from '@mui/material/styles'
-import Button from '@mui/material/Button'
-import Typography from '@mui/material/Typography'
+// Component Imports
+import MessagePage from '@components/layout/shared/MessagePage'
+import SavedMode from '@components/layout/shared/SavedMode'
 
-// Third-party Imports
-import classnames from 'classnames'
+// Config Imports
+import themeConfig from '@configs/themeConfig'
 
-// Type Imports
-import type { SystemMode } from '@core/types'
+const modeKey = `${themeConfig.templateName.toLowerCase().split(' ').join('-')}-mui-template-mode`
 
-// Hook Imports
-import { useImageVariant } from '@core/hooks/useImageVariant'
-
-// Styled Components
-const MaskImg = styled('img')({
-  blockSize: 'auto',
-  maxBlockSize: 355,
-  inlineSize: '100%',
-  position: 'absolute',
-  insetBlockEnd: 0,
-  zIndex: -1
-})
-
-const NotFound = ({ mode }: { mode: SystemMode }) => {
-  // Vars
-  const darkImg = '/images/pages/misc-mask-dark.png'
-  const lightImg = '/images/pages/misc-mask-light.png'
-
-  // Hooks
-  const theme = useTheme()
-  const hidden = useMediaQuery(theme.breakpoints.down('md'))
-  const miscBackground = useImageVariant(mode, lightImg, darkImg)
-
-  return (
-    <div className='flex items-center justify-center min-bs-[100dvh] relative p-6 overflow-x-hidden'>
-      <div className='flex items-center flex-col text-center'>
-        <div className='flex flex-col gap-2 is-[90vw] sm:is-[unset] mbe-6'>
-          <Typography className='font-medium text-8xl' color='text.primary'>
-            404
-          </Typography>
-          <Typography variant='h4'>Page Not Found</Typography>
-          <Typography>we couldn&#39;t find the page you are looking for.</Typography>
-        </div>
-        <Button href='/' component={Link} variant='contained'>
-          Back To Home
-        </Button>
-        {/* A way onward besides the homepage: this page used to be a dead end. */}
-        <Typography className='mbs-4'>
-          <Link href='/pricing'>Pricing</Link> · <Link href='/blog'>Blog</Link> · <Link href='/about'>About</Link> ·{' '}
-          <Link href='/#contact-us'>Contact us</Link>
-        </Typography>
-        <img
-          alt='error-404-illustration'
-          src='/images/illustrations/characters/1.png'
-          className='object-cover bs-[400px] md:bs-[450px] lg:bs-[500px] mbs-10 md:mbs-14 lg:mbs-20'
-        />
-      </div>
-      {!hidden && (
-        <MaskImg
-          alt='mask'
-          src={miscBackground}
-          className={classnames({ 'scale-x-[-1]': theme.direction === 'rtl' })}
-        />
-      )}
-    </div>
-  )
-}
+const NotFound = () => (
+  <MessagePage
+    code='Error 404'
+    title='We can’t find that page'
+    description='The link may be old, or the address may have a typing mistake.'
+  >
+    <SavedMode storageKey={modeKey} />
+    {/* A way onward besides the homepage: this page used to be a dead end. */}
+    <p>
+      <Link href='/pricing'>Pricing</Link> · <Link href='/blog'>Blog</Link> · <Link href='/about'>About</Link> ·{' '}
+      <Link href='/#contact-us'>Contact us</Link>
+    </p>
+  </MessagePage>
+)
 
 export default NotFound

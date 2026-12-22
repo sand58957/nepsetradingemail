@@ -117,7 +117,9 @@ const PrivacyPolicyPage = () => {
               <ul style={{ paddingLeft: '1.5rem', lineHeight: 2 }}>
                 <li>SSL/TLS encryption for all data in transit</li>
                 <li>JWT-based authentication with role-based access control</li>
-                <li>API keys stored only as one-way SHA-256 hashes, so a key cannot be read back after it is created</li>
+                <li>
+                  API keys stored only as one-way SHA-256 hashes, so a key cannot be read back after it is created
+                </li>
               </ul>
             </Typography>
           </Box>

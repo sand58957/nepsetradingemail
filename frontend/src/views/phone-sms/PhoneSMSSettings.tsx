@@ -20,6 +20,12 @@ import IconButton from '@mui/material/IconButton'
 import Divider from '@mui/material/Divider'
 import MenuItem from '@mui/material/MenuItem'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
+// Util Imports
+import { formatDateTime } from '@components/dashboard/format'
+
 // Service Imports
 import phoneSmsService from '@/services/phoneSms'
 
@@ -97,7 +103,11 @@ const PhoneSMSSettings = () => {
 
   const handleSave = async () => {
     if (!form.username.trim() || !form.password) {
-      setSnackbar({ open: true, message: 'Enter the username and password shown in the SMSGate app', severity: 'error' })
+      setSnackbar({
+        open: true,
+        message: 'Enter the username and password shown in the SMSGate app',
+        severity: 'error'
+      })
 
       return
     }
@@ -167,35 +177,30 @@ const PhoneSMSSettings = () => {
       <Grid container spacing={6}>
         {/* Header */}
         <Grid size={{ xs: 12 }}>
-          <Card>
-            <CardContent>
-              <div className='flex items-center justify-between flex-wrap gap-4'>
-                <div className='flex items-center gap-3'>
-                  <i className='tabler-device-mobile-message text-[32px] text-blue-500' />
-                  <div>
-                    <Typography variant='h5'>Phone SMS Settings</Typography>
-                    <Typography variant='body2' color='text.secondary'>
-                      Send SMS from your own Android phone and SIM with the free SMSGate app
-                    </Typography>
-                  </div>
-                </div>
-                <div className='flex items-center gap-2'>
-                  {connectionStatus === 'connected' && (
-                    <Chip label='Connected' color='success' variant='tonal' icon={<i className='tabler-check' />} />
-                  )}
-                  {connectionStatus === 'failed' && (
-                    <Chip label='Not connected' color='error' variant='tonal' icon={<i className='tabler-x' />} />
-                  )}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          <PageHeader
+            channel='phone-sms'
+            title='Phone SMS settings'
+            description={'Send SMS from your own Android phone and SIM with the free SMSGate app'}
+            status={
+              <>
+                {connectionStatus === 'connected' && (
+                  <Chip label='Connected' color='success' variant='tonal' icon={<i className='tabler-check' />} />
+                )}
+                {connectionStatus === 'failed' && (
+                  <Chip label='Not connected' color='error' variant='tonal' icon={<i className='tabler-x' />} />
+                )}
+              </>
+            }
+          />
         </Grid>
 
         {/* Connection */}
         <Grid size={{ xs: 12, md: 8 }}>
           <Card>
-            <CardHeader title='Connect your phone' subheader='Copy these from the Cloud Server section of the SMSGate app' />
+            <CardHeader
+              title='Connect your phone'
+              subheader='Copy these from the Cloud Server section of the SMSGate app'
+            />
             <CardContent>
               <div className='flex flex-col gap-5'>
                 <TextField
@@ -219,7 +224,12 @@ const PhoneSMSSettings = () => {
                     input: {
                       endAdornment: (
                         <InputAdornment position='end'>
-                          <IconButton onClick={() => setShowPassword(!showPassword)} edge='end' size='small'>
+                          <IconButton
+                            onClick={() => setShowPassword(!showPassword)}
+                            edge='end'
+                            size='small'
+                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          >
                             <i className={showPassword ? 'tabler-eye-off' : 'tabler-eye'} />
                           </IconButton>
                         </InputAdornment>
@@ -301,7 +311,9 @@ const PhoneSMSSettings = () => {
                       label='Seconds between messages'
                       type='number'
                       value={form.send_gap_seconds}
-                      onChange={e => set('send_gap_seconds', Math.max(5, Math.min(3600, parseInt(e.target.value) || 5)))}
+                      onChange={e =>
+                        set('send_gap_seconds', Math.max(5, Math.min(3600, parseInt(e.target.value) || 5)))
+                      }
                       helperText='30 or more keeps the SIM safer from operator blocking'
                       slotProps={{ htmlInput: { min: 5, max: 3600 } }}
                     />
@@ -323,9 +335,11 @@ const PhoneSMSSettings = () => {
                     variant='contained'
                     onClick={handleSave}
                     disabled={saving}
-                    startIcon={saving ? <CircularProgress size={18} color='inherit' /> : <i className='tabler-device-floppy' />}
+                    startIcon={
+                      saving ? <CircularProgress size={18} color='inherit' /> : <i className='tabler-device-floppy' />
+                    }
                   >
-                    {saving ? 'Saving...' : 'Save Settings'}
+                    {saving ? 'Saving...' : 'Save settings'}
                   </Button>
                   <Button
                     variant='outlined'
@@ -357,7 +371,7 @@ const PhoneSMSSettings = () => {
                   . It isn&apos;t on the Play Store.
                 </Typography>
                 <Typography variant='body2'>
-                  <strong>2.</strong> In the app, turn on <em>Cloud Server</em> and tap <em>Offline</em> so it goes
+                  <strong>2.</strong> In the app, turn on <em>Cloud server</em> and tap <em>Offline</em> so it goes
                   online. It then shows a username and password.
                 </Typography>
                 <Typography variant='body2'>
@@ -368,8 +382,8 @@ const PhoneSMSSettings = () => {
                 <Divider />
 
                 <Typography variant='body2' color='text.secondary'>
-                  Messages go out from your own number, so your SIM pack pays for them and recipients can reply.
-                  Replies appear in the Inbox; a reply of STOP unsubscribes the sender.
+                  Messages go out from your own number, so your SIM pack pays for them and recipients can reply. Replies
+                  appear in the Inbox; a reply of STOP unsubscribes the sender.
                 </Typography>
 
                 <Alert severity='info' variant='outlined'>
@@ -404,7 +418,7 @@ const PhoneSMSSettings = () => {
                         <div>
                           <Typography className='font-medium'>{d.name || d.id}</Typography>
                           <Typography variant='body2' color='text.secondary'>
-                            Last seen {d.lastSeen ? new Date(d.lastSeen).toLocaleString() : 'never'}
+                            Last seen {d.lastSeen ? formatDateTime(d.lastSeen) : 'never'}
                           </Typography>
                         </div>
                       </div>

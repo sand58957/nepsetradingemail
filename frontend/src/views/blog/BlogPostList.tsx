@@ -31,6 +31,9 @@ import Snackbar from '@mui/material/Snackbar'
 import Box from '@mui/material/Box'
 import CircularProgress from '@mui/material/CircularProgress'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
 // Service Imports
 import { blogService } from '@/services/blog'
 
@@ -45,10 +48,10 @@ const statusColorMap: Record<BlogPost['status'], 'success' | 'warning' | 'info' 
 }
 
 const getSeoScoreColor = (score: number): string => {
-  if (score >= 70) return 'green'
-  if (score >= 40) return 'orange'
+  if (score >= 70) return 'success.main'
+  if (score >= 40) return 'warning.main'
 
-  return 'red'
+  return 'error.main'
 }
 
 const BlogPostList = () => {
@@ -178,167 +181,169 @@ const BlogPostList = () => {
   }
 
   return (
-    <Card>
-      <CardContent>
-        {/* Top Bar */}
-        <Box display='flex' justifyContent='space-between' alignItems='center' flexWrap='wrap' gap={2} mb={4}>
-          <Typography variant='h5'>Blog Posts</Typography>
-          <Box display='flex' alignItems='center' gap={2} flexWrap='wrap'>
-            <TextField
-              select
-              size='small'
-              label='Status'
-              value={statusFilter}
-              onChange={handleStatusFilterChange}
-              sx={{ minWidth: 140 }}
-            >
-              <MenuItem value='all'>All</MenuItem>
-              <MenuItem value='published'>Published</MenuItem>
-              <MenuItem value='draft'>Draft</MenuItem>
-              <MenuItem value='archived'>Archived</MenuItem>
-            </TextField>
-            <TextField
-              size='small'
-              label='Search'
-              placeholder='Search posts...'
-              value={search}
-              onChange={handleSearchChange}
-              sx={{ minWidth: 200 }}
-            />
-            <Button
-              variant='contained'
-              color='primary'
-              onClick={handleNewPost}
-              startIcon={<i className='tabler-plus' />}
-            >
-              New Post
+    <>
+      <div className='mbe-6'>
+        <PageHeader
+          title='Blog posts'
+          actions={
+            <Button variant='contained' onClick={handleNewPost}>
+              New post
             </Button>
+          }
+        />
+      </div>
+      <Card>
+        <CardContent>
+          <Box display='flex' justifyContent='space-between' alignItems='center' flexWrap='wrap' gap={2} mb={4}>
+            <Box display='flex' alignItems='center' gap={2} flexWrap='wrap'>
+              <TextField
+                select
+                size='small'
+                label='Status'
+                value={statusFilter}
+                onChange={handleStatusFilterChange}
+                className='is-full sm:is-40'
+              >
+                <MenuItem value='all'>All</MenuItem>
+                <MenuItem value='published'>Published</MenuItem>
+                <MenuItem value='draft'>Draft</MenuItem>
+                <MenuItem value='archived'>Archived</MenuItem>
+              </TextField>
+              <TextField
+                size='small'
+                label='Search'
+                placeholder='Search posts...'
+                value={search}
+                onChange={handleSearchChange}
+                className='is-full sm:is-64'
+              />
+            </Box>
           </Box>
-        </Box>
 
-        {/* Table */}
-        {loading ? (
-          <Box display='flex' justifyContent='center' alignItems='center' py={8}>
-            <CircularProgress />
-          </Box>
-        ) : (
-          <>
-            <TableContainer>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Title</TableCell>
-                    <TableCell>Author</TableCell>
-                    <TableCell>Category</TableCell>
-                    <TableCell>Status</TableCell>
-                    <TableCell>SEO Score</TableCell>
-                    <TableCell>Views</TableCell>
-                    <TableCell>Published Date</TableCell>
-                    <TableCell align='right'>Actions</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {posts.length === 0 ? (
+          {/* Table */}
+          {loading ? (
+            <Box display='flex' justifyContent='center' alignItems='center' py={8}>
+              <CircularProgress />
+            </Box>
+          ) : (
+            <>
+              <TableContainer>
+                <Table>
+                  <TableHead>
                     <TableRow>
-                      <TableCell colSpan={8} align='center'>
-                        <Typography variant='body2' color='text.secondary' py={4}>
-                          No blog posts found
-                        </Typography>
-                      </TableCell>
+                      <TableCell>Title</TableCell>
+                      <TableCell>Author</TableCell>
+                      <TableCell>Category</TableCell>
+                      <TableCell>Status</TableCell>
+                      <TableCell>SEO score</TableCell>
+                      <TableCell>Views</TableCell>
+                      <TableCell>Published date</TableCell>
+                      <TableCell align='right'>Actions</TableCell>
                     </TableRow>
-                  ) : (
-                    posts.map(post => (
-                      <TableRow key={post.id} hover>
-                        <TableCell>
-                          <Typography variant='body2' fontWeight={600}>
-                            {post.title}
+                  </TableHead>
+                  <TableBody>
+                    {posts.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={8} align='center'>
+                          <Typography variant='body2' color='text.secondary' py={4}>
+                            No blog posts found
                           </Typography>
-                          <Typography variant='caption' color='text.secondary'>
-                            {truncateExcerpt(post.excerpt)}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>
-                          <Typography variant='body2'>{post.author_name || '-'}</Typography>
-                        </TableCell>
-                        <TableCell>
-                          <Typography variant='body2'>{post.category_name || '-'}</Typography>
-                        </TableCell>
-                        <TableCell>
-                          <Chip
-                            label={post.status.charAt(0).toUpperCase() + post.status.slice(1)}
-                            color={statusColorMap[post.status]}
-                            size='small'
-                            variant='tonal'
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <Typography variant='body2' fontWeight={600} color={getSeoScoreColor(post.seo_score)}>
-                            {post.seo_score}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>
-                          <Typography variant='body2'>{post.view_count.toLocaleString()}</Typography>
-                        </TableCell>
-                        <TableCell>
-                          <Typography variant='body2'>{formatDate(post.published_at)}</Typography>
-                        </TableCell>
-                        <TableCell align='right'>
-                          <IconButton size='small' onClick={() => handleEditPost(post.id)} title='Edit'>
-                            <i className='tabler-edit text-[22px] text-textSecondary' />
-                          </IconButton>
-                          <IconButton size='small' onClick={() => handleDeleteClick(post)} title='Delete'>
-                            <i className='tabler-trash text-[22px] text-textSecondary' />
-                          </IconButton>
                         </TableCell>
                       </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </TableContainer>
-            <TablePagination
-              component='div'
-              count={total}
-              page={page}
-              onPageChange={handleChangePage}
-              rowsPerPage={rowsPerPage}
-              onRowsPerPageChange={handleChangeRowsPerPage}
-              rowsPerPageOptions={[5, 10, 25, 50]}
-            />
-          </>
-        )}
-      </CardContent>
+                    ) : (
+                      posts.map(post => (
+                        <TableRow key={post.id} hover>
+                          <TableCell>
+                            <Typography variant='body2' fontWeight={600}>
+                              {post.title}
+                            </Typography>
+                            <Typography variant='caption' color='text.secondary'>
+                              {truncateExcerpt(post.excerpt)}
+                            </Typography>
+                          </TableCell>
+                          <TableCell>
+                            <Typography variant='body2'>{post.author_name || '-'}</Typography>
+                          </TableCell>
+                          <TableCell>
+                            <Typography variant='body2'>{post.category_name || '-'}</Typography>
+                          </TableCell>
+                          <TableCell>
+                            <Chip
+                              label={post.status.charAt(0).toUpperCase() + post.status.slice(1)}
+                              color={statusColorMap[post.status]}
+                              size='small'
+                              variant='tonal'
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <Typography variant='body2' fontWeight={600} color={getSeoScoreColor(post.seo_score)}>
+                              {post.seo_score}
+                            </Typography>
+                          </TableCell>
+                          <TableCell>
+                            <Typography variant='body2'>{post.view_count.toLocaleString()}</Typography>
+                          </TableCell>
+                          <TableCell>
+                            <Typography variant='body2'>{formatDate(post.published_at)}</Typography>
+                          </TableCell>
+                          <TableCell align='right'>
+                            <IconButton size='small' onClick={() => handleEditPost(post.id)} title='Edit'>
+                              <i className='tabler-edit text-[22px] text-textSecondary' />
+                            </IconButton>
+                            <IconButton size='small' onClick={() => handleDeleteClick(post)} title='Delete'>
+                              <i className='tabler-trash text-[22px] text-textSecondary' />
+                            </IconButton>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+              <TablePagination
+                component='div'
+                count={total}
+                page={page}
+                onPageChange={handleChangePage}
+                rowsPerPage={rowsPerPage}
+                onRowsPerPageChange={handleChangeRowsPerPage}
+                rowsPerPageOptions={[5, 10, 25, 50]}
+              />
+            </>
+          )}
+        </CardContent>
 
-      {/* Delete Confirmation Dialog */}
-      <Dialog open={deleteDialogOpen} onClose={handleDeleteCancel} maxWidth='xs' fullWidth>
-        <DialogTitle>Delete Post</DialogTitle>
-        <DialogContent>
-          <Typography variant='body1'>
-            Are you sure you want to delete <strong>{postToDelete?.title}</strong>? This action cannot be undone.
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleDeleteCancel} disabled={deleting}>
-            Cancel
-          </Button>
-          <Button onClick={handleDeleteConfirm} color='error' variant='contained' disabled={deleting}>
-            {deleting ? 'Deleting...' : 'Delete'}
-          </Button>
-        </DialogActions>
-      </Dialog>
+        {/* Delete Confirmation Dialog */}
+        <Dialog open={deleteDialogOpen} onClose={handleDeleteCancel} maxWidth='xs' fullWidth>
+          <DialogTitle>Delete post</DialogTitle>
+          <DialogContent>
+            <Typography variant='body1'>
+              Are you sure you want to delete <strong>{postToDelete?.title}</strong>? This action cannot be undone.
+            </Typography>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={handleDeleteCancel} disabled={deleting}>
+              Cancel
+            </Button>
+            <Button onClick={handleDeleteConfirm} color='error' variant='contained' disabled={deleting}>
+              {deleting ? 'Deleting...' : 'Delete'}
+            </Button>
+          </DialogActions>
+        </Dialog>
 
-      {/* Snackbar */}
-      <Snackbar
-        open={snackbar.open}
-        autoHideDuration={4000}
-        onClose={handleSnackbarClose}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-      >
-        <Alert onClose={handleSnackbarClose} severity={snackbar.severity} variant='filled' sx={{ width: '100%' }}>
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
-    </Card>
+        {/* Snackbar */}
+        <Snackbar
+          open={snackbar.open}
+          autoHideDuration={4000}
+          onClose={handleSnackbarClose}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        >
+          <Alert onClose={handleSnackbarClose} severity={snackbar.severity} variant='filled' sx={{ width: '100%' }}>
+            {snackbar.message}
+          </Alert>
+        </Snackbar>
+      </Card>
+    </>
   )
 }
 

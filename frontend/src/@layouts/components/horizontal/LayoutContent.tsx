@@ -6,6 +6,9 @@ import classnames from 'classnames'
 // Type Imports
 import type { ChildrenType } from '@core/types'
 
+// Component Imports
+import PageSlot from '../PageSlot'
+
 // Config Imports
 import themeConfig from '@configs/themeConfig'
 
@@ -35,7 +38,7 @@ const LayoutContent = ({ children }: ChildrenType) => {
       })}
       style={{ padding: themeConfig.layoutPadding }}
     >
-      {children}
+      <PageSlot>{children}</PageSlot>
     </StyledMain>
   )
 }

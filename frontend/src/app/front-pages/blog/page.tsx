@@ -92,7 +92,11 @@ async function getCategories(): Promise<{ id: number; name: string; slug: string
 
 // metadata is exported at the top of the file
 
-export default async function BlogListingPage({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
+export default async function BlogListingPage({
+  searchParams
+}: {
+  searchParams: Promise<{ page?: string | string[] }>
+}) {
   const params = await searchParams
   const parsedPage = parsePageParam(params.page)
 
@@ -106,8 +110,7 @@ export default async function BlogListingPage({ searchParams }: { searchParams: 
   // Fall back to computing this: when the API omitted total_pages it was 0,
   // the pagination block below never rendered, and every post past the first
   // page became reachable only through the sitemap.
-  const totalPages =
-    postsResponse.total_pages || Math.ceil((postsResponse.total || 0) / (postsResponse.per_page || 12))
+  const totalPages = postsResponse.total_pages || Math.ceil((postsResponse.total || 0) / (postsResponse.per_page || 12))
 
   // ?page=999 used to answer 200 with an empty listing. Only when the API answered,
   // so an outage never turns real pages into 404s.
@@ -133,21 +136,15 @@ export default async function BlogListingPage({ searchParams }: { searchParams: 
 
       {/* Blog Header */}
       <header className='blog-list-header'>
-        <Link href='/' className='blog-back-link'>
-          &larr; Back to Nepal Fillings
-        </Link>
-        <h1 className='blog-list-title'>Nepal Fillings Blog{currentPage > 1 ? ` – page ${currentPage}` : ''}</h1>
-        <p className='blog-list-subtitle'>
-          Expert insights on email marketing, SMS campaigns, WhatsApp business, and digital growth strategies for Nepali
-          businesses.
-        </p>
+        <h1 className='blog-list-title'>Nepal Fillings blog{currentPage > 1 ? ` – page ${currentPage}` : ''}</h1>
+        <p className='blog-list-subtitle'>Guides to email, SMS and WhatsApp marketing for businesses in Nepal.</p>
       </header>
 
       {/* Category Filters */}
       {categories.length > 0 && (
         <nav className='blog-cat-nav'>
           <Link href='/blog' className='blog-cat-chip blog-cat-chip-active'>
-            All Posts
+            All posts
           </Link>
           {categories.map(cat => (
             <Link key={cat.id} href={`/blog/category/${cat.slug}`} className='blog-cat-chip'>
@@ -160,7 +157,7 @@ export default async function BlogListingPage({ searchParams }: { searchParams: 
       {/* Posts Grid */}
       {posts.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '60px 20px' }}>
-          <p className='blog-list-empty'>No blog posts published yet. Check back soon!</p>
+          <p className='blog-list-empty'>No blog posts published yet.</p>
         </div>
       ) : (
         <div className='blog-posts-grid'>
@@ -253,75 +250,44 @@ export default async function BlogListingPage({ searchParams }: { searchParams: 
       <style
         dangerouslySetInnerHTML={{
           __html: `
-            :root {
-              --bl-text: #334155;
-              --bl-heading: #1a1a2e;
-              --bl-muted: #64748b;
-              --bl-light: #94a3b8;
-              --bl-bg: #ffffff;
-              --bl-card: #ffffff;
-              --bl-card-border: #e2e8f0;
-              --bl-card-hover: 0 8px 30px rgba(0,0,0,0.08);
-              --bl-cat-bg: #f1f5f9;
-              --bl-cat-text: #475569;
-              --bl-cat-border: #e2e8f0;
-              --bl-cat-active-bg: #7c3aed;
-              --bl-cat-active-text: #ffffff;
-              --bl-chip-bg: #ede9fe;
-              --bl-chip-text: #7c3aed;
-              --bl-page-bg: #f1f5f9;
-              --bl-page-text: #475569;
-              --bl-page-border: #e2e8f0;
-            }
-            [data-dark], [data-mode="dark"], [data-mui-color-scheme="dark"] {
-              --bl-text: #cbd5e1;
-              --bl-heading: #f1f5f9;
-              --bl-muted: #94a3b8;
-              --bl-light: #64748b;
-              --bl-bg: #0f172a;
-              --bl-card: #1e293b;
-              --bl-card-border: #334155;
-              --bl-card-hover: 0 8px 30px rgba(0,0,0,0.3);
-              --bl-cat-bg: #1e293b;
-              --bl-cat-text: #94a3b8;
-              --bl-cat-border: #334155;
-              --bl-cat-active-bg: #7c3aed;
-              --bl-cat-active-text: #ffffff;
-              --bl-chip-bg: rgba(124,58,237,0.15);
-              --bl-chip-text: #a78bfa;
-              --bl-page-bg: #1e293b;
-              --bl-page-text: #94a3b8;
-              --bl-page-border: #334155;
+            /* Colours come from the public site's tokens, which already handle dark mode */
+            .blog-root {
+              --bl-text: var(--nf-body); --bl-heading: var(--nf-ink); --bl-muted: var(--nf-body); --bl-light: var(--nf-muted);
+              --bl-bg: var(--nf-bg); --bl-card: var(--nf-raised); --bl-card-border: var(--nf-line); --bl-card-hover: var(--nf-shadow);
+              --bl-cat-bg: var(--nf-raised); --bl-cat-text: var(--nf-ink); --bl-cat-border: var(--nf-line-strong);
+              --bl-cat-active-bg: var(--nf-ink); --bl-cat-active-text: var(--nf-bg);
+              --bl-chip-bg: var(--nf-soft); --bl-chip-text: var(--nf-ink);
+              --bl-page-bg: var(--nf-raised); --bl-page-text: var(--nf-ink); --bl-page-border: var(--nf-line-strong);
             }
             .blog-list-header { text-align: center; margin-bottom: 48px; }
-            .blog-back-link { color: #7c3aed; text-decoration: none; font-size: 14px; font-weight: 500; }
+            .blog-back-link { color: var(--nf-link); text-decoration: none; font-size: 14px; font-weight: 500; }
             .blog-back-link:hover { text-decoration: underline; }
-            .blog-list-title { font-size: 40px; font-weight: 800; color: var(--bl-heading); margin: 16px 0 12px; line-height: 1.2; }
+            .blog-list-title { font-family: var(--nf-font-display), sans-serif; font-size: 48px; font-weight: 700; letter-spacing: -0.02em; color: var(--bl-heading); margin: 16px 0 12px; line-height: 1.2; }
             .blog-list-subtitle { font-size: 18px; color: var(--bl-muted); max-width: 640px; margin: 0 auto; line-height: 1.6; }
             .blog-list-empty { font-size: 18px; color: var(--bl-light); }
             .blog-cat-nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 40px; }
             .blog-cat-chip { padding: 6px 16px; border-radius: 20px; font-size: 14px; font-weight: 500; text-decoration: none; background-color: var(--bl-cat-bg); color: var(--bl-cat-text); border: 1px solid var(--bl-cat-border); transition: all 0.2s; }
             .blog-cat-chip:hover { background-color: var(--bl-cat-active-bg); color: var(--bl-cat-active-text); border-color: var(--bl-cat-active-bg); }
             .blog-cat-chip-active { background-color: var(--bl-cat-active-bg) !important; color: var(--bl-cat-active-text) !important; border-color: var(--bl-cat-active-bg) !important; }
-            .blog-posts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+            .blog-posts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 24px; }
             .blog-post-card { border-radius: 12px; overflow: hidden; border: 1px solid var(--bl-card-border); background-color: var(--bl-card); transition: box-shadow 0.2s ease, transform 0.2s ease; }
             .blog-post-card:hover { box-shadow: var(--bl-card-hover); transform: translateY(-2px); }
             .blog-post-img { width: 100%; height: 200px; object-fit: cover; display: block; }
             .blog-post-cat { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; background-color: var(--bl-chip-bg); color: var(--bl-chip-text); text-decoration: none; margin-bottom: 12px; }
             .blog-post-title { margin: 0 0 8px; font-size: 20px; font-weight: 700; line-height: 1.3; }
             .blog-post-title-link { color: var(--bl-heading); text-decoration: none; }
-            .blog-post-title-link:hover { color: #7c3aed; }
+            .blog-post-title-link:hover { color: var(--nf-link); }
             .blog-post-excerpt { font-size: 14px; color: var(--bl-muted); line-height: 1.6; margin: 0 0 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
             .blog-post-meta { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--bl-light); }
             .blog-post-author { display: flex; align-items: center; gap: 6px; text-decoration: none; color: var(--bl-muted); font-weight: 500; }
-            .blog-post-author:hover { color: #7c3aed; }
+            .blog-post-author:hover { color: var(--nf-link); }
             .blog-pagination { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 48px; }
             .blog-page-btn { padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; text-decoration: none; background-color: var(--bl-page-bg); color: var(--bl-page-text); border: 1px solid var(--bl-page-border); }
-            .blog-page-btn:hover { background-color: #7c3aed; color: #fff; border-color: #7c3aed; }
-            .blog-page-btn-next { background-color: #7c3aed !important; color: #fff !important; border-color: #7c3aed !important; }
+            .blog-page-btn:hover { background-color: var(--nf-ink); color: var(--nf-bg); border-color: var(--nf-ink); }
+            .blog-page-btn-next { background-color: var(--nf-ink) !important; color: var(--nf-bg) !important; border-color: var(--nf-ink) !important; }
             .blog-page-info { font-size: 14px; color: var(--bl-muted); padding: 8px 12px; }
             @media (max-width: 768px) {
-              .blog-list-title { font-size: 28px; }
+              .blog-list-title { font-size: 34px; }
               .blog-list-subtitle { font-size: 15px; padding: 0 8px; }
               .blog-posts-grid { grid-template-columns: 1fr; gap: 16px; }
               .blog-cat-nav { gap: 6px; margin-bottom: 24px; }
@@ -330,7 +296,7 @@ export default async function BlogListingPage({ searchParams }: { searchParams: 
               .blog-page-btn { padding: 6px 12px; font-size: 13px; }
             }
             @media (max-width: 480px) {
-              .blog-list-title { font-size: 22px; }
+              .blog-list-title { font-size: 30px; }
               .blog-list-subtitle { font-size: 14px; }
               .blog-post-title { font-size: 17px; }
             }

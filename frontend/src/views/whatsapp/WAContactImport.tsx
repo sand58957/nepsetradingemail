@@ -129,7 +129,7 @@ const WAContactImport = () => {
         {/* Upload Card */}
         <Grid size={{ xs: 12, md: 8 }}>
           <Card>
-            <CardHeader title='Upload CSV File' />
+            <CardHeader title='Upload CSV file' />
             <CardContent>
               <div className='flex flex-col gap-4'>
                 {/* Drop Zone */}
@@ -177,11 +177,11 @@ const WAContactImport = () => {
                 {/* Group Assignment */}
                 {availableGroups.length > 0 && (
                   <FormControl fullWidth size='small'>
-                    <InputLabel>Add to Groups</InputLabel>
+                    <InputLabel>Add to groups</InputLabel>
                     <Select
                       multiple
                       value={selectedGroupIds}
-                      label='Add to Groups'
+                      label='Add to groups'
                       onChange={e => setSelectedGroupIds(e.target.value as number[])}
                       renderValue={selected => (
                         <div className='flex gap-1 flex-wrap'>
@@ -263,7 +263,7 @@ const WAContactImport = () => {
                     disabled={!selectedFile || importing}
                     startIcon={importing ? <CircularProgress size={18} /> : <i className='tabler-upload' />}
                   >
-                    {importing ? 'Importing...' : 'Import Contacts'}
+                    {importing ? 'Importing...' : 'Import contacts'}
                   </Button>
                   {importResult && (
                     <Button
@@ -274,7 +274,7 @@ const WAContactImport = () => {
                       }}
                       startIcon={<i className='tabler-refresh' />}
                     >
-                      Import More
+                      Import more
                     </Button>
                   )}
                 </div>
@@ -286,7 +286,7 @@ const WAContactImport = () => {
         {/* Instructions */}
         <Grid size={{ xs: 12, md: 4 }}>
           <Card>
-            <CardHeader title='CSV Format' />
+            <CardHeader title='CSV format' />
             <CardContent>
               <div className='flex flex-col gap-3'>
                 <Alert severity='info'>Your CSV file should have headers in the first row.</Alert>

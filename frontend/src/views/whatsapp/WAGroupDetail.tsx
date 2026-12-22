@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 
-import { useRouter, useParams } from 'next/navigation'
+import { useParams } from 'next/navigation'
 
 import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
@@ -31,6 +31,9 @@ import Checkbox from '@mui/material/Checkbox'
 import InputAdornment from '@mui/material/InputAdornment'
 import Grid from '@mui/material/Grid'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
 import whatsappService from '@/services/whatsapp'
 import type { WAContactGroup, WAContact } from '@/types/whatsapp'
 
@@ -39,7 +42,6 @@ interface WAGroupDetailProps {
 }
 
 const WAGroupDetail = ({ groupId }: WAGroupDetailProps) => {
-  const router = useRouter()
   const { lang } = useParams()
   const locale = (lang as string) || 'en'
 
@@ -224,31 +226,21 @@ const WAGroupDetail = ({ groupId }: WAGroupDetailProps) => {
 
   return (
     <>
-      <Card className='mb-6'>
-        <CardContent>
-          <div className='flex items-center justify-between flex-wrap gap-4'>
-            <div className='flex items-center gap-3'>
-              <Box sx={{ width: 16, height: 16, borderRadius: '50%', backgroundColor: group.color }} />
-              <div>
-                <Typography variant='h5'>{group.name}</Typography>
-                {group.description && (
-                  <Typography variant='body2' color='text.secondary'>
-                    {group.description}
-                  </Typography>
-                )}
-              </div>
-              <Chip label={`${memberCount} members`} size='small' variant='tonal' color='primary' />
-            </div>
-            <Button
-              variant='outlined'
-              startIcon={<i className='tabler-arrow-left' />}
-              onClick={() => router.push(`/${locale}/whatsapp/groups`)}
-            >
-              Back to Groups
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      <div className='mbe-6'>
+        <PageHeader
+          channel='whatsapp'
+          title={group.name}
+          description={group.description}
+          status={
+            <Chip
+              label={`${memberCount.toLocaleString('en-US')} ${memberCount === 1 ? 'member' : 'members'}`}
+              size='small'
+              variant='tonal'
+            />
+          }
+          back={{ label: 'Groups', href: `/${locale}/whatsapp/groups` }}
+        />
+      </div>
 
       <Card>
         <CardHeader
@@ -272,7 +264,7 @@ const WAGroupDetail = ({ groupId }: WAGroupDetailProps) => {
                 startIcon={<i className='tabler-user-plus' />}
                 onClick={() => setAddDialogOpen(true)}
               >
-                Add Members
+                Add members
               </Button>
             </div>
           }
@@ -322,6 +314,7 @@ const WAGroupDetail = ({ groupId }: WAGroupDetailProps) => {
                   <TableRow>
                     <TableCell padding='checkbox'>
                       <Checkbox
+                        slotProps={{ input: { 'aria-label': 'Select everyone on this page' } }}
                         checked={selectedIds.length === members.length && members.length > 0}
                         indeterminate={selectedIds.length > 0 && selectedIds.length < members.length}
                         onChange={e => setSelectedIds(e.target.checked ? members.map(m => m.id) : [])}
@@ -339,6 +332,7 @@ const WAGroupDetail = ({ groupId }: WAGroupDetailProps) => {
                     <TableRow key={contact.id} hover selected={selectedIds.includes(contact.id)}>
                       <TableCell padding='checkbox'>
                         <Checkbox
+                          slotProps={{ input: { 'aria-label': `Select ${contact.name || contact.phone}` } }}
                           checked={selectedIds.includes(contact.id)}
                           onChange={e =>
                             setSelectedIds(prev =>
@@ -360,7 +354,7 @@ const WAGroupDetail = ({ groupId }: WAGroupDetailProps) => {
                       </TableCell>
                       <TableCell>
                         <Chip
-                          label={contact.opted_in ? 'Opted In' : contact.opted_out_at ? 'Opted Out' : 'Not opted in'}
+                          label={contact.opted_in ? 'Opted in' : contact.opted_out_at ? 'Opted out' : 'Not opted in'}
                           color={contact.opted_in ? 'success' : 'default'}
                           size='small'
                           variant='tonal'
@@ -438,6 +432,7 @@ const WAGroupDetail = ({ groupId }: WAGroupDetailProps) => {
                     <TableRow>
                       <TableCell padding='checkbox'>
                         <Checkbox
+                          slotProps={{ input: { 'aria-label': 'Select everyone in this list' } }}
                           checked={allContacts.length > 0 && allContacts.every(c => addSelectedIds.includes(c.id))}
                           indeterminate={
                             allContacts.some(c => addSelectedIds.includes(c.id)) &&
@@ -472,7 +467,7 @@ const WAGroupDetail = ({ groupId }: WAGroupDetailProps) => {
                         <TableCell>{contact.name || '-'}</TableCell>
                         <TableCell>
                           <Chip
-                            label={contact.opted_in ? 'Opted In' : contact.opted_out_at ? 'Opted Out' : 'Not opted in'}
+                            label={contact.opted_in ? 'Opted in' : contact.opted_out_at ? 'Opted out' : 'Not opted in'}
                             color={contact.opted_in ? 'success' : 'default'}
                             size='small'
                             variant='tonal'
@@ -510,7 +505,7 @@ const WAGroupDetail = ({ groupId }: WAGroupDetailProps) => {
       </Dialog>
 
       <Dialog open={removeDialogOpen} onClose={() => setRemoveDialogOpen(false)}>
-        <DialogTitle>Remove Members</DialogTitle>
+        <DialogTitle>Remove members</DialogTitle>
         <DialogContent>
           <Typography>
             Remove {selectedIds.length} contact{selectedIds.length !== 1 ? 's' : ''} from this group? They will not be

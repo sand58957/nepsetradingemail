@@ -50,7 +50,7 @@ const listmonkFields = [
   { value: 'attribs.company', label: 'Attribute: Company' },
   { value: 'attribs.country', label: 'Attribute: Country' },
   { value: 'attribs.phone', label: 'Attribute: Phone' },
-  { value: '', label: '— Skip this column —' }
+  { value: '', label: '— skip this column —' }
 ]
 
 const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
@@ -241,7 +241,7 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
               setImportProgress(100)
               setImportComplete(true)
               importCompleteRef.current = true
-              setImportStatus(data.status === 'finished' ? 'Import Complete' : 'Import Stopped')
+              setImportStatus(data.status === 'finished' ? 'Import complete' : 'Import stopped')
 
               setImportResult({
                 total: data.total,
@@ -375,7 +375,7 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
           transition: 'all 0.2s'
         }}
       >
-        <input {...getInputProps()} />
+        <input {...getInputProps()} aria-label='Choose a CSV file' />
         <i className='tabler-cloud-upload text-[48px]' style={{ color: 'var(--mui-palette-text-secondary)' }} />
         <Typography variant='h6' className='mt-2'>
           {isDragActive ? 'Drop your file here' : 'Drag & drop a CSV file here, or click to browse'}
@@ -438,8 +438,8 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
         <Table size='small'>
           <TableHead>
             <TableRow>
-              <TableCell sx={{ fontWeight: 600, width: '40%' }}>CSV Column</TableCell>
-              <TableCell sx={{ fontWeight: 600, width: '40%' }}>Map to Field</TableCell>
+              <TableCell sx={{ fontWeight: 600, width: '40%' }}>CSV column</TableCell>
+              <TableCell sx={{ fontWeight: 600, width: '40%' }}>Map to field</TableCell>
               <TableCell sx={{ fontWeight: 600, width: '20%' }}>Sample</TableCell>
             </TableRow>
           </TableHead>
@@ -484,10 +484,10 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
       <Grid container spacing={3}>
         <Grid size={{ xs: 12, md: 6 }}>
           <FormControl fullWidth>
-            <InputLabel>Import Mode</InputLabel>
+            <InputLabel>Import mode</InputLabel>
             <Select
               value={mode}
-              label='Import Mode'
+              label='Import mode'
               onChange={e => setMode(e.target.value as 'subscribe' | 'blocklist')}
             >
               <MenuItem value='subscribe'>Subscribe — Add to lists</MenuItem>
@@ -509,7 +509,7 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
             renderInput={params => (
               <TextField
                 {...params}
-                label='Assign to Lists'
+                label='Assign to lists'
                 placeholder='Select lists...'
                 helperText={mode === 'blocklist' ? 'Not required for blocklist mode' : 'Select one or more lists'}
               />
@@ -571,7 +571,7 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <Typography variant='body2' color='text.secondary'>
-                Mapped Fields
+                Mapped fields
               </Typography>
               <Box className='flex gap-1 flex-wrap mt-1'>
                 {Object.entries(fieldMapping)
@@ -588,7 +588,7 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
             startIcon={<i className='tabler-upload' />}
             onClick={handleStartImport}
           >
-            Start Import
+            Start import
           </Button>
         </>
       )}
@@ -604,7 +604,7 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
             {importProgress}% complete
           </Typography>
           <Button variant='outlined' color='error' onClick={handleCancelImport} startIcon={<i className='tabler-x' />}>
-            Cancel Import
+            Cancel import
           </Button>
         </Box>
       )}
@@ -642,7 +642,7 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
           {importLogs && (
             <Box>
               <Typography variant='subtitle2' className='mb-1'>
-                Import Logs
+                Import logs
               </Typography>
               <Paper
                 variant='outlined'
@@ -662,7 +662,7 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
           )}
 
           <Button variant='contained' onClick={handleReset} startIcon={<i className='tabler-refresh' />}>
-            Import Another File
+            Import another file
           </Button>
         </Box>
       )}

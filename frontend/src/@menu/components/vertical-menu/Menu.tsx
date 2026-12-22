@@ -114,7 +114,7 @@ const Menu: ForwardRefRenderFunction<HTMLMenuElement, MenuProps> = (props, ref) 
   } = props
 
   // States
-  const [openSubmenu, setOpenSubmenu] = useState<OpenSubmenu[]>([])
+  const [openSubmenu, setOpenSubmenu] = useState<OpenSubmenu[]>()
 
   // Refs
   const openSubmenusRef = useRef<OpenSubmenu[]>([])
@@ -127,7 +127,7 @@ const Menu: ForwardRefRenderFunction<HTMLMenuElement, MenuProps> = (props, ref) 
     (...submenus: { level: number; label: ReactNode; active?: boolean; id: string }[]): void => {
       if (!submenus.length) return
 
-      const openSubmenuCopy = [...openSubmenu]
+      const openSubmenuCopy = [...(openSubmenu ?? [])]
 
       submenus.forEach(({ level, label, active = false, id }) => {
         const submenuIndex = openSubmenuCopy.findIndex(submenu => submenu.id === id)

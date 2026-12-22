@@ -6,9 +6,6 @@ import { useEffect } from 'react'
 // Next Imports
 import dynamic from 'next/dynamic'
 
-// Type Imports
-import type { SystemMode } from '@core/types'
-
 // Component Imports — HeroSection is above-the-fold, eager-load
 import HeroSection from './HeroSection'
 import { useSettings } from '@core/hooks/useSettings'
@@ -19,13 +16,13 @@ const UsefulFeature = dynamic(() => import('./UsefulFeature'))
 // CustomerReviews (nine named brands with ratings and logos) and OurTeam ("Payment
 // Partners" logos) were removed: there was no permission or payment integration
 // behind either.
+const Toolkit = dynamic(() => import('./Toolkit'))
 const Pricing = dynamic(() => import('./Pricing'))
-const ProductStat = dynamic(() => import('./ProductStat'))
 const Faqs = dynamic(() => import('./Faqs'))
-const GetStarted = dynamic(() => import('./GetStarted'))
 const ContactUs = dynamic(() => import('./ContactUs'))
+const GetStarted = dynamic(() => import('./GetStarted'))
 
-const LandingPageWrapper = ({ mode }: { mode: SystemMode }) => {
+const LandingPageWrapper = () => {
   // Hooks
   const { updatePageSettings } = useSettings()
 
@@ -38,15 +35,15 @@ const LandingPageWrapper = ({ mode }: { mode: SystemMode }) => {
   }, [])
 
   return (
-    <div className='bg-backgroundPaper'>
-      <HeroSection mode={mode} />
+    <>
+      <HeroSection />
       <UsefulFeature />
+      <Toolkit />
       <Pricing />
-      <ProductStat />
       <Faqs />
-      <GetStarted mode={mode} />
       <ContactUs />
-    </div>
+      <GetStarted />
+    </>
   )
 }
 

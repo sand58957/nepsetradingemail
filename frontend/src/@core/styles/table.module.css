@@ -12,17 +12,16 @@
   }
 
   thead {
-    text-transform: uppercase;
-    color: var(--mui-palette-text-primary);
+    color: var(--mui-palette-text-secondary);
+    background-color: var(--mui-palette-customColors-tableHeaderBg);
     border-block-start: 1px solid var(--border-color);
 
     th {
       font-weight: 500;
       font-size: 0.8125rem;
-      letter-spacing: 0.2px;
-      line-height: 1.8462;
+      line-height: 1.4;
       text-align: start;
-      block-size: 56px;
+      block-size: 44px;
       &:not(:first-of-type):not(:last-of-type) {
         padding-block: 0.5rem;
         padding-inline: 1rem;
@@ -50,7 +49,7 @@
     td {
       font-size: 0.9375rem;
       line-height: 1.4667;
-      block-size: 50px;
+      block-size: 56px;
       &:not(:first-of-type):not(:last-of-type) {
         padding-block: 0.5rem;
         padding-inline: 1rem;
@@ -78,25 +77,6 @@
       border-block-start: 1px solid var(--border-color);
     }
   }
-}
-
-/* Dark mode premium table styles */
-:global([data-mui-color-scheme="dark"]) .table thead {
-  background: linear-gradient(135deg, rgba(115, 103, 240, 0.08) 0%, rgba(115, 103, 240, 0.02) 100%);
-  border-block-start-color: rgba(115, 103, 240, 0.1);
-}
-
-:global([data-mui-color-scheme="dark"]) .table thead th {
-  color: rgba(225, 222, 245, 0.95);
-}
-
-:global([data-mui-color-scheme="dark"]) .table tbody tr:hover {
-  background-color: rgba(115, 103, 240, 0.04);
-}
-
-:global([data-mui-color-scheme="dark"]) .table tbody tr {
-  border-block-color: rgba(115, 103, 240, 0.06);
-  transition: background-color 0.2s ease;
 }
 
 .cellWithInput input {

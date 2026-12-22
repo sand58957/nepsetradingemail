@@ -206,7 +206,6 @@ const DomainsTab = ({ onSaveSuccess, onSaveError }: Props) => {
             </Typography>
             <Button
               variant='contained'
-              color='success'
               startIcon={<i className='tabler-plus' />}
               onClick={() => {
                 setNewDomain('')
@@ -229,7 +228,7 @@ const DomainsTab = ({ onSaveSuccess, onSaveError }: Props) => {
             .
           </Typography>
 
-          <Alert severity='info' sx={{ mb: 3 }} icon={<i className='tabler-brand-sendgrid text-[20px]' />}>
+          <Alert severity='info' sx={{ mb: 3 }} icon={<i className='tabler-mail-forward text-[20px]' />}>
             Domains are authenticated via <strong>SendGrid</strong> for optimal email deliverability. CNAME records are
             used for DKIM signing (not TXT records).
           </Alert>
@@ -239,7 +238,7 @@ const DomainsTab = ({ onSaveSuccess, onSaveError }: Props) => {
               <TableHead>
                 <TableRow>
                   <TableCell>Domain</TableCell>
-                  <TableCell>Sender Email</TableCell>
+                  <TableCell>Sender email</TableCell>
                   <TableCell>Status</TableCell>
                   {sendingDomains.length > 0 && <TableCell align='right'>Actions</TableCell>}
                 </TableRow>
@@ -350,7 +349,6 @@ const DomainsTab = ({ onSaveSuccess, onSaveError }: Props) => {
             </Typography>
             <Button
               variant='contained'
-              color='success'
               startIcon={<i className='tabler-plus' />}
               onClick={() => {
                 setNewDomain('')
@@ -472,7 +470,7 @@ const DomainsTab = ({ onSaveSuccess, onSaveError }: Props) => {
           <div className='flex flex-col gap-4 mt-2'>
             <TextField
               fullWidth
-              label='Domain or Email *'
+              label='Domain or email *'
               value={newDomain}
               onChange={e => setNewDomain(e.target.value)}
               placeholder='e.g. info@yourdomain.com or yourdomain.com'
@@ -481,7 +479,7 @@ const DomainsTab = ({ onSaveSuccess, onSaveError }: Props) => {
             />
             <TextField
               fullWidth
-              label='Sender Email (From address)'
+              label='Sender email (From address)'
               value={newFromEmail}
               onChange={e => setNewFromEmail(e.target.value)}
               placeholder='e.g. no-reply@yourdomain.com'
@@ -489,7 +487,7 @@ const DomainsTab = ({ onSaveSuccess, onSaveError }: Props) => {
             />
             <TextField
               fullWidth
-              label='Sender Name (From name)'
+              label='Sender name (From name)'
               value={newFromName}
               onChange={e => setNewFromName(e.target.value)}
               placeholder='e.g. Your Company Name'
@@ -541,7 +539,7 @@ const DomainsTab = ({ onSaveSuccess, onSaveError }: Props) => {
         onClose={() => setDeleteConfirm({ open: false, domain: null })}
         fullScreen={isMobile}
       >
-        <DialogTitle>Remove Domain</DialogTitle>
+        <DialogTitle>Remove domain</DialogTitle>
         <DialogContent>
           <DialogContentText>
             Are you sure you want to remove <strong>{deleteConfirm.domain?.domain}</strong>? This will also remove its

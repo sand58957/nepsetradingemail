@@ -32,7 +32,7 @@ const ActivityTimeline = () => {
   return (
     <Card>
       <CardHeader
-        title='Activity Timeline'
+        title='Activity timeline'
         avatar={<i className='tabler-chart-bar text-textSecondary' />}
         titleTypographyProps={{ variant: 'h5' }}
       />
@@ -64,7 +64,7 @@ const ActivityTimeline = () => {
             </TimelineSeparator>
             <TimelineContent>
               <div className='flex items-center justify-between flex-wrap gap-x-4 pbe-[7px]'>
-                <Typography className='text-textPrimary font-medium'>Client Meeting</Typography>
+                <Typography className='text-textPrimary font-medium'>Client meeting</Typography>
                 <Typography variant='caption'>45 min ago</Typography>
               </div>
               <Typography className='mbe-2'>Project meeting with john @10:15am</Typography>

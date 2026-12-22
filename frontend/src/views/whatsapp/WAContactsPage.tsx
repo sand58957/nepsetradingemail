@@ -3,10 +3,12 @@
 import { useState } from 'react'
 
 // MUI Imports
-import Typography from '@mui/material/Typography'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import Box from '@mui/material/Box'
+
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
 
 // Tab Components
 import WAContactList from './WAContactList'
@@ -25,9 +27,7 @@ const WAContactsPage = () => {
 
   return (
     <div className='flex flex-col gap-6'>
-      <Typography variant='h4' className='font-bold'>
-        WhatsApp Contacts
-      </Typography>
+      <PageHeader channel='whatsapp' title='WhatsApp contacts' />
 
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs

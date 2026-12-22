@@ -2,270 +2,84 @@
 
 // React Imports
 import { useEffect, useState } from 'react'
-import type { ReactNode } from 'react'
 
 // Next Imports
-import { useParams, useRouter, usePathname } from 'next/navigation'
+import dynamic from 'next/dynamic'
 
 // MUI Imports
+import ButtonBase from '@mui/material/ButtonBase'
 import IconButton from '@mui/material/IconButton'
 
-// Third-party Imports
-import classnames from 'classnames'
-import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from 'cmdk'
-import { Title, Description } from '@radix-ui/react-dialog'
-
-// Type Imports
-import type { Locale } from '@configs/i18n'
-
-// Component Imports
-import DefaultSuggestions from './DefaultSuggestions'
-import NoResult from './NoResult'
-
-// Hook Imports
-import useVerticalNav from '@menu/hooks/useVerticalNav'
-import { useSettings } from '@core/hooks/useSettings'
-
-// Util Imports
-import { getLocalizedUrl } from '@/utils/i18n'
-
-// Style Imports
-import './styles.css'
-
-// Data Imports
-import data from '@/data/searchData'
-
-type Item = {
-  id: string
-  name: string
-  url: string
-  excludeLang?: boolean
-  icon: string
-  shortcut?: string
-}
-
-type Section = {
-  title: string
-  items: Item[]
-}
-
-type SearchItemProps = {
-  children: ReactNode
-  shortcut?: string
-  value: string
-  url: string
-  currentPath: string
-  onSelect?: () => void
-}
-
-// Transform the data to group items by their sections
-const transformedData = data.reduce((acc: Section[], item) => {
-  const existingSection = acc.find(section => section.title === item.section)
-
-  const newItem = {
-    id: item.id,
-    name: item.name,
-    url: item.url,
-    excludeLang: item.excludeLang,
-    icon: item.icon,
-    shortcut: item.shortcut
-  }
-
-  if (existingSection) {
-    existingSection.items.push(newItem)
-  } else {
-    acc.push({ title: item.section, items: [newItem] })
-  }
-
-  return acc
-}, [])
-
-// SearchItem Component for introduce the shortcut keys
-const SearchItem = ({ children, shortcut, value, currentPath, url, onSelect = () => {} }: SearchItemProps) => {
-  return (
-    <CommandItem
-      onSelect={onSelect}
-      value={value}
-      className={classnames('mli-2 mbe-px last:mbe-0 rounded', {
-        'active-searchItem': currentPath === url
-      })}
-    >
-      {children}
-      {shortcut && (
-        <div cmdk-vercel-shortcuts=''>
-          {shortcut.split(' ').map(key => {
-            return <kbd key={key}>{key}</kbd>
-          })}
-        </div>
-      )}
-    </CommandItem>
-  )
-}
-
-// Helper function to filter and limit results per section based on the number of sections
-const getFilteredResults = (sections: Section[]) => {
-  const limit = sections.length > 1 ? 3 : 5
-
-  return sections.map(section => ({
-    ...section,
-    items: section.items.slice(0, limit)
-  }))
-}
-
-// Footer component for the search menu
-const CommandFooter = () => {
-  return (
-    <div cmdk-footer=''>
-      <div className='flex items-center gap-1'>
-        <kbd>
-          <i className='tabler-arrow-up text-base' />
-        </kbd>
-        <kbd>
-          <i className='tabler-arrow-down text-base' />
-        </kbd>
-        <span>to navigate</span>
-      </div>
-      <div className='flex items-center gap-1'>
-        <kbd>
-          <i className='tabler-corner-down-left text-base' />
-        </kbd>
-        <span>to open</span>
-      </div>
-      <div className='flex items-center gap-1'>
-        <kbd>esc</kbd>
-        <span>to close</span>
-      </div>
-    </div>
-  )
-}
+// The search window is downloaded after the page has settled, so it doesn't slow the page
+// down but is ready to type in as soon as someone opens it
+const loadDialog = () => import('./SearchDialog')
+const SearchDialog = dynamic(loadDialog, { ssr: false })
 
 const NavSearch = () => {
   // States
   const [open, setOpen] = useState(false)
-  const [searchValue, setSearchValue] = useState('')
+  const [loaded, setLoaded] = useState(false)
 
-  // Hooks
-  const router = useRouter()
-  const pathName = usePathname()
-  const { settings } = useSettings()
-  const { lang: locale } = useParams()
-  const { isBreakpointReached } = useVerticalNav()
-
-  // When an item is selected from the search results
-  const onSearchItemSelect = (item: Item) => {
-    item.url.startsWith('http')
-      ? window.open(item.url, '_blank')
-      : router.push(item.excludeLang ? item.url : getLocalizedUrl(item.url, locale as Locale))
-    setOpen(false)
+  const openSearch = () => {
+    setLoaded(true)
+    setOpen(true)
   }
 
-  // Filter the data based on the search query
-  const filteredData = (sections: Section[], query: string) => {
-    const searchQuery = query.trim().toLowerCase()
-
-    return sections
-      .filter(section => {
-        const sectionMatches = section.title.toLowerCase().includes(searchQuery)
-
-        const itemsMatch = section.items.some(
-          item =>
-            item.name.toLowerCase().includes(searchQuery) ||
-            (item.shortcut && item.shortcut.toLowerCase().includes(searchQuery))
-        )
-
-        return sectionMatches || itemsMatch
-      })
-      .map(section => ({
-        ...section,
-        items: section.items.filter(
-          item =>
-            section.title.toLowerCase().includes(searchQuery) ||
-            item.name.toLowerCase().includes(searchQuery) ||
-            (item.shortcut && item.shortcut.toLowerCase().includes(searchQuery))
-        )
-      }))
-  }
-
-  const limitedData = getFilteredResults(filteredData(transformedData, searchValue))
-
-  // Toggle the menu when ⌘K is pressed
   useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault()
-        setOpen(open => !open)
+    const timer = setTimeout(loadDialog, 2000)
+
+    return () => clearTimeout(timer)
+  }, [])
+
+  // Open or close with ⌘K / Ctrl+K
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'k' && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault()
+        setLoaded(true)
+        setOpen(current => !current)
       }
     }
 
-    document.addEventListener('keydown', down)
+    document.addEventListener('keydown', onKeyDown)
 
-    return () => document.removeEventListener('keydown', down)
+    return () => document.removeEventListener('keydown', onKeyDown)
   }, [])
-
-  // Reset the search value when the menu is closed
-  useEffect(() => {
-    if (!open && searchValue !== '') {
-      setSearchValue('')
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open])
 
   return (
     <>
-      {isBreakpointReached || settings.layout === 'horizontal' ? (
-        <IconButton className='text-textPrimary' onClick={() => setOpen(true)}>
-          <i className='tabler-search text-2xl' />
-        </IconButton>
-      ) : (
-        <div className='flex items-center gap-2 cursor-pointer' onClick={() => setOpen(true)}>
-          <IconButton className='text-textPrimary' onClick={() => setOpen(true)}>
-            <i className='tabler-search text-2xl' />
-          </IconButton>
-          <div className='whitespace-nowrap select-none text-textDisabled'>Search ⌘K</div>
-        </div>
-      )}
-      <CommandDialog open={open} onOpenChange={setOpen}>
-        <div className='flex items-center justify-between border-be pli-4 plb-3 gap-2'>
-          <Title hidden />
-          <Description hidden />
-          <i className='tabler-search' />
-          <CommandInput value={searchValue} onValueChange={setSearchValue} />
-          <span className='text-textDisabled'>[esc]</span>
-          <i className='tabler-x cursor-pointer' onClick={() => setOpen(false)} />
-        </div>
-        <CommandList>
-          {searchValue ? (
-            limitedData.length > 0 ? (
-              limitedData.map((section, index) => (
-                <CommandGroup key={index} heading={section.title.toUpperCase()} className='text-xs'>
-                  {section.items.map((item, index) => {
-                    return (
-                      <SearchItem
-                        shortcut={item.shortcut}
-                        key={index}
-                        currentPath={pathName}
-                        url={getLocalizedUrl(item.url, locale as Locale)}
-                        value={`${item.name} ${section.title} ${item.shortcut}`}
-                        onSelect={() => onSearchItemSelect(item)}
-                      >
-                        {item.icon && <i className={classnames('text-xl', item.icon)} />}
-                        {item.name}
-                      </SearchItem>
-                    )
-                  })}
-                </CommandGroup>
-              ))
-            ) : (
-              <CommandEmpty>
-                <NoResult searchValue={searchValue} setOpen={setOpen} />
-              </CommandEmpty>
-            )
-          ) : (
-            <DefaultSuggestions setOpen={setOpen} />
-          )}
-        </CommandList>
-        <CommandFooter />
-      </CommandDialog>
+      <IconButton
+        aria-label='Search pages'
+        className='text-textPrimary'
+        sx={{ '@media (min-width: 1201px)': { display: 'none' } }}
+        onClick={openSearch}
+      >
+        <i className='tabler-search' />
+      </IconButton>
+      <ButtonBase
+        onClick={openSearch}
+        aria-label='Search pages'
+        sx={{
+          display: 'none',
+          '@media (min-width: 1201px)': { display: 'inline-flex' },
+          gap: 2,
+          blockSize: 38,
+          inlineSize: 220,
+          paddingInline: 3,
+          justifyContent: 'flex-start',
+          borderRadius: 1,
+          border: '1px solid var(--mui-palette-divider)',
+          color: 'text.secondary',
+          fontSize: '0.875rem',
+          fontFamily: 'inherit',
+          '&:hover': { borderColor: 'var(--mui-palette-customColors-inputBorder)' }
+        }}
+      >
+        <i className='tabler-search text-lg' />
+        <span className='grow text-start'>Search pages</span>
+        <kbd className='text-xs text-textDisabled'>⌘K</kbd>
+      </ButtonBase>
+      {loaded && <SearchDialog open={open} setOpen={setOpen} />}
     </>
   )
 }

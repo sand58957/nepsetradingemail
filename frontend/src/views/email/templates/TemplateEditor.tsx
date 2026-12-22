@@ -55,7 +55,7 @@ const defaultBody = `<!DOCTYPE html>
 <body style="margin: 0; padding: 0; font-family: Arial, sans-serif;">
   <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; margin: 0 auto;">
     <tr>
-      <td style="padding: 20px; background-color: #7c3aed; text-align: center;">
+      <td style="padding: 20px; background-color: #0b1f4b; text-align: center;">
         <h1 style="color: #ffffff; margin: 0;">{{ .Campaign.Subject }}</h1>
       </td>
     </tr>
@@ -236,42 +236,42 @@ const TemplateEditor = ({ id }: TemplateEditorProps) => {
         <Grid size={{ xs: 12, md: 4 }}>
           <Card>
             <CardHeader
-              title={isNewTemplate ? 'New Template' : 'Edit Template'}
+              title={isNewTemplate ? 'New template' : 'Edit template'}
               subheader={isNewTemplate ? undefined : `Template #${id}`}
             />
             <CardContent className='flex flex-col gap-4'>
               <TextField
                 fullWidth
-                label='Template Name'
+                label='Template name'
                 value={name}
                 onChange={e => setName(e.target.value)}
                 placeholder='Enter template name'
               />
               <TextField
                 fullWidth
-                label='Default Subject (Optional)'
+                label='Default subject (Optional)'
                 value={subject}
                 onChange={e => setSubject(e.target.value)}
                 placeholder='Enter default subject'
               />
               <FormControl fullWidth>
-                <InputLabel>Content Type</InputLabel>
+                <InputLabel>Content type</InputLabel>
                 <Select
                   value={contentType}
-                  label='Content Type'
+                  label='Content type'
                   onChange={e => setContentType(e.target.value as ContentType)}
                 >
-                  <MenuItem value='richtext'>Rich Text</MenuItem>
+                  <MenuItem value='richtext'>Rich text</MenuItem>
                   <MenuItem value='html'>HTML</MenuItem>
                   <MenuItem value='markdown'>Markdown</MenuItem>
-                  <MenuItem value='plain'>Plain Text</MenuItem>
+                  <MenuItem value='plain'>Plain text</MenuItem>
                 </Select>
               </FormControl>
 
               <Divider />
 
               <Typography variant='subtitle2' color='text.secondary'>
-                Available Variables
+                Available variables
               </Typography>
               <div className='flex flex-wrap gap-1'>
                 {[
@@ -325,7 +325,7 @@ const TemplateEditor = ({ id }: TemplateEditorProps) => {
         <Grid size={{ xs: 12, md: 8 }}>
           <Card>
             <CardHeader
-              title='Template Body'
+              title='Template body'
               action={<Chip label={contentType.toUpperCase()} color='primary' size='small' variant='tonal' />}
             />
             <CardContent>
@@ -358,7 +358,7 @@ const TemplateEditor = ({ id }: TemplateEditorProps) => {
                     startIcon={<i className='tabler-send' />}
                     onClick={() => setTestEmailOpen(true)}
                   >
-                    Send Test
+                    Send test
                   </Button>
                 </div>
               </div>
@@ -369,12 +369,12 @@ const TemplateEditor = ({ id }: TemplateEditorProps) => {
 
       {/* Preview Dialog */}
       <Dialog open={previewOpen} onClose={() => setPreviewOpen(false)} maxWidth='md' fullWidth fullScreen={isMobile}>
-        <DialogTitle>Template Preview</DialogTitle>
+        <DialogTitle>Template preview</DialogTitle>
         <DialogContent>
           <div style={{ border: '1px solid #e5e7eb', borderRadius: 4, overflow: 'auto', minHeight: 300 }}>
             <iframe
               srcDoc={previewHtml}
-              title='Template Preview'
+              title='Template preview'
               style={{ width: '100%', minHeight: 400, border: 'none' }}
               sandbox='allow-same-origin'
             />
@@ -393,7 +393,7 @@ const TemplateEditor = ({ id }: TemplateEditorProps) => {
         fullWidth
         fullScreen={isMobile}
       >
-        <DialogTitle>Send Test Email</DialogTitle>
+        <DialogTitle>Send test email</DialogTitle>
         <DialogContent>
           <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>
             {isNewTemplate
@@ -403,7 +403,7 @@ const TemplateEditor = ({ id }: TemplateEditorProps) => {
           {!isNewTemplate && (
             <TextField
               fullWidth
-              label='Email Address'
+              label='Email address'
               type='email'
               value={testEmail}
               onChange={e => setTestEmail(e.target.value)}
@@ -430,7 +430,7 @@ const TemplateEditor = ({ id }: TemplateEditorProps) => {
                 })
               }}
             >
-              Send Test
+              Send test
             </Button>
           )}
         </DialogActions>

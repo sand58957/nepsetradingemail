@@ -141,7 +141,6 @@ const SubMenu: ForwardRefRenderFunction<HTMLLIElement, SubMenuProps> = (props, r
 
   // States
   const [openWhenCollapsed, setOpenWhenCollapsed] = useState<boolean>(false)
-  const [active, setActive] = useState<boolean>(false)
 
   // Refs
   const contentRef = useRef<HTMLDivElement>(null)
@@ -149,6 +148,7 @@ const SubMenu: ForwardRefRenderFunction<HTMLLIElement, SubMenuProps> = (props, r
   // Hooks
   const id = useId()
   const pathname = usePathname()
+  const [active, setActive] = useState<boolean>(() => confirmUrlInChildren(children, pathname))
   const { isCollapsed, isPopoutWhenCollapsed, isHovered, isBreakpointReached } = useVerticalNav()
   const tree = useFloatingTree()
 
@@ -218,7 +218,8 @@ const SubMenu: ForwardRefRenderFunction<HTMLLIElement, SubMenuProps> = (props, r
   // Merge all the interactions into prop getters
   const { getReferenceProps, getFloatingProps, getItemProps } = useInteractions([hover, click, dismiss, role])
 
-  const isSubMenuOpen = openSubmenu?.some((item: OpenSubmenu) => item.id === id) ?? false
+  // Until the menu has collected its open sections (first render), the one with the current page counts as open
+  const isSubMenuOpen = openSubmenu ? openSubmenu.some((item: OpenSubmenu) => item.id === id) : active || !!defaultOpen
 
   const handleSlideToggle = (): void => {
     if (level === 0 && isCollapsed && !isHovered) {
@@ -238,7 +239,7 @@ const SubMenu: ForwardRefRenderFunction<HTMLLIElement, SubMenuProps> = (props, r
   const handleOnKeyUp = (event: KeyboardEvent<HTMLAnchorElement>) => {
     onKeyUp?.(event)
 
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' || event.key === ' ') {
       handleSlideToggle()
     }
   }
@@ -382,6 +383,8 @@ const SubMenu: ForwardRefRenderFunction<HTMLLIElement, SubMenuProps> = (props, r
         title={title}
         className={classnames(menuClasses.button, { [menuClasses.active]: active })}
         component={component}
+        role='button'
+        aria-expanded={isSubMenuOpen}
         tabIndex={disabled ? -1 : 0}
         {...rest}
       >

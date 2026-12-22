@@ -17,7 +17,7 @@ const alerts: Theme['components'] = {
     styleOverrides: {
       root: ({ theme }) => ({
         padding: theme.spacing(3, 4),
-        gap: theme.spacing(4),
+        gap: theme.spacing(3),
         ...theme.typography.body1,
         '&:not(:has(.MuiAlertTitle-root))': {
           '& .MuiAlert-icon + .MuiAlert-message': {
@@ -28,37 +28,33 @@ const alerts: Theme['components'] = {
           {
             props: { variant: 'standard', severity: 'error' },
             style: {
-              '& .MuiAlert-icon': {
-                backgroundColor: 'var(--mui-palette-error-main)',
-                color: 'var(--mui-palette-error-contrastText)'
-              }
+              color: 'var(--mui-palette-text-primary)',
+              backgroundColor: 'rgb(var(--mui-palette-error-mainChannel) / 0.08)',
+              '& .MuiAlert-icon': { flexShrink: 0, fontSize: '1.375rem', color: 'var(--mui-palette-error-main)' }
             }
           },
           {
             props: { variant: 'standard', severity: 'warning' },
             style: {
-              '& .MuiAlert-icon': {
-                backgroundColor: 'var(--mui-palette-warning-main)',
-                color: 'var(--mui-palette-warning-contrastText)'
-              }
+              color: 'var(--mui-palette-text-primary)',
+              backgroundColor: 'rgb(var(--mui-palette-warning-mainChannel) / 0.08)',
+              '& .MuiAlert-icon': { flexShrink: 0, fontSize: '1.375rem', color: 'var(--mui-palette-warning-main)' }
             }
           },
           {
             props: { variant: 'standard', severity: 'info' },
             style: {
-              '& .MuiAlert-icon': {
-                backgroundColor: 'var(--mui-palette-info-main)',
-                color: 'var(--mui-palette-info-contrastText)'
-              }
+              color: 'var(--mui-palette-text-primary)',
+              backgroundColor: 'rgb(var(--mui-palette-info-mainChannel) / 0.08)',
+              '& .MuiAlert-icon': { flexShrink: 0, fontSize: '1.375rem', color: 'var(--mui-palette-info-main)' }
             }
           },
           {
             props: { variant: 'standard', severity: 'success' },
             style: {
-              '& .MuiAlert-icon': {
-                backgroundColor: 'var(--mui-palette-success-main)',
-                color: 'var(--mui-palette-success-contrastText)'
-              }
+              color: 'var(--mui-palette-text-primary)',
+              backgroundColor: 'rgb(var(--mui-palette-success-mainChannel) / 0.08)',
+              '& .MuiAlert-icon': { flexShrink: 0, fontSize: '1.375rem', color: 'var(--mui-palette-success-main)' }
             }
           },
           {
@@ -167,8 +163,9 @@ const alerts: Theme['components'] = {
   MuiAlertTitle: {
     styleOverrides: {
       root: ({ theme }) => ({
-        fontSize: theme.typography.h5.fontSize,
-        lineHeight: 1.33333,
+        fontSize: theme.typography.body1.fontSize,
+        fontWeight: 600,
+        lineHeight: 1.5,
         marginTop: 0,
         marginBottom: theme.spacing(1),
         color: 'inherit'

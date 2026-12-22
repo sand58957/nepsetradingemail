@@ -30,6 +30,9 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
 // Service Imports
 import whatsappService from '@/services/whatsapp'
 
@@ -244,37 +247,24 @@ const WACreateCampaign = () => {
       <Grid container spacing={6}>
         {/* Header */}
         <Grid size={{ xs: 12 }}>
-          <Card>
-            <CardContent>
-              <div className='flex items-center justify-between flex-wrap gap-4'>
-                <div>
-                  <Typography variant='h5'>Create WhatsApp Campaign</Typography>
-                  <Typography variant='body2' color='text.secondary'>
-                    Send a template message to your WhatsApp contacts
-                  </Typography>
-                </div>
-                <Button
-                  variant='outlined'
-                  startIcon={<i className='tabler-arrow-left' />}
-                  onClick={() => router.push(`/${locale}/whatsapp/campaigns`)}
-                >
-                  Back to Campaigns
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+          <PageHeader
+            channel='whatsapp'
+            title='New WhatsApp campaign'
+            description='Send a template message to your WhatsApp contacts'
+            back={{ label: 'Campaigns', href: `/${locale}/whatsapp/campaigns` }}
+          />
         </Grid>
 
         {/* Campaign Form */}
         <Grid size={{ xs: 12, md: 8 }}>
           <Card>
-            <CardHeader title='Campaign Details' />
+            <CardHeader title='Campaign details' />
             <CardContent>
               <div className='flex flex-col gap-5'>
                 {/* Name */}
                 <TextField
                   fullWidth
-                  label='Campaign Name *'
+                  label='Campaign name *'
                   placeholder='e.g. March Promotion'
                   value={name}
                   onChange={e => setName(e.target.value)}
@@ -286,7 +276,7 @@ const WACreateCampaign = () => {
                     severity='warning'
                     action={
                       <Button color='inherit' size='small' onClick={() => router.push(`/${locale}/whatsapp/templates`)}>
-                        Go to Templates
+                        Go to templates
                       </Button>
                     }
                   >
@@ -298,7 +288,7 @@ const WACreateCampaign = () => {
                     <InputLabel>Message Template *</InputLabel>
                     <Select
                       value={selectedTemplate?.id || ''}
-                      label='Message Template *'
+                      label='Message template *'
                       onChange={e => {
                         const t = templates.find(t => t.id === Number(e.target.value))
 
@@ -334,7 +324,7 @@ const WACreateCampaign = () => {
                   >
                     <Typography variant='subtitle2' className='mb-1' color='primary.main'>
                       <i className='tabler-edit mr-1' />
-                      Fill Template Variables
+                      Fill template variables
                     </Typography>
                     <Typography variant='caption' color='text.secondary' className='mb-3 block'>
                       Enter values for each variable or use a contact field (e.g. name, phone) for personalization.
@@ -347,7 +337,7 @@ const WACreateCampaign = () => {
                             fullWidth
                             size='small'
                             label={`Value for ${v}`}
-                            placeholder={`e.g. ${idx === 0 ? 'Customer Name' : idx === 1 ? 'Your message here' : 'Valid date'}`}
+                            placeholder={`e.g. ${idx === 0 ? 'Customer name' : idx === 1 ? 'Your message here' : 'Valid date'}`}
                             value={templateVarValues[v] || ''}
                             onChange={e => setTemplateVarValues(prev => ({ ...prev, [v]: e.target.value }))}
                           />
@@ -380,8 +370,8 @@ const WACreateCampaign = () => {
                               <MenuItem value=''>
                                 <em>Static value</em>
                               </MenuItem>
-                              <MenuItem value='name'>Contact Name</MenuItem>
-                              <MenuItem value='phone'>Phone Number</MenuItem>
+                              <MenuItem value='name'>Contact name</MenuItem>
+                              <MenuItem value='phone'>Phone number</MenuItem>
                               <MenuItem value='email'>Email</MenuItem>
                             </Select>
                           </FormControl>
@@ -399,7 +389,7 @@ const WACreateCampaign = () => {
                   >
                     <div className='flex items-center gap-2 mb-2'>
                       <i className='tabler-brand-whatsapp' style={{ color: '#25D366', fontSize: 20 }} />
-                      <Typography variant='subtitle2'>Message Preview</Typography>
+                      <Typography variant='subtitle2'>Message preview</Typography>
                     </div>
                     {selectedTemplate.header_text && (
                       <Typography variant='body2' className='font-bold mb-1'>
@@ -455,7 +445,7 @@ const WACreateCampaign = () => {
                 <Divider />
 
                 {/* Target Audience */}
-                <Typography variant='subtitle1'>Target Audience</Typography>
+                <Typography variant='subtitle1'>Target audience</Typography>
                 <Typography variant='body2' color='text.secondary'>
                   Filter contacts by tags or groups. Leave empty to send to all opted-in contacts.
                 </Typography>
@@ -464,7 +454,7 @@ const WACreateCampaign = () => {
                 {availableGroups.length > 0 && (
                   <div>
                     <Typography variant='body2' className='mb-2'>
-                      Filter by Groups
+                      Filter by groups
                     </Typography>
                     <div className='flex gap-2 flex-wrap'>
                       {availableGroups.map(group => (
@@ -510,8 +500,8 @@ const WACreateCampaign = () => {
                     <TextField
                       {...params}
                       size='small'
-                      label='Filter by Tags'
-                      placeholder='Type tag and press Enter'
+                      label='Filter by tags'
+                      placeholder='Type tag and press enter'
                       helperText='Only contacts with these tags will receive the campaign'
                     />
                   )}
@@ -524,7 +514,7 @@ const WACreateCampaign = () => {
                 <TextField
                   fullWidth
                   type='datetime-local'
-                  label='Scheduled Send Time'
+                  label='Scheduled send time'
                   value={scheduledAt}
                   onChange={e => setScheduledAt(e.target.value)}
                   slotProps={{ inputLabel: { shrink: true } }}
@@ -535,21 +525,19 @@ const WACreateCampaign = () => {
                 <div className='flex gap-3 mt-2 flex-wrap'>
                   <Button
                     variant='contained'
-                    color='success'
                     onClick={handleCreate}
                     disabled={creating || sendingNow}
                     startIcon={creating ? <CircularProgress size={18} /> : <i className='tabler-plus' />}
                   >
-                    {creating ? 'Creating...' : 'Create Campaign'}
+                    {creating ? 'Creating...' : 'Create campaign'}
                   </Button>
                   <Button
-                    variant='contained'
-                    color='primary'
+                    variant='outlined'
                     onClick={handleSendNow}
                     disabled={creating || sendingNow}
                     startIcon={sendingNow ? <CircularProgress size={18} /> : <i className='tabler-send' />}
                   >
-                    {sendingNow ? 'Sending...' : 'Send Now'}
+                    {sendingNow ? 'Sending...' : 'Send now'}
                   </Button>
                   <Button variant='outlined' onClick={() => router.push(`/${locale}/whatsapp/campaigns`)}>
                     Cancel
@@ -563,7 +551,7 @@ const WACreateCampaign = () => {
         {/* Help Sidebar */}
         <Grid size={{ xs: 12, md: 4 }}>
           <Card>
-            <CardHeader title='How It Works' />
+            <CardHeader title='How it works' />
             <CardContent>
               <div className='flex flex-col gap-3'>
                 <div className='flex gap-2'>
@@ -602,7 +590,7 @@ const WACreateCampaign = () => {
         <DialogTitle>
           <div className='flex items-center gap-2'>
             <i className='tabler-alert-triangle' style={{ color: 'var(--mui-palette-warning-main)' }} />
-            Confirm Send Now
+            Confirm send now
           </div>
         </DialogTitle>
         <DialogContent>

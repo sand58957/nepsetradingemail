@@ -26,6 +26,9 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
 // Service Imports
 import phoneSmsService from '@/services/phoneSms'
 
@@ -334,37 +337,24 @@ const PhoneSMSCreateCampaign = () => {
       <Grid container spacing={6}>
         {/* Header */}
         <Grid size={{ xs: 12 }}>
-          <Card>
-            <CardContent>
-              <div className='flex items-center justify-between flex-wrap gap-4'>
-                <div>
-                  <Typography variant='h5'>Create SMS Campaign</Typography>
-                  <Typography variant='body2' color='text.secondary'>
-                    Send a text message to your SMS contacts from your own phone through SMSGate
-                  </Typography>
-                </div>
-                <Button
-                  variant='outlined'
-                  startIcon={<i className='tabler-arrow-left' />}
-                  onClick={() => router.push(`/${locale}/phone-sms/campaigns`)}
-                >
-                  Back to Campaigns
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+          <PageHeader
+            channel='phone-sms'
+            title='New Phone SMS campaign'
+            description='Send a text message to your SMS contacts from your own phone through SMSGate'
+            back={{ label: 'Campaigns', href: `/${locale}/phone-sms/campaigns` }}
+          />
         </Grid>
 
         {/* Campaign Form */}
         <Grid size={{ xs: 12, md: 8 }}>
           <Card>
-            <CardHeader title='Campaign Details' />
+            <CardHeader title='Campaign details' />
             <CardContent>
               <div className='flex flex-col gap-5'>
                 {/* Name */}
                 <TextField
                   fullWidth
-                  label='Campaign Name *'
+                  label='Campaign name *'
                   placeholder='e.g. March Stock Alert'
                   value={name}
                   onChange={e => setName(e.target.value)}
@@ -376,7 +366,7 @@ const PhoneSMSCreateCampaign = () => {
                     fullWidth
                     multiline
                     rows={6}
-                    label='Message Text *'
+                    label='Message text *'
                     placeholder='Type your SMS message here...'
                     value={messageText}
                     onChange={e => setMessageText(e.target.value)}
@@ -387,7 +377,7 @@ const PhoneSMSCreateCampaign = () => {
                             ? 'Unicode detected: 70 chars per SMS part instead of 160'
                             : 'English text: 160 chars per SMS part'}
                         </span>
-                        <span style={{ color: 'var(--mui-palette-text-secondary)' }}>Press Enter for new line</span>
+                        <span style={{ color: 'var(--mui-palette-text-secondary)' }}>Press enter for new line</span>
                       </span>
                     }
                   />
@@ -410,15 +400,16 @@ const PhoneSMSCreateCampaign = () => {
                   {smsInfo.isUnicode && messageText.length > 0 && (
                     <Alert severity='warning' className='mt-3' icon={<i className='tabler-alert-triangle' />}>
                       Unicode detected: Your message contains Nepali or special characters. Each SMS part covers only 70
-                      characters instead of 160. This uses more parts per message, and each part counts toward your SIM pack.
+                      characters instead of 160. This uses more parts per message, and each part counts toward your SIM
+                      pack.
                     </Alert>
                   )}
 
                   {/* Multi-segment warning */}
                   {smsInfo.segments > 1 && (
                     <Alert severity='info' className='mt-2' icon={<i className='tabler-info-circle' />}>
-                      Your message will be split into {smsInfo.segments} segments, using {smsInfo.segments} SMS parts per
-                      recipient.
+                      Your message will be split into {smsInfo.segments} segments, using {smsInfo.segments} SMS parts
+                      per recipient.
                     </Alert>
                   )}
                 </div>
@@ -439,7 +430,7 @@ const PhoneSMSCreateCampaign = () => {
                         className='tabler-message'
                         style={{ fontSize: 20, color: 'var(--mui-palette-primary-main)' }}
                       />
-                      <Typography variant='subtitle2'>Message Preview</Typography>
+                      <Typography variant='subtitle2'>Message preview</Typography>
                     </div>
                     <Typography variant='body2' sx={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>
                       {messageText}
@@ -450,7 +441,7 @@ const PhoneSMSCreateCampaign = () => {
                 <Divider />
 
                 {/* Target Audience */}
-                <Typography variant='subtitle1'>Target Audience</Typography>
+                <Typography variant='subtitle1'>Target audience</Typography>
 
                 <div className='flex items-center gap-2'>
                   {loadingAudience ? (
@@ -474,7 +465,7 @@ const PhoneSMSCreateCampaign = () => {
                 {availableGroups.length > 0 && (
                   <div>
                     <Typography variant='body2' className='mb-2'>
-                      Filter by Groups
+                      Filter by groups
                     </Typography>
                     <div className='flex gap-2 flex-wrap'>
                       {availableGroups.map(group => (
@@ -520,8 +511,8 @@ const PhoneSMSCreateCampaign = () => {
                     <TextField
                       {...params}
                       size='small'
-                      label='Filter by Tags'
-                      placeholder='Type tag and press Enter'
+                      label='Filter by tags'
+                      placeholder='Type tag and press enter'
                       helperText='Only contacts with these tags will receive the campaign. Leave empty for all opted-in contacts.'
                     />
                   )}
@@ -534,7 +525,7 @@ const PhoneSMSCreateCampaign = () => {
                 <TextField
                   fullWidth
                   type='datetime-local'
-                  label='Scheduled Send Time'
+                  label='Scheduled send time'
                   value={scheduledAt}
                   onChange={e => setScheduledAt(e.target.value)}
                   slotProps={{ inputLabel: { shrink: true } }}
@@ -545,21 +536,19 @@ const PhoneSMSCreateCampaign = () => {
                 <div className='flex gap-3 mt-2 flex-wrap'>
                   <Button
                     variant='contained'
-                    color='success'
                     onClick={handleCreate}
                     disabled={creating || sendingNow}
                     startIcon={creating ? <CircularProgress size={18} /> : <i className='tabler-plus' />}
                   >
-                    {creating ? 'Creating...' : 'Create Campaign'}
+                    {creating ? 'Creating...' : 'Create campaign'}
                   </Button>
                   <Button
-                    variant='contained'
-                    color='primary'
+                    variant='outlined'
                     onClick={handleSendNow}
                     disabled={creating || sendingNow}
                     startIcon={sendingNow ? <CircularProgress size={18} /> : <i className='tabler-send' />}
                   >
-                    {sendingNow ? 'Sending...' : 'Send Now'}
+                    {sendingNow ? 'Sending...' : 'Send now'}
                   </Button>
                   <Button
                     variant='outlined'
@@ -567,7 +556,7 @@ const PhoneSMSCreateCampaign = () => {
                     disabled={!messageText.trim()}
                     startIcon={<i className='tabler-test-pipe' />}
                   >
-                    Test Send
+                    Test send
                   </Button>
                   <Button variant='outlined' onClick={() => router.push(`/${locale}/phone-sms/campaigns`)}>
                     Cancel
@@ -581,7 +570,7 @@ const PhoneSMSCreateCampaign = () => {
         {/* Help Sidebar */}
         <Grid size={{ xs: 12, md: 4 }}>
           <Card>
-            <CardHeader title='How It Works' />
+            <CardHeader title='How it works' />
             <CardContent>
               <div className='flex flex-col gap-3'>
                 <div className='flex gap-2'>
@@ -591,7 +580,7 @@ const PhoneSMSCreateCampaign = () => {
                 <div className='flex gap-2'>
                   <Chip label='2' size='small' color='primary' />
                   <Typography variant='body2'>
-                    Watch the character counter -- English uses 160 chars/SMS part, Nepali uses 70 chars/SMS part
+                    Watch the character counter: one SMS part holds 160 characters in English, 70 in Nepali
                   </Typography>
                 </div>
                 <div className='flex gap-2'>
@@ -606,7 +595,8 @@ const PhoneSMSCreateCampaign = () => {
                 </div>
 
                 <Alert severity='warning' className='mt-2'>
-                  Only opted-in contacts will receive messages. Each SMS part counts toward your SIM pack and daily limit.
+                  Only opted-in contacts will receive messages. Each SMS part counts toward your SIM pack and daily
+                  limit.
                 </Alert>
               </div>
             </CardContent>
@@ -614,7 +604,7 @@ const PhoneSMSCreateCampaign = () => {
 
           {/* SMS length guide */}
           <Card className='mt-6'>
-            <CardHeader title='SMS Length Guide' />
+            <CardHeader title='SMS length guide' />
             <CardContent>
               <div className='flex flex-col gap-3'>
                 <Box className='p-3 rounded' sx={{ backgroundColor: 'action.hover' }}>
@@ -649,14 +639,14 @@ const PhoneSMSCreateCampaign = () => {
 
       {/* Test Send Dialog */}
       <Dialog open={testDialogOpen} onClose={() => setTestDialogOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>Send Test SMS</DialogTitle>
+        <DialogTitle>Send test SMS</DialogTitle>
         <DialogContent>
           <Typography variant='body2' color='text.secondary' className='mb-4'>
             Send a test message to a single phone number to preview before sending to all contacts.
           </Typography>
           <TextField
             fullWidth
-            label='Phone Number'
+            label='Phone number'
             placeholder='e.g. 9779812345678'
             value={testPhone}
             onChange={e => setTestPhone(e.target.value)}
@@ -685,7 +675,7 @@ const PhoneSMSCreateCampaign = () => {
             disabled={testingSend}
             startIcon={testingSend ? <CircularProgress size={18} /> : <i className='tabler-send' />}
           >
-            {testingSend ? 'Sending...' : 'Send Test'}
+            {testingSend ? 'Sending...' : 'Send test'}
           </Button>
         </DialogActions>
       </Dialog>
@@ -695,7 +685,7 @@ const PhoneSMSCreateCampaign = () => {
         <DialogTitle>
           <div className='flex items-center gap-2'>
             <i className='tabler-alert-triangle' style={{ color: 'var(--mui-palette-warning-main)' }} />
-            Confirm Send Now
+            Confirm send now
           </div>
         </DialogTitle>
         <DialogContent>

@@ -199,11 +199,7 @@ const UserProfile = () => {
 
   const formatDate = (dateString: string) => {
     try {
-      return new Date(dateString).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      })
+      return new Date(dateString).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
     } catch {
       return dateString
     }
@@ -238,13 +234,16 @@ const UserProfile = () => {
                 height: 100,
                 fontSize: '2.5rem',
                 bgcolor: 'primary.main',
+                color: 'primary.contrastText',
                 fontWeight: 600
               }}
             >
               {user ? getInitials(user.name) : 'U'}
             </Avatar>
             <div className='flex flex-col items-center sm:items-start gap-2 flex-1'>
-              <Typography variant='h4'>{user?.name || 'User'}</Typography>
+              <Typography variant='h4' component='h1'>
+                {user?.name || 'User'}
+              </Typography>
               <div className='flex flex-wrap gap-4 justify-center sm:justify-start'>
                 <div className='flex items-center gap-1.5'>
                   <i className='tabler-mail text-textSecondary' />
@@ -332,13 +331,13 @@ const UserProfile = () => {
               {/* Profile Information Card */}
               <Grid size={{ xs: 12, md: 7 }}>
                 <Card>
-                  <CardHeader title='Profile Information' subheader='Update your account details' />
+                  <CardHeader title='Profile information' subheader='Update your account details' />
                   <CardContent className='flex flex-col gap-6'>
                     <Grid container spacing={4}>
                       <Grid size={{ xs: 12, sm: 6 }}>
                         <TextField
                           fullWidth
-                          label='Full Name'
+                          label='Full name'
                           value={editName}
                           onChange={e => setEditName(e.target.value)}
                           slotProps={{
@@ -355,7 +354,7 @@ const UserProfile = () => {
                       <Grid size={{ xs: 12, sm: 6 }}>
                         <TextField
                           fullWidth
-                          label='Email Address'
+                          label='Email address'
                           type='email'
                           value={editEmail}
                           onChange={e => setEditEmail(e.target.value)}
@@ -376,7 +375,7 @@ const UserProfile = () => {
                       <Grid size={{ xs: 12, sm: 6 }}>
                         <TextField
                           fullWidth
-                          label='Member Since'
+                          label='Member since'
                           value={user?.created_at ? formatDate(user.created_at) : ''}
                           disabled
                         />
@@ -385,7 +384,7 @@ const UserProfile = () => {
                     <Divider />
                     <div className='flex gap-4'>
                       <Button variant='contained' onClick={handleSaveProfile} disabled={savingProfile}>
-                        {savingProfile ? 'Saving...' : 'Save Changes'}
+                        {savingProfile ? 'Saving...' : 'Save changes'}
                       </Button>
                       <Button
                         variant='tonal'
@@ -405,7 +404,7 @@ const UserProfile = () => {
               {/* Account Details Sidebar */}
               <Grid size={{ xs: 12, md: 5 }}>
                 <Card>
-                  <CardHeader title='Account Details' />
+                  <CardHeader title='Account details' />
                   <CardContent className='flex flex-col gap-4'>
                     <div className='flex items-center gap-3'>
                       <div className='flex items-center justify-center rounded-lg p-2 bg-primaryLighter'>
@@ -425,7 +424,7 @@ const UserProfile = () => {
                       </div>
                       <div>
                         <Typography variant='body2' color='text.disabled'>
-                          Full Name
+                          Full name
                         </Typography>
                         <Typography className='font-medium'>{user?.name}</Typography>
                       </div>
@@ -497,7 +496,7 @@ const UserProfile = () => {
                       </div>
                       <div>
                         <Typography variant='body2' color='text.disabled'>
-                          Last Updated
+                          Last updated
                         </Typography>
                         <Typography className='font-medium'>
                           {user?.updated_at ? formatDate(user.updated_at) : 'N/A'}
@@ -515,11 +514,11 @@ const UserProfile = () => {
             <Grid container spacing={6}>
               <Grid size={{ xs: 12, md: 7 }}>
                 <Card>
-                  <CardHeader title='Change Password' subheader='Ensure your account is using a strong password' />
+                  <CardHeader title='Change password' subheader='Ensure your account is using a strong password' />
                   <CardContent className='flex flex-col gap-6'>
                     <TextField
                       fullWidth
-                      label='Current Password'
+                      label='Current password'
                       type={showCurrentPassword ? 'text' : 'password'}
                       value={currentPassword}
                       onChange={e => setCurrentPassword(e.target.value)}
@@ -546,7 +545,7 @@ const UserProfile = () => {
                     />
                     <TextField
                       fullWidth
-                      label='New Password'
+                      label='New password'
                       type={showNewPassword ? 'text' : 'password'}
                       value={newPassword}
                       onChange={e => setNewPassword(e.target.value)}
@@ -574,7 +573,7 @@ const UserProfile = () => {
                     />
                     <TextField
                       fullWidth
-                      label='Confirm New Password'
+                      label='Confirm new password'
                       type={showConfirmPassword ? 'text' : 'password'}
                       value={confirmPassword}
                       onChange={e => setConfirmPassword(e.target.value)}
@@ -606,7 +605,7 @@ const UserProfile = () => {
                     <Divider />
                     <div className='flex gap-4'>
                       <Button variant='contained' onClick={handleChangePassword} disabled={savingPassword}>
-                        {savingPassword ? 'Updating...' : 'Update Password'}
+                        {savingPassword ? 'Updating...' : 'Update password'}
                       </Button>
                       <Button
                         variant='tonal'
@@ -627,7 +626,7 @@ const UserProfile = () => {
               {/* Security Tips */}
               <Grid size={{ xs: 12, md: 5 }}>
                 <Card>
-                  <CardHeader title='Security Tips' />
+                  <CardHeader title='Security tips' />
                   <CardContent className='flex flex-col gap-4'>
                     <div className='flex items-start gap-3'>
                       <i className='tabler-check text-success mt-1' />
@@ -666,7 +665,7 @@ const UserProfile = () => {
                       <i className='tabler-users text-2xl' />
                     </Avatar>
                     <Typography variant='h4'>{stats?.subscribers?.total ?? 0}</Typography>
-                    <Typography color='text.secondary'>Total Subscribers</Typography>
+                    <Typography color='text.secondary'>Total subscribers</Typography>
                   </CardContent>
                 </Card>
               </Grid>
@@ -677,7 +676,7 @@ const UserProfile = () => {
                       <i className='tabler-user-check text-2xl' />
                     </Avatar>
                     <Typography variant='h4'>{stats?.subscribers?.active ?? 0}</Typography>
-                    <Typography color='text.secondary'>Active Subscribers</Typography>
+                    <Typography color='text.secondary'>Active subscribers</Typography>
                   </CardContent>
                 </Card>
               </Grid>
@@ -699,7 +698,7 @@ const UserProfile = () => {
                       <i className='tabler-list text-2xl' />
                     </Avatar>
                     <Typography variant='h4'>{stats?.lists?.total ?? 0}</Typography>
-                    <Typography color='text.secondary'>Mailing Lists</Typography>
+                    <Typography color='text.secondary'>Mailing lists</Typography>
                   </CardContent>
                 </Card>
               </Grid>
@@ -707,7 +706,7 @@ const UserProfile = () => {
               {/* Account Activity */}
               <Grid size={{ xs: 12, md: 6 }}>
                 <Card>
-                  <CardHeader title='Account Information' />
+                  <CardHeader title='Account information' />
                   <CardContent className='flex flex-col gap-4'>
                     <div className='flex justify-between items-center'>
                       <Typography color='text.secondary'>Account ID</Typography>
@@ -715,7 +714,7 @@ const UserProfile = () => {
                     </div>
                     <Divider />
                     <div className='flex justify-between items-center'>
-                      <Typography color='text.secondary'>Account Status</Typography>
+                      <Typography color='text.secondary'>Account status</Typography>
                       <Chip
                         label={user?.is_active ? 'Active' : 'Inactive'}
                         size='small'
@@ -735,14 +734,14 @@ const UserProfile = () => {
                     </div>
                     <Divider />
                     <div className='flex justify-between items-center'>
-                      <Typography color='text.secondary'>Account Created</Typography>
+                      <Typography color='text.secondary'>Account created</Typography>
                       <Typography className='font-medium'>
                         {user?.created_at ? formatDate(user.created_at) : 'N/A'}
                       </Typography>
                     </div>
                     <Divider />
                     <div className='flex justify-between items-center'>
-                      <Typography color='text.secondary'>Last Profile Update</Typography>
+                      <Typography color='text.secondary'>Last profile update</Typography>
                       <Typography className='font-medium'>
                         {user?.updated_at ? formatDate(user.updated_at) : 'N/A'}
                       </Typography>
@@ -754,7 +753,7 @@ const UserProfile = () => {
               {/* Platform Summary */}
               <Grid size={{ xs: 12, md: 6 }}>
                 <Card>
-                  <CardHeader title='Platform Usage' />
+                  <CardHeader title='Platform usage' />
                   <CardContent className='flex flex-col gap-5'>
                     <div>
                       <div className='flex justify-between items-center mbe-2'>
@@ -769,7 +768,7 @@ const UserProfile = () => {
                     </div>
                     <div>
                       <div className='flex justify-between items-center mbe-2'>
-                        <Typography>Campaigns Sent</Typography>
+                        <Typography>Campaigns sent</Typography>
                         <Typography className='font-medium'>
                           {stats?.campaigns?.sent ?? stats?.campaigns?.total ?? 0}
                         </Typography>
@@ -782,7 +781,7 @@ const UserProfile = () => {
                     </div>
                     <div>
                       <div className='flex justify-between items-center mbe-2'>
-                        <Typography>Mailing Lists</Typography>
+                        <Typography>Mailing lists</Typography>
                         <Typography className='font-medium'>{stats?.lists?.total ?? 0}</Typography>
                       </div>
                       <LinearProgress
@@ -793,7 +792,7 @@ const UserProfile = () => {
                     </div>
                     <div>
                       <div className='flex justify-between items-center mbe-2'>
-                        <Typography>Active Subscribers</Typography>
+                        <Typography>Active subscribers</Typography>
                         <Typography className='font-medium'>
                           {stats?.subscribers?.total
                             ? `${Math.round(((stats?.subscribers?.active ?? 0) / stats.subscribers.total) * 100)}%`

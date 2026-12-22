@@ -2,17 +2,22 @@
 
 import { useState, useEffect } from 'react'
 
+// Third-party Imports
+import { isAxiosError } from 'axios'
+
 // MUI Imports
-import Typography from '@mui/material/Typography'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
-import CardContent from '@mui/material/CardContent'
 import Snackbar from '@mui/material/Snackbar'
 import Alert from '@mui/material/Alert'
 import CircularProgress from '@mui/material/CircularProgress'
+
+// Component Imports
+import EmptyState from '@components/dashboard/EmptyState'
+import LoadError from '@components/dashboard/LoadError'
+import PageHeader from '@components/dashboard/PageHeader'
 
 // Tab Components
 import CompanyProfileTab from './CompanyProfileTab'
@@ -35,6 +40,7 @@ const SettingsPage = () => {
   const [activeTab, setActiveTab] = useState(0)
   const [loading, setLoading] = useState(true)
   const [settings, setSettings] = useState<AccountSettings | null>(null)
+  const [notAllowed, setNotAllowed] = useState(false)
 
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
@@ -50,8 +56,7 @@ const SettingsPage = () => {
 
       setSettings(response.data)
     } catch (err) {
-      console.error('Failed to fetch account settings:', err)
-      setSnackbar({ open: true, message: 'Failed to load account settings', severity: 'error' })
+      setNotAllowed(isAxiosError(err) && err.response?.status === 403)
     } finally {
       setLoading(false)
     }
@@ -88,9 +93,7 @@ const SettingsPage = () => {
 
   return (
     <div className='flex flex-col gap-6'>
-      <Typography variant='h4' className='font-bold'>
-        Account Settings
-      </Typography>
+      <PageHeader channel='email' title='Email settings' />
 
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs
@@ -108,43 +111,28 @@ const SettingsPage = () => {
             }
           }}
         >
-          <Tab label='Company Profile' icon={<i className='tabler-building text-[20px]' />} iconPosition='start' />
-          <Tab label='Default Settings' icon={<i className='tabler-palette text-[20px]' />} iconPosition='start' />
-          <Tab label='Domains' icon={<i className='tabler-world text-[20px]' />} iconPosition='start' />
-          <Tab
-            label='E-commerce Integration'
-            icon={<i className='tabler-shopping-cart text-[20px]' />}
-            iconPosition='start'
-          />
-          <Tab label='Setup Guide' icon={<i className='tabler-help text-[20px]' />} iconPosition='start' />
-          <Tab
-            label='WhatsApp Settings'
-            icon={<i className='tabler-brand-whatsapp text-[20px]' />}
-            iconPosition='start'
-          />
-          <Tab label='SMS Settings' icon={<i className='tabler-message text-[20px]' />} iconPosition='start' />
-          <Tab
-            label='Messenger Settings'
-            icon={<i className='tabler-brand-facebook text-[20px]' />}
-            iconPosition='start'
-          />
-          <Tab
-            label='WhatsApp Widget'
-            icon={<i className='tabler-message-circle text-[20px]' />}
-            iconPosition='start'
-          />
+          <Tab label='Company profile' />
+          <Tab label='Default settings' />
+          <Tab label='Domains' />
+          <Tab label='E-commerce integration' />
+          <Tab label='Setup guide' />
+          <Tab label='WhatsApp settings' />
+          <Tab label='SMS settings' />
+          <Tab label='Messenger settings' />
+          <Tab label='WhatsApp widget' />
         </Tabs>
       </Box>
 
       {/* Error state when settings failed to load */}
       {!settings && !loading && (
         <Card>
-          <CardContent className='flex flex-col items-center gap-4 py-8'>
-            <Typography color='text.secondary'>Failed to load account settings.</Typography>
-            <Button variant='outlined' onClick={fetchSettings}>
-              Retry
-            </Button>
-          </CardContent>
+          {notAllowed ? (
+            <EmptyState icon='tabler-lock' title='Only administrators can change these settings'>
+              Ask the person who manages your account if something here needs changing.
+            </EmptyState>
+          ) : (
+            <LoadError onRetry={fetchSettings} message='We couldn’t load your settings.' />
+          )}
         </Card>
       )}
 

@@ -7,7 +7,6 @@ import { useState, useEffect, useMemo, useCallback } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import TextField from '@mui/material/TextField'
@@ -40,6 +39,12 @@ import {
   useReactTable
 } from '@tanstack/react-table'
 import type { ColumnDef } from '@tanstack/react-table'
+
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
+// Util Imports
+import { formatDay } from '@components/dashboard/format'
 
 // Type Imports
 import type { List } from '@/types/email'
@@ -249,15 +254,7 @@ const ListTable = () => {
       }),
       columnHelper.accessor('created_at', {
         header: 'Created',
-        cell: ({ row }) => (
-          <Typography variant='body2'>
-            {new Date(row.original.created_at).toLocaleDateString('en-US', {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric'
-            })}
-          </Typography>
-        )
+        cell: ({ row }) => <Typography variant='body2'>{formatDay(row.original.created_at)}</Typography>
       }),
       columnHelper.display({
         id: 'actions',
@@ -301,24 +298,26 @@ const ListTable = () => {
 
   return (
     <>
-      <Card>
-        <CardHeader
-          title='Subscriber Lists'
-          sx={{ flexWrap: 'wrap', rowGap: 2 }}
-          action={
+      <div className='mbe-6'>
+        <PageHeader
+          channel='email'
+          title='Email lists'
+          description='Group your subscribers so each campaign goes to the right people'
+          actions={
             <Button
               variant='contained'
-              startIcon={<i className='tabler-plus' />}
               onClick={() => {
                 setNewList({ name: '', type: 'public', optin: 'double', description: '' })
                 setAddDialogOpen(true)
               }}
             >
-              Create List
+              Create list
             </Button>
           }
         />
-        <div className='flex items-center flex-wrap justify-between gap-4 p-6 pt-0'>
+      </div>
+      <Card>
+        <div className='flex items-center flex-wrap justify-between gap-4 p-5'>
           <TextField
             size='small'
             placeholder='Search lists...'
@@ -415,13 +414,13 @@ const ListTable = () => {
         fullWidth
         fullScreen={isMobile}
       >
-        <DialogTitle>Create New List</DialogTitle>
+        <DialogTitle>Create new list</DialogTitle>
         <DialogContent>
           <Grid container spacing={4} className='pt-2'>
             <Grid size={{ xs: 12 }}>
               <TextField
                 fullWidth
-                label='List Name'
+                label='List name'
                 placeholder='e.g. Newsletter'
                 value={newList.name}
                 onChange={e => setNewList({ ...newList, name: e.target.value })}
@@ -472,7 +471,7 @@ const ListTable = () => {
             Cancel
           </Button>
           <Button onClick={handleCreate} variant='contained' disabled={!newList.name.trim() || saving}>
-            {saving ? 'Creating...' : 'Create List'}
+            {saving ? 'Creating...' : 'Create list'}
           </Button>
         </DialogActions>
       </Dialog>
@@ -485,13 +484,13 @@ const ListTable = () => {
         fullWidth
         fullScreen={isMobile}
       >
-        <DialogTitle>Edit List</DialogTitle>
+        <DialogTitle>Edit list</DialogTitle>
         <DialogContent>
           <Grid container spacing={4} className='pt-2'>
             <Grid size={{ xs: 12 }}>
               <TextField
                 fullWidth
-                label='List Name'
+                label='List name'
                 value={newList.name}
                 onChange={e => setNewList({ ...newList, name: e.target.value })}
               />
@@ -539,14 +538,14 @@ const ListTable = () => {
             Cancel
           </Button>
           <Button onClick={handleEditSave} variant='contained' disabled={!newList.name.trim() || saving}>
-            {saving ? 'Saving...' : 'Save Changes'}
+            {saving ? 'Saving...' : 'Save changes'}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)} fullScreen={isMobile}>
-        <DialogTitle>Delete List</DialogTitle>
+        <DialogTitle>Delete list</DialogTitle>
         <DialogContent>
           <DialogContentText>
             Are you sure you want to delete <strong>{deletingList?.name}</strong>? All subscribers in this list will be

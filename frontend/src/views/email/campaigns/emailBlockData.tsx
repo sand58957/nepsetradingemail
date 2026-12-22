@@ -224,7 +224,7 @@ export const BlockMiniPreview = ({ previewKey }: { previewKey: string }) => {
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', py: 0.5 }}>
           {logoEl}
           <Typography variant='caption' sx={{ color: '#9e9e9e', fontSize: '0.65rem' }}>
-            Weekly Newsletter
+            Weekly newsletter
           </Typography>
         </Box>
       )
@@ -1636,7 +1636,7 @@ export const blockRowTemplates: Record<string, any> = {
         contents: [
           {
             type: 'text',
-            values: { text: '<p style="text-align:right;font-size:14px;color:#666;">Weekly Newsletter</p>' }
+            values: { text: '<p style="text-align:right;font-size:14px;color:#666;">Weekly newsletter</p>' }
           }
         ]
       }
@@ -2383,7 +2383,7 @@ export const blockRowTemplates: Record<string, any> = {
           {
             type: 'text',
             values: {
-              text: '<p style="text-align:center;font-size:14px;">Limited Time Offer</p><p style="text-align:center;color:#d32f2f;font-weight:bold;font-size:18px;">Ends in 2 days!</p>'
+              text: '<p style="text-align:center;font-size:14px;">Limited time offer</p><p style="text-align:center;color:#d32f2f;font-weight:bold;font-size:18px;">Ends in 2 days!</p>'
             }
           }
         ]
@@ -2399,7 +2399,7 @@ export const blockRowTemplates: Record<string, any> = {
           {
             type: 'text',
             values: {
-              text: '<p style="text-align:center;font-weight:bold;font-size:16px;">Special Announcement Banner</p>'
+              text: '<p style="text-align:center;font-weight:bold;font-size:16px;">Special announcement banner</p>'
             }
           }
         ]
@@ -2963,7 +2963,7 @@ export const blockRowTemplates: Record<string, any> = {
           {
             type: 'text',
             values: {
-              text: '<div style="border:1px solid #ddd;border-radius:8px;overflow:hidden;max-width:500px;margin:0 auto;font-family:Helvetica,Arial,sans-serif;"><div style="padding:12px 16px;display:flex;align-items:center;"><div style="width:40px;height:40px;background:#1877f2;border-radius:50%;margin-right:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:20px;">f</div><div><strong style="font-size:14px;">MailerLite</strong><br/><span style="color:#999;font-size:12px;">Sep 16, 2019</span></div></div><p style="padding:0 16px 10px;margin:0;font-size:14px;color:#333;">Our team is so scattered across the globe, it\'s hard to keep track of where we\'re all working from! That\'s why our designer Vincent created this awesome interactive map</p><div style="background:#e8f4e8;height:250px;display:flex;align-items:center;justify-content:center;"><span style="font-size:18px;color:#666;">Map Preview</span></div><div style="padding:10px 16px;border-top:1px solid #eee;display:flex;gap:20px;"><span style="color:#999;font-size:13px;">Like</span><span style="color:#999;font-size:13px;">Comment</span><span style="color:#999;font-size:13px;">↗ Share</span></div></div>'
+              text: '<div style="border:1px solid #ddd;border-radius:8px;overflow:hidden;max-width:500px;margin:0 auto;font-family:Helvetica,Arial,sans-serif;"><div style="padding:12px 16px;display:flex;align-items:center;"><div style="width:40px;height:40px;background:#1877f2;border-radius:50%;margin-right:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:20px;">f</div><div><strong style="font-size:14px;">MailerLite</strong><br/><span style="color:#999;font-size:12px;">Sep 16, 2019</span></div></div><p style="padding:0 16px 10px;margin:0;font-size:14px;color:#333;">Our team is so scattered across the globe, it\'s hard to keep track of where we\'re all working from! That\'s why our designer Vincent created this awesome interactive map</p><div style="background:#e8f4e8;height:250px;display:flex;align-items:center;justify-content:center;"><span style="font-size:18px;color:#666;">Map preview</span></div><div style="padding:10px 16px;border-top:1px solid #eee;display:flex;gap:20px;"><span style="color:#999;font-size:13px;">Like</span><span style="color:#999;font-size:13px;">Comment</span><span style="color:#999;font-size:13px;">↗ Share</span></div></div>'
             }
           }
         ]

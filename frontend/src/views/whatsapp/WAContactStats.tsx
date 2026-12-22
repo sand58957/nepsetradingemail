@@ -80,7 +80,7 @@ const WAContactStats = () => {
             <div>
               <Typography variant='h5'>{stats.total_contacts.toLocaleString()}</Typography>
               <Typography variant='body2' color='text.secondary'>
-                Total Contacts
+                Total contacts
               </Typography>
             </div>
           </CardContent>
@@ -95,7 +95,7 @@ const WAContactStats = () => {
             <div>
               <Typography variant='h5'>{stats.opted_in.toLocaleString()}</Typography>
               <Typography variant='body2' color='text.secondary'>
-                Opted In
+                Opted in
               </Typography>
             </div>
           </CardContent>
@@ -110,7 +110,7 @@ const WAContactStats = () => {
             <div>
               <Typography variant='h5'>{stats.opted_out.toLocaleString()}</Typography>
               <Typography variant='body2' color='text.secondary'>
-                Opted Out
+                Opted out
               </Typography>
             </div>
           </CardContent>
@@ -135,7 +135,7 @@ const WAContactStats = () => {
       {/* Opt-in Rate */}
       <Grid size={{ xs: 12, md: 6 }}>
         <Card variant='outlined'>
-          <CardHeader title='Opt-in Rate' />
+          <CardHeader title='Opt-in rate' />
           <CardContent>
             <div className='flex flex-col gap-3'>
               <div className='flex items-center justify-between'>
@@ -155,11 +155,11 @@ const WAContactStats = () => {
               <div className='flex gap-4 mt-1'>
                 <div className='flex items-center gap-1'>
                   <div className='w-3 h-3 rounded-full bg-success' />
-                  <Typography variant='caption'>Opted In ({stats.opted_in})</Typography>
+                  <Typography variant='caption'>Opted in ({stats.opted_in})</Typography>
                 </div>
                 <div className='flex items-center gap-1'>
                   <div className='w-3 h-3 rounded-full bg-error' />
-                  <Typography variant='caption'>Opted Out ({stats.opted_out})</Typography>
+                  <Typography variant='caption'>Opted out ({stats.opted_out})</Typography>
                 </div>
               </div>
             </div>
@@ -170,7 +170,7 @@ const WAContactStats = () => {
       {/* Data Quality */}
       <Grid size={{ xs: 12, md: 6 }}>
         <Card variant='outlined'>
-          <CardHeader title='Data Quality' />
+          <CardHeader title='Data quality' />
           <CardContent>
             <div className='flex flex-col gap-3'>
               <div className='flex items-center justify-between'>
@@ -193,7 +193,7 @@ const WAContactStats = () => {
       {/* Tags Breakdown */}
       <Grid size={{ xs: 12 }}>
         <Card variant='outlined'>
-          <CardHeader title='Contacts by Tag' />
+          <CardHeader title='Contacts by tag' />
           <CardContent>
             {stats.tags.length === 0 ? (
               <Typography color='text.secondary' className='text-center py-4'>

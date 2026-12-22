@@ -6,14 +6,10 @@ import Link from 'next/link'
 // Third-party Imports
 import classnames from 'classnames'
 
-// Hook Imports
-
 // Util Imports
 import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
 
 const FooterContent = () => {
-  // Hooks
-
   return (
     <div
       className={classnames(
@@ -29,11 +25,11 @@ const FooterContent = () => {
         <span className='text-textSecondary'>{`. All rights reserved.`}</span>
       </p>
       <div className='flex gap-4 items-center'>
-        <Link href='/front-pages/privacy' target='_blank' className='text-textSecondary text-sm hover:text-primary'>
-          Privacy Policy
+        <Link href='/privacy' target='_blank' className='plb-1 text-textSecondary text-sm hover:text-primary'>
+          Privacy policy
         </Link>
-        <Link href='/front-pages/terms' target='_blank' className='text-textSecondary text-sm hover:text-primary'>
-          Terms of Service
+        <Link href='/terms' target='_blank' className='plb-1 text-textSecondary text-sm hover:text-primary'>
+          Terms of service
         </Link>
       </div>
     </div>

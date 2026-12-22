@@ -2,6 +2,7 @@
 
 // React Imports
 import { useEffect, useRef } from 'react'
+import type { UIEvent } from 'react'
 
 // Next Imports
 import Link from 'next/link'
@@ -10,7 +11,6 @@ import Link from 'next/link'
 import { styled, useColorScheme, useTheme } from '@mui/material/styles'
 
 // Type Imports
-import type { getDictionary } from '@/utils/getDictionary'
 import type { Mode } from '@core/types'
 
 // Component Imports
@@ -22,13 +22,10 @@ import Logo from '@components/layout/shared/Logo'
 import useVerticalNav from '@menu/hooks/useVerticalNav'
 import { useSettings } from '@core/hooks/useSettings'
 
-// Util Imports
-
 // Style Imports
 import navigationCustomStyles from '@core/styles/vertical/navigationCustomStyles'
 
 type Props = {
-  dictionary: Awaited<ReturnType<typeof getDictionary>>
   mode: Mode
   role?: string
 }
@@ -53,7 +50,7 @@ const StyledBoxForShadow = styled('div')(({ theme }) => ({
 
 const Navigation = (props: Props) => {
   // Props
-  const { dictionary, mode, role } = props
+  const { mode, role } = props
 
   // Hooks
   const verticalNavOptions = useVerticalNav()
@@ -62,29 +59,19 @@ const Navigation = (props: Props) => {
   const theme = useTheme()
 
   // Refs
-  const shadowRef = useRef(null)
+  const shadowRef = useRef<HTMLDivElement>(null)
 
   // Vars
-  const { isCollapsed, isHovered, collapseVerticalNav, isBreakpointReached } = verticalNavOptions
+  const { isCollapsed, isHovered, isToggled, collapseVerticalNav, toggleVerticalNav } = verticalNavOptions
   const isSemiDark = settings.semiDark
 
   const currentMode = muiMode === 'system' ? muiSystemMode : muiMode || mode
 
   const isDark = currentMode === 'dark'
 
-  const scrollMenu = (container: any, isPerfectScrollbar: boolean) => {
-    container = isBreakpointReached || !isPerfectScrollbar ? container.target : container
-
-    if (shadowRef && container.scrollTop > 0) {
-      // @ts-ignore
-      if (!shadowRef.current.classList.contains('scrolled')) {
-        // @ts-ignore
-        shadowRef.current.classList.add('scrolled')
-      }
-    } else {
-      // @ts-ignore
-      shadowRef.current.classList.remove('scrolled')
-    }
+  // A soft edge under the logo once the menu has scrolled
+  const handleScroll = (event: UIEvent<HTMLDivElement>) => {
+    shadowRef.current?.classList.toggle('scrolled', event.currentTarget.scrollTop > 0)
   }
 
   useEffect(() => {
@@ -95,6 +82,19 @@ const Navigation = (props: Props) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.layout])
+
+  // Escape closes the menu when it is open over the page
+  useEffect(() => {
+    if (!isToggled) return
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') toggleVerticalNav(false)
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [isToggled, toggleVerticalNav])
 
   return (
     // eslint-disable-next-line lines-around-comment
@@ -118,15 +118,15 @@ const Navigation = (props: Props) => {
         </Link>
         {!(isCollapsed && !isHovered) && (
           <NavCollapseIcons
-            lockedIcon={<i className='tabler-circle-dot text-xl' />}
-            unlockedIcon={<i className='tabler-circle text-xl' />}
+            lockedIcon={<i className='tabler-layout-sidebar-left-collapse text-[22px]' />}
+            unlockedIcon={<i className='tabler-layout-sidebar-left-expand text-[22px]' />}
             closeIcon={<i className='tabler-x text-xl' />}
             onClick={() => updateSettings({ layout: !isCollapsed ? 'collapsed' : 'vertical' })}
           />
         )}
       </NavHeader>
       <StyledBoxForShadow ref={shadowRef} />
-      <VerticalMenu dictionary={dictionary} scrollMenu={scrollMenu} role={role || 'user'} />
+      <VerticalMenu onScroll={handleScroll} role={role || 'user'} />
     </VerticalNav>
   )
 }

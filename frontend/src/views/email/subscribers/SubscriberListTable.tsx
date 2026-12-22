@@ -8,7 +8,6 @@ import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import TextField from '@mui/material/TextField'
@@ -31,10 +30,14 @@ import Snackbar from '@mui/material/Snackbar'
 import Checkbox from '@mui/material/Checkbox'
 import Autocomplete from '@mui/material/Autocomplete'
 
+// Util Imports
+
 // Third-party Imports
 import classnames from 'classnames'
 import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table'
 import type { ColumnDef } from '@tanstack/react-table'
+
+import { formatDay } from '@components/dashboard/format'
 
 // Type Imports
 import type { Subscriber, SubscriberStatus, List } from '@/types/email'
@@ -42,6 +45,9 @@ import type { Subscriber, SubscriberStatus, List } from '@/types/email'
 // Service Imports
 import subscriberService from '@/services/subscribers'
 import listService from '@/services/lists'
+
+// Component Imports
+import OptionMenu from '@core/components/option-menu'
 
 // Hook Imports
 import { useMobileBreakpoint } from '@/hooks/useMobileBreakpoint'
@@ -314,15 +320,7 @@ const SubscriberListTable = () => {
       }),
       columnHelper.accessor('created_at', {
         header: 'Created',
-        cell: ({ row }) => (
-          <Typography variant='body2'>
-            {new Date(row.original.created_at).toLocaleDateString('en-US', {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric'
-            })}
-          </Typography>
-        )
+        cell: ({ row }) => <Typography variant='body2'>{formatDay(row.original.created_at)}</Typography>
       }),
       columnHelper.display({
         id: 'actions',
@@ -370,33 +368,7 @@ const SubscriberListTable = () => {
   return (
     <>
       <Card>
-        <CardHeader
-          title='Subscribers'
-          subheader={!loading ? `${totalCount} total subscribers` : undefined}
-          sx={{ flexWrap: 'wrap', rowGap: 2 }}
-          action={
-            <div className='flex gap-2 flex-wrap'>
-              {totalCount > 0 && (
-                <Button
-                  variant='outlined'
-                  color='error'
-                  startIcon={<i className='tabler-trash' />}
-                  onClick={() => setDeleteAllDialogOpen(true)}
-                >
-                  Delete All
-                </Button>
-              )}
-              <Button
-                variant='contained'
-                startIcon={<i className='tabler-plus' />}
-                onClick={() => setAddDialogOpen(true)}
-              >
-                Add Subscriber
-              </Button>
-            </div>
-          }
-        />
-        <div className='flex items-center flex-wrap justify-between gap-4 p-6 pt-0'>
+        <div className='flex items-center flex-wrap gap-4 p-5'>
           <TextField
             size='small'
             placeholder='Search subscribers...'
@@ -430,6 +402,26 @@ const SubscriberListTable = () => {
               {/* <MenuItem value='unsubscribed'>Unsubscribed</MenuItem> */}
             </Select>
           </FormControl>
+          <div className='flex items-center gap-2 mis-auto'>
+            <Button variant='contained' onClick={() => setAddDialogOpen(true)}>
+              Add subscriber
+            </Button>
+            {totalCount > 0 && (
+              <OptionMenu
+                iconButtonProps={{ 'aria-label': 'More actions' }}
+                options={[
+                  {
+                    text: 'Delete all subscribers',
+                    icon: 'tabler-trash',
+                    menuItemProps: {
+                      className: 'flex items-center gap-2 text-error',
+                      onClick: () => setDeleteAllDialogOpen(true)
+                    }
+                  }
+                ]}
+              />
+            )}
+          </div>
         </div>
         <div className='overflow-x-auto'>
           <table className={tableStyles.table}>
@@ -518,7 +510,7 @@ const SubscriberListTable = () => {
         fullWidth
         fullScreen={isMobile}
       >
-        <DialogTitle>Add New Subscriber</DialogTitle>
+        <DialogTitle>Add new subscriber</DialogTitle>
         <DialogContent>
           <Grid container spacing={4} className='pt-2'>
             <Grid size={{ xs: 12 }}>
@@ -597,7 +589,7 @@ const SubscriberListTable = () => {
         fullWidth
         fullScreen={isMobile}
       >
-        <DialogTitle>Delete Subscriber</DialogTitle>
+        <DialogTitle>Delete subscriber</DialogTitle>
         <DialogContent>
           <Typography>
             Are you sure you want to delete <strong>{subscriberToDelete?.name || subscriberToDelete?.email}</strong>?
@@ -627,7 +619,7 @@ const SubscriberListTable = () => {
       >
         <DialogTitle sx={{ color: 'error.main' }}>
           <i className='tabler-alert-triangle mr-2' />
-          Delete All Subscribers
+          Delete all subscribers
         </DialogTitle>
         <DialogContent>
           <Alert severity='error' sx={{ mb: 3 }}>

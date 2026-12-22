@@ -19,6 +19,9 @@ import Snackbar from '@mui/material/Snackbar'
 import CircularProgress from '@mui/material/CircularProgress'
 import Divider from '@mui/material/Divider'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
 import { blogService } from '@/services/blog'
 
 const BlogAuthorEditor = () => {
@@ -122,25 +125,25 @@ const BlogAuthorEditor = () => {
 
   return (
     <>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-        <Typography variant='h5'>{isEditing ? 'Edit Author' : 'Create Author'}</Typography>
-        <Button variant='outlined' onClick={() => router.push(`/${locale}/blog/authors`)}>
-          Back to Authors
-        </Button>
-      </Box>
+      <div className='mbe-6'>
+        <PageHeader
+          title={isEditing ? 'Edit author' : 'New author'}
+          back={{ label: 'Authors', href: `/${locale}/blog/authors` }}
+        />
+      </div>
 
       <Grid container spacing={4}>
         <Grid size={{ xs: 12, md: 8 }}>
           <Card>
             <CardHeader
-              title='Author Profile'
-              subheader='EEAT (Experience, Expertise, Authoritativeness, Trustworthiness)'
+              title='Author profile'
+              subheader='E-E-A-T: experience, expertise, authoritativeness, trustworthiness'
             />
             <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
               <Grid container spacing={3}>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
-                    label='Full Name'
+                    label='Full name'
                     fullWidth
                     value={name}
                     onChange={e => setName(e.target.value)}
@@ -167,14 +170,14 @@ const BlogAuthorEditor = () => {
                 helperText='Professional biography. Important for EEAT and author authority.'
               />
               <TextField
-                label='Credentials / Certifications'
+                label='Credentials / certifications'
                 fullWidth
                 value={credentials}
                 onChange={e => setCredentials(e.target.value)}
                 helperText='e.g., CFA, PhD Finance, 10+ years NEPSE experience'
               />
               <Divider />
-              <Typography variant='subtitle2'>Expertise Areas</Typography>
+              <Typography variant='subtitle2'>Expertise areas</Typography>
               <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 1 }}>
                 {expertise.map((exp, i) => (
                   <Chip key={i} label={exp} onDelete={() => setExpertise(expertise.filter((_, idx) => idx !== i))} />
@@ -182,7 +185,7 @@ const BlogAuthorEditor = () => {
               </Box>
               <Box sx={{ display: 'flex', gap: 1 }}>
                 <TextField
-                  label='Add Expertise'
+                  label='Add expertise'
                   size='small'
                   value={expertiseInput}
                   onChange={e => setExpertiseInput(e.target.value)}
@@ -219,7 +222,7 @@ const BlogAuthorEditor = () => {
           </Card>
 
           <Card sx={{ mb: 3 }}>
-            <CardHeader title='Social Links' />
+            <CardHeader title='Social links' />
             <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <TextField
                 label='LinkedIn'
@@ -246,7 +249,7 @@ const BlogAuthorEditor = () => {
           </Card>
 
           <Button variant='contained' fullWidth size='large' onClick={handleSave} disabled={saving || !name.trim()}>
-            {saving ? <CircularProgress size={24} /> : isEditing ? 'Update Author' : 'Create Author'}
+            {saving ? <CircularProgress size={24} /> : isEditing ? 'Update author' : 'Create author'}
           </Button>
         </Grid>
       </Grid>

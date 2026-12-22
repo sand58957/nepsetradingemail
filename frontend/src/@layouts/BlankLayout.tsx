@@ -6,6 +6,9 @@ import classnames from 'classnames'
 // Type Imports
 import type { ChildrenType, SystemMode } from '@core/types'
 
+// Component Imports
+import PageSlot from './components/PageSlot'
+
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
 import useLayoutInit from '@core/hooks/useLayoutInit'
@@ -28,7 +31,7 @@ const BlankLayout = (props: Props) => {
 
   return (
     <div className={classnames(blankLayoutClasses.root, 'is-full bs-full')} data-skin={settings.skin}>
-      {children}
+      <PageSlot>{children}</PageSlot>
     </div>
   )
 }

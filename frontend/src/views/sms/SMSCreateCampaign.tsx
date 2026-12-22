@@ -26,6 +26,9 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
 // Service Imports
 import smsService from '@/services/sms'
 
@@ -334,37 +337,24 @@ const SMSCreateCampaign = () => {
       <Grid container spacing={6}>
         {/* Header */}
         <Grid size={{ xs: 12 }}>
-          <Card>
-            <CardContent>
-              <div className='flex items-center justify-between flex-wrap gap-4'>
-                <div>
-                  <Typography variant='h5'>Create SMS Campaign</Typography>
-                  <Typography variant='body2' color='text.secondary'>
-                    Send a text message to your SMS contacts via Aakash SMS
-                  </Typography>
-                </div>
-                <Button
-                  variant='outlined'
-                  startIcon={<i className='tabler-arrow-left' />}
-                  onClick={() => router.push(`/${locale}/sms/campaigns`)}
-                >
-                  Back to Campaigns
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+          <PageHeader
+            channel='sms'
+            title='New SMS campaign'
+            description='Send a text message to your SMS contacts via Aakash SMS'
+            back={{ label: 'Campaigns', href: `/${locale}/sms/campaigns` }}
+          />
         </Grid>
 
         {/* Campaign Form */}
         <Grid size={{ xs: 12, md: 8 }}>
           <Card>
-            <CardHeader title='Campaign Details' />
+            <CardHeader title='Campaign details' />
             <CardContent>
               <div className='flex flex-col gap-5'>
                 {/* Name */}
                 <TextField
                   fullWidth
-                  label='Campaign Name *'
+                  label='Campaign name *'
                   placeholder='e.g. March Stock Alert'
                   value={name}
                   onChange={e => setName(e.target.value)}
@@ -376,7 +366,7 @@ const SMSCreateCampaign = () => {
                     fullWidth
                     multiline
                     rows={6}
-                    label='Message Text *'
+                    label='Message text *'
                     placeholder='Type your SMS message here...'
                     value={messageText}
                     onChange={e => setMessageText(e.target.value)}
@@ -387,7 +377,7 @@ const SMSCreateCampaign = () => {
                             ? 'Unicode detected: 70 chars per credit instead of 160'
                             : 'English text: 160 chars per credit'}
                         </span>
-                        <span style={{ color: 'var(--mui-palette-text-secondary)' }}>Press Enter for new line</span>
+                        <span style={{ color: 'var(--mui-palette-text-secondary)' }}>Press enter for new line</span>
                       </span>
                     }
                   />
@@ -439,7 +429,7 @@ const SMSCreateCampaign = () => {
                         className='tabler-message'
                         style={{ fontSize: 20, color: 'var(--mui-palette-primary-main)' }}
                       />
-                      <Typography variant='subtitle2'>Message Preview</Typography>
+                      <Typography variant='subtitle2'>Message preview</Typography>
                     </div>
                     <Typography variant='body2' sx={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>
                       {messageText}
@@ -450,7 +440,7 @@ const SMSCreateCampaign = () => {
                 <Divider />
 
                 {/* Target Audience */}
-                <Typography variant='subtitle1'>Target Audience</Typography>
+                <Typography variant='subtitle1'>Target audience</Typography>
 
                 <div className='flex items-center gap-2'>
                   {loadingAudience ? (
@@ -474,7 +464,7 @@ const SMSCreateCampaign = () => {
                 {availableGroups.length > 0 && (
                   <div>
                     <Typography variant='body2' className='mb-2'>
-                      Filter by Groups
+                      Filter by groups
                     </Typography>
                     <div className='flex gap-2 flex-wrap'>
                       {availableGroups.map(group => (
@@ -520,8 +510,8 @@ const SMSCreateCampaign = () => {
                     <TextField
                       {...params}
                       size='small'
-                      label='Filter by Tags'
-                      placeholder='Type tag and press Enter'
+                      label='Filter by tags'
+                      placeholder='Type tag and press enter'
                       helperText='Only contacts with these tags will receive the campaign. Leave empty for all opted-in contacts.'
                     />
                   )}
@@ -534,7 +524,7 @@ const SMSCreateCampaign = () => {
                 <TextField
                   fullWidth
                   type='datetime-local'
-                  label='Scheduled Send Time'
+                  label='Scheduled send time'
                   value={scheduledAt}
                   onChange={e => setScheduledAt(e.target.value)}
                   slotProps={{ inputLabel: { shrink: true } }}
@@ -545,21 +535,19 @@ const SMSCreateCampaign = () => {
                 <div className='flex gap-3 mt-2 flex-wrap'>
                   <Button
                     variant='contained'
-                    color='success'
                     onClick={handleCreate}
                     disabled={creating || sendingNow}
                     startIcon={creating ? <CircularProgress size={18} /> : <i className='tabler-plus' />}
                   >
-                    {creating ? 'Creating...' : 'Create Campaign'}
+                    {creating ? 'Creating...' : 'Create campaign'}
                   </Button>
                   <Button
-                    variant='contained'
-                    color='primary'
+                    variant='outlined'
                     onClick={handleSendNow}
                     disabled={creating || sendingNow}
                     startIcon={sendingNow ? <CircularProgress size={18} /> : <i className='tabler-send' />}
                   >
-                    {sendingNow ? 'Sending...' : 'Send Now'}
+                    {sendingNow ? 'Sending...' : 'Send now'}
                   </Button>
                   <Button
                     variant='outlined'
@@ -567,7 +555,7 @@ const SMSCreateCampaign = () => {
                     disabled={!messageText.trim()}
                     startIcon={<i className='tabler-test-pipe' />}
                   >
-                    Test Send
+                    Test send
                   </Button>
                   <Button variant='outlined' onClick={() => router.push(`/${locale}/sms/campaigns`)}>
                     Cancel
@@ -581,7 +569,7 @@ const SMSCreateCampaign = () => {
         {/* Help Sidebar */}
         <Grid size={{ xs: 12, md: 4 }}>
           <Card>
-            <CardHeader title='How It Works' />
+            <CardHeader title='How it works' />
             <CardContent>
               <div className='flex flex-col gap-3'>
                 <div className='flex gap-2'>
@@ -591,7 +579,7 @@ const SMSCreateCampaign = () => {
                 <div className='flex gap-2'>
                   <Chip label='2' size='small' color='primary' />
                   <Typography variant='body2'>
-                    Watch the character counter -- English uses 160 chars/credit, Nepali uses 70 chars/credit
+                    Watch the character counter: one credit covers 160 characters in English, 70 in Nepali
                   </Typography>
                 </div>
                 <div className='flex gap-2'>
@@ -614,7 +602,7 @@ const SMSCreateCampaign = () => {
 
           {/* Credit Info Card */}
           <Card className='mt-6'>
-            <CardHeader title='SMS Credit Guide' />
+            <CardHeader title='SMS credit guide' />
             <CardContent>
               <div className='flex flex-col gap-3'>
                 <Box className='p-3 rounded' sx={{ backgroundColor: 'action.hover' }}>
@@ -649,14 +637,14 @@ const SMSCreateCampaign = () => {
 
       {/* Test Send Dialog */}
       <Dialog open={testDialogOpen} onClose={() => setTestDialogOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>Send Test SMS</DialogTitle>
+        <DialogTitle>Send test SMS</DialogTitle>
         <DialogContent>
           <Typography variant='body2' color='text.secondary' className='mb-4'>
             Send a test message to a single phone number to preview before sending to all contacts.
           </Typography>
           <TextField
             fullWidth
-            label='Phone Number'
+            label='Phone number'
             placeholder='e.g. 9779812345678'
             value={testPhone}
             onChange={e => setTestPhone(e.target.value)}
@@ -685,7 +673,7 @@ const SMSCreateCampaign = () => {
             disabled={testingSend}
             startIcon={testingSend ? <CircularProgress size={18} /> : <i className='tabler-send' />}
           >
-            {testingSend ? 'Sending...' : 'Send Test'}
+            {testingSend ? 'Sending...' : 'Send test'}
           </Button>
         </DialogActions>
       </Dialog>
@@ -695,7 +683,7 @@ const SMSCreateCampaign = () => {
         <DialogTitle>
           <div className='flex items-center gap-2'>
             <i className='tabler-alert-triangle' style={{ color: 'var(--mui-palette-warning-main)' }} />
-            Confirm Send Now
+            Confirm send now
           </div>
         </DialogTitle>
         <DialogContent>

@@ -70,7 +70,7 @@ const EcommerceTab = ({ data, onSaveSuccess, onSaveError }: Props) => {
           {/* Header */}
           <div>
             <Typography variant='h6' className='mb-1'>
-              E-commerce Integration
+              E-commerce integration
             </Typography>
             <Typography variant='body2' color='text.secondary' className='mb-4'>
               Connect your online store to sync customer data and enable targeted email campaigns
@@ -120,7 +120,7 @@ const EcommerceTab = ({ data, onSaveSuccess, onSaveError }: Props) => {
                 <Grid size={{ xs: 12 }}>
                   <TextField
                     fullWidth
-                    label='API Key'
+                    label='API key'
                     value={form.api_key}
                     onChange={e => handleChange('api_key', e.target.value)}
                     placeholder='Enter your store API key'
@@ -138,7 +138,6 @@ const EcommerceTab = ({ data, onSaveSuccess, onSaveError }: Props) => {
           <div className='flex justify-end'>
             <Button
               variant='contained'
-              color='success'
               onClick={handleSave}
               disabled={saving}
               startIcon={saving ? null : <i className='tabler-device-floppy' />}

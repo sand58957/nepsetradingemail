@@ -3,6 +3,9 @@
 // React Imports
 import { useState, useRef, useEffect } from 'react'
 
+// Next Imports
+import { useParams } from 'next/navigation'
+
 // MUI Imports
 import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
@@ -28,6 +31,9 @@ import MenuItem from '@mui/material/MenuItem'
 import Chip from '@mui/material/Chip'
 import Checkbox from '@mui/material/Checkbox'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
 // Service Imports
 import smsService from '@/services/sms'
 import { parseCSV as parseCSVText, dedupeHeaders } from '@/utils/csv'
@@ -40,6 +46,7 @@ interface ParsedRow {
 }
 
 const SMSContactImport = () => {
+  const { lang: locale } = useParams()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
@@ -77,7 +84,7 @@ const SMSContactImport = () => {
 
   const targetFields = [
     { value: '', label: 'Skip' },
-    { value: 'phone', label: 'Phone Number' },
+    { value: 'phone', label: 'Phone number' },
     { value: 'name', label: 'Name' },
     { value: 'email', label: 'Email' },
     { value: 'tags', label: 'Tags' }
@@ -207,10 +214,19 @@ const SMSContactImport = () => {
   return (
     <>
       <Grid container spacing={6}>
+        <Grid size={{ xs: 12 }}>
+          <PageHeader
+            channel='sms'
+            title='Import SMS contacts'
+            description='Add many people at once from a spreadsheet saved as CSV'
+            back={{ label: 'Contacts', href: `/${locale}/sms/contacts` }}
+          />
+        </Grid>
+
         {/* Upload Card */}
         <Grid size={{ xs: 12, md: 8 }}>
           <Card>
-            <CardHeader title='Upload CSV File' />
+            <CardHeader title='Upload CSV file' />
             <CardContent>
               <div className='flex flex-col gap-4'>
                 {/* Drop Zone */}
@@ -234,7 +250,7 @@ const SMSContactImport = () => {
                     <>
                       <Typography className='font-medium'>{selectedFile.name}</Typography>
                       <Typography variant='body2' color='text.secondary'>
-                        {(selectedFile.size / 1024).toFixed(1)} KB -- Click to change
+                        {(selectedFile.size / 1024).toFixed(1)} KB. Click to choose another.
                       </Typography>
                     </>
                   ) : (
@@ -258,7 +274,7 @@ const SMSContactImport = () => {
                 {/* Column Mapping */}
                 {showPreview && csvHeaders.length > 0 && (
                   <Card variant='outlined'>
-                    <CardHeader title='Column Mapping' subheader='Map your CSV columns to contact fields' />
+                    <CardHeader title='Column mapping' subheader='Map your CSV columns to contact fields' />
                     <CardContent>
                       <Grid container spacing={3}>
                         {csvHeaders.map(header => (
@@ -337,11 +353,11 @@ const SMSContactImport = () => {
                 {/* Group Assignment */}
                 {availableGroups.length > 0 && (
                   <FormControl fullWidth size='small'>
-                    <InputLabel>Add to Groups</InputLabel>
+                    <InputLabel>Add to groups</InputLabel>
                     <Select
                       multiple
                       value={selectedGroupIds}
-                      label='Add to Groups'
+                      label='Add to groups'
                       onChange={e => setSelectedGroupIds(e.target.value as number[])}
                       renderValue={selected => (
                         <div className='flex gap-1 flex-wrap'>
@@ -389,7 +405,7 @@ const SMSContactImport = () => {
                     disabled={!selectedFile || importing}
                     startIcon={importing ? <CircularProgress size={18} /> : <i className='tabler-upload' />}
                   >
-                    {importing ? 'Importing...' : 'Import Contacts'}
+                    {importing ? 'Importing...' : 'Import contacts'}
                   </Button>
                   {importResult && (
                     <Button
@@ -404,7 +420,7 @@ const SMSContactImport = () => {
                       }}
                       startIcon={<i className='tabler-refresh' />}
                     >
-                      Import More
+                      Import more
                     </Button>
                   )}
                 </div>
@@ -416,27 +432,27 @@ const SMSContactImport = () => {
         {/* Instructions */}
         <Grid size={{ xs: 12, md: 4 }}>
           <Card>
-            <CardHeader title='CSV Format' />
+            <CardHeader title='CSV format' />
             <CardContent>
               <div className='flex flex-col gap-3'>
                 <Alert severity='info'>Your CSV file should have headers in the first row.</Alert>
 
                 <Typography variant='subtitle2'>Required Columns:</Typography>
                 <Typography variant='body2' color='text.secondary'>
-                  <strong>phone</strong> -- Phone number with country code (e.g. 9779812345678)
+                  <strong>phone:</strong> Phone number with country code (e.g. 9779812345678)
                 </Typography>
 
                 <Typography variant='subtitle2' className='mt-2'>
                   Optional Columns:
                 </Typography>
                 <Typography variant='body2' color='text.secondary'>
-                  <strong>name</strong> -- Contact name
+                  <strong>name:</strong> Contact name
                 </Typography>
                 <Typography variant='body2' color='text.secondary'>
-                  <strong>email</strong> -- Email address
+                  <strong>email:</strong> Email address
                 </Typography>
                 <Typography variant='body2' color='text.secondary'>
-                  <strong>tags</strong> -- Comma-separated tags
+                  <strong>tags:</strong> Comma-separated tags
                 </Typography>
 
                 <Typography variant='subtitle2' className='mt-2'>

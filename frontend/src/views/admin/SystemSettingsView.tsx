@@ -16,6 +16,9 @@ import Snackbar from '@mui/material/Snackbar'
 import CircularProgress from '@mui/material/CircularProgress'
 import Divider from '@mui/material/Divider'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
 import systemSettingsService from '@/services/systemSettings'
 import type { SendGridStatus } from '@/services/systemSettings'
 
@@ -133,16 +136,16 @@ const SystemSettingsView = () => {
 
   return (
     <Box>
-      <Typography variant='h4' sx={{ mb: 1 }}>
-        System Settings
-      </Typography>
-      <Typography variant='body2' color='text.secondary' sx={{ mb: 4 }}>
-        Platform-wide secrets and integrations. Changes here apply immediately — no backend restart needed.
-      </Typography>
+      <div className='mbe-6'>
+        <PageHeader
+          title='System settings'
+          description='Keys and connections for the whole platform. Changes apply straight away.'
+        />
+      </div>
 
       <Card>
         <CardHeader
-          title='SendGrid API Key'
+          title='SendGrid API key'
           subheader='Used for transactional email sending, domain authentication, and template imports.'
         />
         <CardContent>
@@ -191,7 +194,7 @@ const SystemSettingsView = () => {
               ) : (
                 <Stack spacing={2}>
                   <TextField
-                    label='New SendGrid API Key'
+                    label='New SendGrid API key'
                     placeholder='SG.xxxxxxxx.yyyyyyyyyyyyyyy'
                     value={newKey}
                     onChange={e => {

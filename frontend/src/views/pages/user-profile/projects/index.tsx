@@ -61,7 +61,7 @@ const Projects = ({ data }: { data?: ProjectsTabType[] }) => {
                         </Typography>
                         <Typography>{`/${item.budget}`}</Typography>
                       </div>
-                      <Typography>Total Budget</Typography>
+                      <Typography>Total budget</Typography>
                     </div>
                     <div className='flex flex-col'>
                       <div className='flex'>

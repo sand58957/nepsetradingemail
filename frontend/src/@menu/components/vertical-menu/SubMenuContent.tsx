@@ -1,9 +1,6 @@
 // React Imports
-import { forwardRef, useEffect, useState } from 'react'
+import { forwardRef, useEffect, useRef, useState } from 'react'
 import type { ForwardRefRenderFunction, HTMLAttributes, MutableRefObject } from 'react'
-
-// Third-party Imports
-import PerfectScrollbar from 'react-perfect-scrollbar'
 
 // Type Imports
 import type { VerticalMenuContextProps } from './Menu'
@@ -45,13 +42,18 @@ const SubMenuContent: ForwardRefRenderFunction<HTMLDivElement, SubMenuContentPro
   } = props
 
   // States
-  const [mounted, setMounted] = useState(false)
+  // The section that is open when the page arrives is already open in the server's HTML
+  const [initialStyle] = useState(open ? { display: 'block' } : undefined)
 
   // Refs
+  const previousOpen = useRef(open)
   const SubMenuContentRef = ref as MutableRefObject<HTMLDivElement>
 
   useEffect(() => {
-    if (mounted) {
+    // Only animate a change, not the first render
+    if (previousOpen.current !== open) {
+      previousOpen.current = open
+
       if (open || (open && isHovered)) {
         const target = SubMenuContentRef?.current
 
@@ -88,11 +90,7 @@ const SubMenuContent: ForwardRefRenderFunction<HTMLDivElement, SubMenuContentPro
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, mounted, SubMenuContentRef])
-
-  useEffect(() => {
-    setMounted(true)
-  }, [isHovered])
+  }, [open, SubMenuContentRef])
 
   return (
     <StyledSubMenuContent
@@ -105,16 +103,13 @@ const SubMenuContent: ForwardRefRenderFunction<HTMLDivElement, SubMenuContentPro
       isPopoutWhenCollapsed={isPopoutWhenCollapsed}
       transitionDuration={transitionDuration}
       browserScroll={browserScroll}
+      style={initialStyle}
       {...rest}
     >
-      {/* If browserScroll is false render PerfectScrollbar */}
       {!browserScroll && level === 0 && isPopoutWhenCollapsed && isCollapsed ? (
-        <PerfectScrollbar
-          options={{ wheelPropagation: false, suppressScrollX: true }}
-          style={{ maxBlockSize: `calc((var(--vh, 1vh) * 100))` }}
-        >
+        <div style={{ maxBlockSize: '100dvh', overflowY: 'auto', overscrollBehavior: 'contain' }}>
           <ul className={styles.ul}>{children}</ul>
-        </PerfectScrollbar>
+        </div>
       ) : (
         <ul className={styles.ul}>{children}</ul>
       )}

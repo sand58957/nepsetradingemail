@@ -16,7 +16,8 @@ import shadows from './shadows'
 import customShadows from './customShadows'
 import typography from './typography'
 
-const public_sans = Public_Sans({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700', '800', '900'] })
+// Variable font: one file covers every weight
+const public_sans = Public_Sans({ subsets: ['latin'], display: 'swap' })
 
 const theme = (settings: Settings, mode: SystemMode, direction: Theme['direction']): Theme => {
   return {
@@ -25,23 +26,23 @@ const theme = (settings: Settings, mode: SystemMode, direction: Theme['direction
     colorSchemes: colorSchemes(settings.skin as Skin),
     ...spacing,
     shape: {
-      borderRadius: 6,
+      borderRadius: 8,
       customBorderRadius: {
-        xs: 2,
-        sm: 4,
-        md: 6,
-        lg: 8,
-        xl: 10
+        xs: 4,
+        sm: 6,
+        md: 8,
+        lg: 12,
+        xl: 16
       }
     },
     shadows: shadows(mode),
     typography: typography(public_sans.style.fontFamily),
     customShadows: customShadows(mode),
     mainColorChannels: {
-      light: '47 43 61',
-      dark: '225 222 245',
-      lightShadow: '47 43 61',
-      darkShadow: '19 17 32'
+      light: '11 31 75',
+      dark: '226 232 248',
+      lightShadow: '11 31 75',
+      darkShadow: '2 5 18'
     }
   } as Theme
 }

@@ -166,16 +166,16 @@ export default async function AuthorPage({
       <script type='application/ld+json' dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
       {/* Breadcrumb */}
-      <nav style={{ marginBottom: 24, fontSize: 14, color: '#94a3b8' }}>
-        <Link href='/' style={{ color: '#7c3aed', textDecoration: 'none' }}>
+      <nav style={{ marginBottom: 24, fontSize: 14, color: 'var(--nf-muted)' }}>
+        <Link href='/' style={{ color: 'var(--nf-link)', textDecoration: 'none' }}>
           Home
         </Link>
         <span style={{ margin: '0 8px' }}>/</span>
-        <Link href='/blog' style={{ color: '#7c3aed', textDecoration: 'none' }}>
+        <Link href='/blog' style={{ color: 'var(--nf-link)', textDecoration: 'none' }}>
           Blog
         </Link>
         <span style={{ margin: '0 8px' }}>/</span>
-        <span style={{ color: '#64748b' }}>{author.name}</span>
+        <span style={{ color: 'var(--nf-body)' }}>{author.name}</span>
       </nav>
 
       {/* Author Profile Card */}
@@ -186,8 +186,8 @@ export default async function AuthorPage({
           alignItems: 'flex-start',
           padding: 32,
           borderRadius: 16,
-          backgroundColor: '#f8fafc',
-          border: '1px solid #e2e8f0',
+          backgroundColor: 'var(--nf-tint)',
+          border: '1px solid var(--nf-line)',
           marginBottom: 48
         }}
       >
@@ -201,15 +201,25 @@ export default async function AuthorPage({
               borderRadius: '50%',
               objectFit: 'cover',
               flexShrink: 0,
-              border: '3px solid #fff',
+              border: '3px solid var(--nf-raised)',
               boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
             }}
           />
         )}
         <div style={{ flex: 1 }}>
-          <h1 style={{ fontSize: 32, fontWeight: 800, color: '#1a1a2e', margin: '0 0 8px' }}>{author.name}</h1>
+          <h1
+            style={{
+              fontFamily: 'var(--nf-font-display), sans-serif',
+              fontSize: 32,
+              fontWeight: 800,
+              color: 'var(--nf-ink)',
+              margin: '0 0 8px'
+            }}
+          >
+            {author.name}
+          </h1>
           {author.bio && (
-            <p style={{ fontSize: 16, lineHeight: 1.7, color: '#475569', margin: '0 0 16px', maxWidth: 600 }}>
+            <p style={{ fontSize: 16, lineHeight: 1.7, color: 'var(--nf-body)', margin: '0 0 16px', maxWidth: 600 }}>
               {author.bio}
             </p>
           )}
@@ -225,8 +235,8 @@ export default async function AuthorPage({
                     borderRadius: 14,
                     fontSize: 13,
                     fontWeight: 500,
-                    backgroundColor: '#ede9fe',
-                    color: '#7c3aed'
+                    backgroundColor: 'var(--nf-soft)',
+                    color: 'var(--nf-link)'
                   }}
                 >
                   {skill}
@@ -242,7 +252,7 @@ export default async function AuthorPage({
                 href={author.social_links?.twitter}
                 target='_blank'
                 rel='noopener noreferrer'
-                style={{ color: '#7c3aed', fontSize: 14, textDecoration: 'none', fontWeight: 500 }}
+                style={{ color: 'var(--nf-link)', fontSize: 14, textDecoration: 'none', fontWeight: 500 }}
               >
                 Twitter
               </a>
@@ -252,7 +262,7 @@ export default async function AuthorPage({
                 href={author.social_links?.linkedin}
                 target='_blank'
                 rel='noopener noreferrer'
-                style={{ color: '#7c3aed', fontSize: 14, textDecoration: 'none', fontWeight: 500 }}
+                style={{ color: 'var(--nf-link)', fontSize: 14, textDecoration: 'none', fontWeight: 500 }}
               >
                 LinkedIn
               </a>
@@ -262,7 +272,7 @@ export default async function AuthorPage({
                 href={author.social_links?.facebook}
                 target='_blank'
                 rel='noopener noreferrer'
-                style={{ color: '#7c3aed', fontSize: 14, textDecoration: 'none', fontWeight: 500 }}
+                style={{ color: 'var(--nf-link)', fontSize: 14, textDecoration: 'none', fontWeight: 500 }}
               >
                 Facebook
               </a>
@@ -272,25 +282,27 @@ export default async function AuthorPage({
                 href={author.social_links?.website}
                 target='_blank'
                 rel='noopener noreferrer'
-                style={{ color: '#7c3aed', fontSize: 14, textDecoration: 'none', fontWeight: 500 }}
+                style={{ color: 'var(--nf-link)', fontSize: 14, textDecoration: 'none', fontWeight: 500 }}
               >
                 Website
               </a>
             )}
           </div>
 
-          <p style={{ fontSize: 14, color: '#94a3b8', margin: '12px 0 0' }}>
+          <p style={{ fontSize: 14, color: 'var(--nf-muted)', margin: '12px 0 0' }}>
             {totalPosts} {totalPosts === 1 ? 'article' : 'articles'} published
           </p>
         </div>
       </header>
 
       {/* Author's Posts */}
-      <h2 style={{ fontSize: 24, fontWeight: 700, color: '#1a1a2e', marginBottom: 24 }}>Articles by {author.name}</h2>
+      <h2 style={{ fontSize: 24, fontWeight: 700, color: 'var(--nf-ink)', marginBottom: 24 }}>
+        Articles by {author.name}
+      </h2>
 
       {posts.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '40px 20px' }}>
-          <p style={{ fontSize: 16, color: '#94a3b8' }}>No articles published yet.</p>
+          <p style={{ fontSize: 16, color: 'var(--nf-muted)' }}>No articles published yet.</p>
         </div>
       ) : (
         <div
@@ -306,8 +318,8 @@ export default async function AuthorPage({
               style={{
                 borderRadius: 12,
                 overflow: 'hidden',
-                border: '1px solid #e2e8f0',
-                backgroundColor: '#fff'
+                border: '1px solid var(--nf-line)',
+                backgroundColor: 'var(--nf-raised)'
               }}
             >
               {post.featured_image_url && (
@@ -329,8 +341,8 @@ export default async function AuthorPage({
                       borderRadius: 12,
                       fontSize: 12,
                       fontWeight: 600,
-                      backgroundColor: '#ede9fe',
-                      color: '#7c3aed',
+                      backgroundColor: 'var(--nf-soft)',
+                      color: 'var(--nf-link)',
                       textDecoration: 'none',
                       marginBottom: 12
                     }}
@@ -339,14 +351,14 @@ export default async function AuthorPage({
                   </Link>
                 )}
                 <h3 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 700, lineHeight: 1.3 }}>
-                  <Link href={`/blog/${post.slug}`} style={{ color: '#1a1a2e', textDecoration: 'none' }}>
+                  <Link href={`/blog/${post.slug}`} style={{ color: 'var(--nf-ink)', textDecoration: 'none' }}>
                     {post.title}
                   </Link>
                 </h3>
                 <p
                   style={{
                     fontSize: 14,
-                    color: '#64748b',
+                    color: 'var(--nf-body)',
                     lineHeight: 1.6,
                     margin: '0 0 16px',
                     display: '-webkit-box',
@@ -357,7 +369,7 @@ export default async function AuthorPage({
                 >
                   {post.excerpt}
                 </p>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 13, color: '#94a3b8' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 13, color: 'var(--nf-muted)' }}>
                   <time dateTime={post.published_at}>
                     {new Date(post.published_at).toLocaleDateString('en-US', {
                       year: 'numeric',
@@ -390,15 +402,15 @@ export default async function AuthorPage({
                 fontSize: 14,
                 fontWeight: 500,
                 textDecoration: 'none',
-                backgroundColor: '#f1f5f9',
-                color: '#475569',
-                border: '1px solid #e2e8f0'
+                backgroundColor: 'var(--nf-raised)',
+                color: 'var(--nf-body)',
+                border: '1px solid var(--nf-line)'
               }}
             >
               &larr; Previous
             </Link>
           )}
-          <span style={{ fontSize: 14, color: '#64748b', padding: '8px 12px' }}>
+          <span style={{ fontSize: 14, color: 'var(--nf-body)', padding: '8px 12px' }}>
             Page {currentPage} of {totalPages}
           </span>
           {currentPage < totalPages && (
@@ -410,8 +422,8 @@ export default async function AuthorPage({
                 fontSize: 14,
                 fontWeight: 500,
                 textDecoration: 'none',
-                backgroundColor: '#7c3aed',
-                color: '#fff'
+                backgroundColor: 'var(--nf-ink)',
+                color: 'var(--nf-bg)'
               }}
             >
               Next &rarr;

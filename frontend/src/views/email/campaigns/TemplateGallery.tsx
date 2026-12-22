@@ -22,6 +22,12 @@ import IconButton from '@mui/material/IconButton'
 import Snackbar from '@mui/material/Snackbar'
 import Alert from '@mui/material/Alert'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
+// Util Imports
+import { formatDay } from '@components/dashboard/format'
+
 import type { Template, Campaign } from '@/types/email'
 import templateService from '@/services/templates'
 import campaignService from '@/services/campaigns'
@@ -378,6 +384,11 @@ const TemplateGallery = ({ campaignType }: TemplateGalleryProps) => {
 
   return (
     <div className='flex flex-col gap-4'>
+      <PageHeader
+        channel='email'
+        title='Choose a design'
+        back={{ label: 'Campaigns', href: `/${locale}/campaigns/list` }}
+      />
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs
           value={activeTab}
@@ -477,7 +488,6 @@ const TemplateGallery = ({ campaignType }: TemplateGalleryProps) => {
                 </Typography>
                 <Button
                   variant='contained'
-                  color='success'
                   sx={{
                     mt: 1,
                     px: 5,
@@ -557,7 +567,7 @@ const TemplateGallery = ({ campaignType }: TemplateGalleryProps) => {
               </Box>
               <CardContent sx={{ py: 1.5, px: 2, '&:last-child': { pb: 1.5 }, textAlign: 'center' }}>
                 <Typography variant='subtitle2' fontWeight={600}>
-                  {uploading ? 'Processing...' : 'Upload Email Template'}
+                  {uploading ? 'Processing...' : 'Upload email template'}
                 </Typography>
                 <Typography variant='caption' color='text.secondary'>
                   Import HTML or ZIP with images
@@ -677,7 +687,7 @@ const TemplateGallery = ({ campaignType }: TemplateGalleryProps) => {
                       {campaign.name}
                     </Typography>
                     <Typography variant='caption' color='text.secondary'>
-                      {campaign.status} &middot; {new Date(campaign.created_at).toLocaleDateString()}
+                      {campaign.status} &middot; {formatDay(campaign.created_at)}
                     </Typography>
                   </CardContent>
                 </Card>
@@ -688,7 +698,7 @@ const TemplateGallery = ({ campaignType }: TemplateGalleryProps) => {
       )}
 
       <Dialog open={!!deleteDialog} onClose={() => setDeleteDialog(null)} maxWidth='xs' fullWidth>
-        <DialogTitle>Delete Campaign</DialogTitle>
+        <DialogTitle>Delete campaign</DialogTitle>
         <DialogContent>
           <Typography>
             Are you sure you want to delete <strong>{deleteDialog?.name}</strong>? This action cannot be undone.

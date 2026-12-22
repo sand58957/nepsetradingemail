@@ -29,6 +29,9 @@ import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import IconButton from '@mui/material/IconButton'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
 // Service Imports
 import telegramService from '@/services/telegram'
 
@@ -333,37 +336,24 @@ const TelegramCreateCampaign = () => {
       <Grid container spacing={6}>
         {/* Header */}
         <Grid size={{ xs: 12 }}>
-          <Card>
-            <CardContent>
-              <div className='flex items-center justify-between flex-wrap gap-4'>
-                <div>
-                  <Typography variant='h5'>Create Telegram Campaign</Typography>
-                  <Typography variant='body2' color='text.secondary'>
-                    Send a message to your Telegram contacts via your bot
-                  </Typography>
-                </div>
-                <Button
-                  variant='outlined'
-                  startIcon={<i className='tabler-arrow-left' />}
-                  onClick={() => router.push(`/${locale}/telegram/campaigns`)}
-                >
-                  Back to Campaigns
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+          <PageHeader
+            channel='telegram'
+            title='New Telegram campaign'
+            description='Send a message to your Telegram contacts via your bot'
+            back={{ label: 'Campaigns', href: `/${locale}/telegram/campaigns` }}
+          />
         </Grid>
 
         {/* Campaign Form */}
         <Grid size={{ xs: 12, md: 8 }}>
           <Card>
-            <CardHeader title='Campaign Details' />
+            <CardHeader title='Campaign details' />
             <CardContent>
               <div className='flex flex-col gap-5'>
                 {/* Name */}
                 <TextField
                   fullWidth
-                  label='Campaign Name *'
+                  label='Campaign name *'
                   placeholder='e.g. March Stock Alert'
                   value={name}
                   onChange={e => setName(e.target.value)}
@@ -372,7 +362,7 @@ const TelegramCreateCampaign = () => {
                 {/* Message Type Selector */}
                 <div>
                   <Typography variant='subtitle2' className='mb-2'>
-                    Message Type
+                    Message type
                   </Typography>
                   <ToggleButtonGroup
                     value={messageType}
@@ -411,7 +401,7 @@ const TelegramCreateCampaign = () => {
                     fullWidth
                     multiline
                     rows={6}
-                    label={messageType === 'photo' ? 'Caption *' : 'Message Text *'}
+                    label={messageType === 'photo' ? 'Caption *' : 'Message text *'}
                     placeholder='Type your Telegram message here...'
                     value={messageText}
                     onChange={e => setMessageText(e.target.value)}
@@ -442,7 +432,7 @@ const TelegramCreateCampaign = () => {
                   >
                     <div className='flex items-center gap-2 mb-2'>
                       <i className='tabler-brand-telegram' style={{ fontSize: 20, color: '#0088cc' }} />
-                      <Typography variant='subtitle2'>Message Preview</Typography>
+                      <Typography variant='subtitle2'>Message preview</Typography>
                     </div>
                     {messageType === 'photo' && mediaUrl && (
                       <Box className='mb-2 rounded overflow-hidden' sx={{ maxWidth: 300 }}>
@@ -491,7 +481,7 @@ const TelegramCreateCampaign = () => {
                   <div className='flex items-center justify-between mb-2'>
                     <Typography variant='subtitle1'>Inline Buttons (Optional)</Typography>
                     <Button size='small' startIcon={<i className='tabler-plus' />} onClick={handleAddButton}>
-                      Add Button
+                      Add button
                     </Button>
                   </div>
                   <Typography variant='body2' color='text.secondary' className='mb-3'>
@@ -501,7 +491,7 @@ const TelegramCreateCampaign = () => {
                     <div key={index} className='flex gap-2 mb-2 items-center'>
                       <TextField
                         size='small'
-                        label='Button Text'
+                        label='Button text'
                         placeholder='e.g. Visit Website'
                         value={btn.text}
                         onChange={e => handleButtonChange(index, 'text', e.target.value)}
@@ -530,7 +520,7 @@ const TelegramCreateCampaign = () => {
                 <Divider />
 
                 {/* Target Audience */}
-                <Typography variant='subtitle1'>Target Audience</Typography>
+                <Typography variant='subtitle1'>Target audience</Typography>
 
                 <div className='flex items-center gap-2'>
                   {loadingAudience ? (
@@ -554,7 +544,7 @@ const TelegramCreateCampaign = () => {
                 {availableGroups.length > 0 && (
                   <div>
                     <Typography variant='body2' className='mb-2'>
-                      Filter by Groups
+                      Filter by groups
                     </Typography>
                     <div className='flex gap-2 flex-wrap'>
                       {availableGroups.map(group => (
@@ -600,8 +590,8 @@ const TelegramCreateCampaign = () => {
                     <TextField
                       {...params}
                       size='small'
-                      label='Filter by Tags'
-                      placeholder='Type tag and press Enter'
+                      label='Filter by tags'
+                      placeholder='Type tag and press enter'
                       helperText='Only contacts with these tags will receive the campaign. Leave empty for all opted-in contacts.'
                     />
                   )}
@@ -614,7 +604,7 @@ const TelegramCreateCampaign = () => {
                 <TextField
                   fullWidth
                   type='datetime-local'
-                  label='Scheduled Send Time'
+                  label='Scheduled send time'
                   value={scheduledAt}
                   onChange={e => setScheduledAt(e.target.value)}
                   slotProps={{ inputLabel: { shrink: true } }}
@@ -625,21 +615,19 @@ const TelegramCreateCampaign = () => {
                 <div className='flex gap-3 mt-2 flex-wrap'>
                   <Button
                     variant='contained'
-                    color='success'
                     onClick={handleCreate}
                     disabled={creating || sendingNow}
                     startIcon={creating ? <CircularProgress size={18} /> : <i className='tabler-plus' />}
                   >
-                    {creating ? 'Creating...' : 'Create Campaign'}
+                    {creating ? 'Creating...' : 'Create campaign'}
                   </Button>
                   <Button
-                    variant='contained'
-                    color='primary'
+                    variant='outlined'
                     onClick={handleSendNow}
                     disabled={creating || sendingNow}
                     startIcon={sendingNow ? <CircularProgress size={18} /> : <i className='tabler-send' />}
                   >
-                    {sendingNow ? 'Sending...' : 'Send Now'}
+                    {sendingNow ? 'Sending...' : 'Send now'}
                   </Button>
                   <Button
                     variant='outlined'
@@ -647,7 +635,7 @@ const TelegramCreateCampaign = () => {
                     disabled={!messageText.trim()}
                     startIcon={<i className='tabler-test-pipe' />}
                   >
-                    Test Send
+                    Test send
                   </Button>
                   <Button variant='outlined' onClick={() => router.push(`/${locale}/telegram/campaigns`)}>
                     Cancel
@@ -661,7 +649,7 @@ const TelegramCreateCampaign = () => {
         {/* Help Sidebar */}
         <Grid size={{ xs: 12, md: 4 }}>
           <Card>
-            <CardHeader title='How It Works' />
+            <CardHeader title='How it works' />
             <CardContent>
               <div className='flex flex-col gap-3'>
                 <div className='flex gap-2'>
@@ -686,7 +674,7 @@ const TelegramCreateCampaign = () => {
                 </div>
 
                 <Alert severity='success' className='mt-2'>
-                  Telegram messaging is free -- no credits or per-message charges!
+                  Telegram messages are free. No credits or per-message charges.
                 </Alert>
               </div>
             </CardContent>
@@ -694,7 +682,7 @@ const TelegramCreateCampaign = () => {
 
           {/* Formatting Guide */}
           <Card className='mt-6'>
-            <CardHeader title='Formatting Guide' />
+            <CardHeader title='Formatting guide' />
             <CardContent>
               <div className='flex flex-col gap-3'>
                 <Box className='p-3 rounded' sx={{ backgroundColor: 'action.hover' }}>
@@ -724,7 +712,7 @@ const TelegramCreateCampaign = () => {
 
       {/* Test Send Dialog */}
       <Dialog open={testDialogOpen} onClose={() => setTestDialogOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>Send Test Message</DialogTitle>
+        <DialogTitle>Send test message</DialogTitle>
         <DialogContent>
           <Typography variant='body2' color='text.secondary' className='mb-4'>
             Send a test message to a single Telegram chat to preview before sending to all contacts.
@@ -768,7 +756,7 @@ const TelegramCreateCampaign = () => {
             disabled={testingSend}
             startIcon={testingSend ? <CircularProgress size={18} /> : <i className='tabler-send' />}
           >
-            {testingSend ? 'Sending...' : 'Send Test'}
+            {testingSend ? 'Sending...' : 'Send test'}
           </Button>
         </DialogActions>
       </Dialog>
@@ -778,7 +766,7 @@ const TelegramCreateCampaign = () => {
         <DialogTitle>
           <div className='flex items-center gap-2'>
             <i className='tabler-alert-triangle' style={{ color: 'var(--mui-palette-warning-main)' }} />
-            Confirm Send Now
+            Confirm send now
           </div>
         </DialogTitle>
         <DialogContent>

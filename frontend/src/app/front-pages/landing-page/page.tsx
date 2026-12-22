@@ -4,9 +4,6 @@ import type { Metadata } from 'next'
 // Component Imports
 import LandingPageWrapper from '@views/front-pages/landing-page'
 
-// Server Action Imports
-import { getServerMode } from '@core/utils/serverHelpers'
-
 // Data Imports
 import { landingFaqs } from '@/data/landingFaqs'
 
@@ -77,14 +74,12 @@ const faqJsonLd = {
   }))
 }
 
-const LandingPage = async () => {
-  const mode = await getServerMode()
-
+const LandingPage = () => {
   return (
     <>
       <script type='application/ld+json' dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type='application/ld+json' dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
-      <LandingPageWrapper mode={mode} />
+      <LandingPageWrapper />
     </>
   )
 }

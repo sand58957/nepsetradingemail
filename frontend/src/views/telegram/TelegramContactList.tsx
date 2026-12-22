@@ -42,7 +42,14 @@ import Stepper from '@mui/material/Stepper'
 import Step from '@mui/material/Step'
 import StepLabel from '@mui/material/StepLabel'
 import StepContent from '@mui/material/StepContent'
+
+// Component Imports
 import Collapse from '@mui/material/Collapse'
+
+import PageHeader from '@components/dashboard/PageHeader'
+
+// Util Imports
+import { formatDay } from '@components/dashboard/format'
 
 // Service Imports
 import telegramService from '@/services/telegram'
@@ -398,10 +405,18 @@ const TelegramContactList = () => {
 
   return (
     <>
+      <div className='mbe-6'>
+        <PageHeader
+          channel='telegram'
+          title='Telegram contacts'
+          description={`${totalCount.toLocaleString('en-US')} in total`}
+        />
+      </div>
+
       {/* Subscription Guide & QR Code Section */}
       <Card className='mb-6'>
         <CardHeader
-          title='How to Subscribe'
+          title='How people subscribe'
           subheader='Share these steps with your audience to grow your Telegram subscriber list'
           action={
             <Button
@@ -420,7 +435,7 @@ const TelegramContactList = () => {
               {/* Left: Step-by-step Guide */}
               <Grid size={{ xs: 12, md: 7 }}>
                 <Typography variant='subtitle1' className='font-semibold mb-4'>
-                  Subscription Steps
+                  Subscription steps
                 </Typography>
                 <Stepper orientation='vertical' activeStep={-1}>
                   <Step active expanded>
@@ -471,7 +486,7 @@ const TelegramContactList = () => {
                   </Step>
                   <Step active expanded>
                     <StepLabel>
-                      <Typography className='font-medium'>Subscribe with Code</Typography>
+                      <Typography className='font-medium'>Subscribe with code</Typography>
                     </StepLabel>
                     <StepContent>
                       <Typography variant='body2' color='text.secondary'>
@@ -506,7 +521,7 @@ const TelegramContactList = () => {
               {/* Right: QR Code Upload/Display */}
               <Grid size={{ xs: 12, md: 5 }}>
                 <Typography variant='subtitle1' className='font-semibold mb-4'>
-                  Bot QR Code
+                  Bot QR code
                 </Typography>
                 <Box
                   className='flex flex-col items-center gap-4 p-6 border-2 border-dashed rounded-lg'
@@ -571,7 +586,7 @@ const TelegramContactList = () => {
                         startIcon={uploadingQR ? <CircularProgress size={16} /> : <i className='tabler-upload' />}
                         disabled={uploadingQR}
                       >
-                        {uploadingQR ? 'Uploading...' : 'Upload QR Code'}
+                        {uploadingQR ? 'Uploading...' : 'Upload QR code'}
                         <input type='file' hidden accept='image/png,image/jpeg,image/webp' onChange={handleQRUpload} />
                       </Button>
                       <Typography variant='caption' color='text.secondary'>
@@ -588,7 +603,7 @@ const TelegramContactList = () => {
 
       <Card>
         <CardHeader
-          title={`${totalCount} contacts`}
+          title='Contacts'
           action={
             <div className='flex gap-2 flex-wrap'>
               {selectedIds.length > 0 && (
@@ -608,7 +623,7 @@ const TelegramContactList = () => {
                 startIcon={<i className='tabler-plus' />}
                 onClick={() => setAddDialogOpen(true)}
               >
-                Add Contact
+                Add contact
               </Button>
               <Button
                 variant='outlined'
@@ -652,18 +667,18 @@ const TelegramContactList = () => {
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <FormControl fullWidth size='small'>
-                <InputLabel>Opt-in Status</InputLabel>
+                <InputLabel>Opt-in status</InputLabel>
                 <Select
                   value={optedInFilter}
-                  label='Opt-in Status'
+                  label='Opt-in status'
                   onChange={e => {
                     setOptedInFilter(e.target.value)
                     setPage(0)
                   }}
                 >
                   <MenuItem value=''>All</MenuItem>
-                  <MenuItem value='true'>Opted In</MenuItem>
-                  <MenuItem value='false'>Opted Out</MenuItem>
+                  <MenuItem value='true'>Opted in</MenuItem>
+                  <MenuItem value='false'>Opted out</MenuItem>
                 </Select>
               </FormControl>
             </Grid>
@@ -678,7 +693,7 @@ const TelegramContactList = () => {
                     setPage(0)
                   }}
                 >
-                  <MenuItem value=''>All Tags</MenuItem>
+                  <MenuItem value=''>All tags</MenuItem>
                   {availableTags.map(t => (
                     <MenuItem key={t.tag} value={t.tag}>
                       {t.tag} ({t.count})
@@ -713,6 +728,7 @@ const TelegramContactList = () => {
                   <TableRow>
                     <TableCell padding='checkbox'>
                       <Checkbox
+                        slotProps={{ input: { 'aria-label': 'Select everyone on this page' } }}
                         checked={selectedIds.length === contacts.length && contacts.length > 0}
                         indeterminate={selectedIds.length > 0 && selectedIds.length < contacts.length}
                         onChange={e => handleSelectAll(e.target.checked)}
@@ -732,6 +748,7 @@ const TelegramContactList = () => {
                     <TableRow key={contact.id} hover selected={selectedIds.includes(contact.id)}>
                       <TableCell padding='checkbox'>
                         <Checkbox
+                          slotProps={{ input: { 'aria-label': `Select ${contact.name || contact.chat_id}` } }}
                           checked={selectedIds.includes(contact.id)}
                           onChange={e => handleSelectOne(contact.id, e.target.checked)}
                         />
@@ -747,7 +764,7 @@ const TelegramContactList = () => {
                       </TableCell>
                       <TableCell>
                         <Chip
-                          label={contact.opted_in ? 'Opted In' : 'Opted Out'}
+                          label={contact.opted_in ? 'Opted in' : 'Opted out'}
                           color={contact.opted_in ? 'success' : 'default'}
                           size='small'
                           variant='tonal'
@@ -770,13 +787,7 @@ const TelegramContactList = () => {
                         </div>
                       </TableCell>
                       <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
-                        <Typography variant='body2'>
-                          {new Date(contact.created_at).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric'
-                          })}
-                        </Typography>
+                        <Typography variant='body2'>{formatDay(contact.created_at)}</Typography>
                       </TableCell>
                       <TableCell align='center'>
                         <IconButton
@@ -840,7 +851,7 @@ const TelegramContactList = () => {
 
       {/* Delete Dialog */}
       <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}>
-        <DialogTitle>Delete Contact</DialogTitle>
+        <DialogTitle>Delete contact</DialogTitle>
         <DialogContent>
           <Typography>Are you sure you want to delete this contact? This action cannot be undone.</Typography>
         </DialogContent>
@@ -876,7 +887,7 @@ const TelegramContactList = () => {
 
       {/* Add Contact Dialog */}
       <Dialog open={addDialogOpen} onClose={() => setAddDialogOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>Add Contact</DialogTitle>
+        <DialogTitle>Add contact</DialogTitle>
         <DialogContent>
           <div className='flex flex-col gap-4 mt-2'>
             <TextField
@@ -898,14 +909,14 @@ const TelegramContactList = () => {
             />
             <TextField
               fullWidth
-              label='First Name'
+              label='First name'
               placeholder='First name'
               value={newContact.first_name}
               onChange={e => setNewContact({ ...newContact, first_name: e.target.value })}
             />
             <TextField
               fullWidth
-              label='Last Name'
+              label='Last name'
               placeholder='Last name'
               value={newContact.last_name}
               onChange={e => setNewContact({ ...newContact, last_name: e.target.value })}
@@ -947,14 +958,14 @@ const TelegramContactList = () => {
             disabled={addingContact}
             startIcon={addingContact ? <CircularProgress size={18} /> : undefined}
           >
-            {addingContact ? 'Adding...' : 'Add Contact'}
+            {addingContact ? 'Adding...' : 'Add contact'}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Edit Contact Dialog */}
       <Dialog open={editDialogOpen} onClose={() => setEditDialogOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>Edit Contact</DialogTitle>
+        <DialogTitle>Edit contact</DialogTitle>
         <DialogContent>
           {editingContact && (
             <div className='flex flex-col gap-4 mt-2'>
@@ -973,13 +984,13 @@ const TelegramContactList = () => {
               />
               <TextField
                 fullWidth
-                label='First Name'
+                label='First name'
                 value={editingContact.first_name || ''}
                 onChange={e => setEditingContact({ ...editingContact, first_name: e.target.value })}
               />
               <TextField
                 fullWidth
-                label='Last Name'
+                label='Last name'
                 value={editingContact.last_name || ''}
                 onChange={e => setEditingContact({ ...editingContact, last_name: e.target.value })}
               />
@@ -1029,7 +1040,7 @@ const TelegramContactList = () => {
             disabled={savingEdit || loadingEditGroups}
             startIcon={savingEdit ? <CircularProgress size={18} /> : undefined}
           >
-            {savingEdit ? 'Saving...' : 'Save Changes'}
+            {savingEdit ? 'Saving...' : 'Save changes'}
           </Button>
         </DialogActions>
       </Dialog>

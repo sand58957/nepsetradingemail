@@ -35,6 +35,9 @@ import Tooltip from '@mui/material/Tooltip'
 import CircularProgress from '@mui/material/CircularProgress'
 import Divider from '@mui/material/Divider'
 
+// Util Imports
+import { formatDateTime } from '@components/dashboard/format'
+
 import { creditService } from '@/services/apicredits'
 import api from '@/services/api'
 import type { AdminCreditEntry, CreditTransaction } from '@/types/api'
@@ -255,9 +258,9 @@ const AdminCreditManager = () => {
         <Card>
           <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 3 }}>
             <Tabs value={activeTab} onChange={(_, v) => setActiveTab(v)}>
-              <Tab label='Credit Balances' />
+              <Tab label='Credit balances' />
               <Tab label='Transactions' />
-              <Tab label='API Messages' />
+              <Tab label='API messages' />
             </Tabs>
           </Box>
 
@@ -265,14 +268,14 @@ const AdminCreditManager = () => {
           {activeTab === 0 && (
             <CardContent>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                <Typography variant='h6'>Account Credit Balances</Typography>
+                <Typography variant='h6'>Account credit balances</Typography>
                 <Button
                   variant='contained'
                   startIcon={<i className='tabler-coin' />}
                   onClick={() => setGiveOpen(true)}
                   sx={{ textTransform: 'none', fontWeight: 600 }}
                 >
-                  Give Credits to User
+                  Give credits to user
                 </Button>
               </Box>
               {accountMap.size === 0 ? (
@@ -320,7 +323,7 @@ const AdminCreditManager = () => {
                                   </Typography>
                                 )}
                               </Box>
-                              <Tooltip title='Adjust Credits'>
+                              <Tooltip title='Adjust credits'>
                                 <IconButton
                                   color='primary'
                                   onClick={() => openAdjust(accountId, name, credit.channel as any)}
@@ -365,7 +368,7 @@ const AdminCreditManager = () => {
                     ) : (
                       transactions.map(txn => (
                         <TableRow key={txn.id}>
-                          <TableCell>{new Date(txn.created_at).toLocaleString()}</TableCell>
+                          <TableCell>{formatDateTime(txn.created_at)}</TableCell>
                           <TableCell>{txn.account_id}</TableCell>
                           <TableCell>
                             <Chip label={channelLabel(txn.channel)} color={getChannelColor(txn.channel)} size='small' />
@@ -415,7 +418,7 @@ const AdminCreditManager = () => {
                     ) : (
                       messages.map((msg, i) => (
                         <TableRow key={i}>
-                          <TableCell>{msg.created_at ? new Date(msg.created_at).toLocaleString() : '-'}</TableCell>
+                          <TableCell>{msg.created_at ? formatDateTime(msg.created_at) : '-'}</TableCell>
                           <TableCell>{msg.account_name || msg.account_id}</TableCell>
                           <TableCell>
                             <Chip label={channelLabel(msg.channel || '')} size='small' />
@@ -483,7 +486,7 @@ const AdminCreditManager = () => {
         <DialogActions>
           <Button onClick={() => setAdjustOpen(false)}>Cancel</Button>
           <Button variant='contained' onClick={handleAdjust}>
-            {parseFloat(adjustAmount) >= 0 ? 'Add Credits' : 'Deduct Credits'}
+            {parseFloat(adjustAmount) >= 0 ? 'Add credits' : 'Deduct credits'}
           </Button>
         </DialogActions>
       </Dialog>
@@ -501,7 +504,7 @@ const AdminCreditManager = () => {
       >
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <i className='tabler-coin text-xl' />
-          Give Credits to User
+          Give credits to user
         </DialogTitle>
         <Divider />
         <DialogContent>
@@ -633,7 +636,7 @@ const AdminCreditManager = () => {
 
               <TextField
                 fullWidth
-                label='Credits Amount'
+                label='Credits amount'
                 type='number'
                 value={giveAmount}
                 onChange={e => setGiveAmount(e.target.value)}
@@ -643,7 +646,7 @@ const AdminCreditManager = () => {
 
               <TextField
                 fullWidth
-                label='Reason / Description (required)'
+                label='Reason / description (required)'
                 value={giveDescription}
                 onChange={e => setGiveDescription(e.target.value)}
                 placeholder='e.g. Monthly credit allocation, Bonus for signup, Free trial credits'
@@ -666,7 +669,6 @@ const AdminCreditManager = () => {
           {selectedUser && (
             <Button
               variant='contained'
-              color='success'
               onClick={handleGiveCredits}
               disabled={giving || !giveAmount || !giveDescription.trim()}
               startIcon={giving ? <CircularProgress size={18} /> : <i className='tabler-send' />}

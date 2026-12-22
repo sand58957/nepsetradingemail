@@ -167,7 +167,8 @@ const button: Theme['components'] = {
           {
             props: { variant: 'outlined', color: 'secondary' },
             style: {
-              borderColor: 'var(--mui-palette-secondary-main)',
+              color: 'var(--mui-palette-text-primary)',
+              borderColor: 'var(--mui-palette-customColors-inputBorder)',
               '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active, &.Mui-focusVisible:not(:has(span.MuiTouchRipple-root))':
                 {
                   backgroundColor: 'var(--mui-palette-secondary-lighterOpacity)'
@@ -237,11 +238,6 @@ const button: Theme['components'] = {
           {
             props: { variant: 'contained', color: 'primary' },
             style: {
-              // White on the brand #7367F0 measures 4.26:1 -- just under the
-              // 4.5:1 body text needs, and this is the fill behind every primary
-              // CTA on the site. A shade darker in the same hue reaches 4.57:1
-              // without shifting the brand perceptibly.
-              backgroundColor: '#6E63E6',
               '&:not(.Mui-disabled)': {
                 boxShadow: 'var(--mui-customShadows-primary-sm)'
               },
@@ -251,17 +247,6 @@ const button: Theme['components'] = {
               '&.Mui-disabled': {
                 color: 'var(--mui-palette-primary-contrastText)',
                 backgroundColor: 'var(--mui-palette-primary-main)'
-              },
-
-              // Dark mode gradient button
-              '[data-mui-color-scheme="dark"] &:not(.Mui-disabled)': {
-                background: 'linear-gradient(135deg, #7367F0 0%, #8B5CF6 50%, #6C63FF 100%)',
-                boxShadow: '0 4px 15px rgba(115, 103, 240, 0.35)',
-                transition: 'all 0.3s ease'
-              },
-              '[data-mui-color-scheme="dark"] &:not(.Mui-disabled):hover': {
-                background: 'linear-gradient(135deg, #8B5CF6 0%, #A78BFA 50%, #7C3AED 100%)',
-                boxShadow: '0 6px 20px rgba(115, 103, 240, 0.45)'
               }
             }
           },

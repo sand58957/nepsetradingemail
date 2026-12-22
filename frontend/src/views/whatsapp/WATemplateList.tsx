@@ -30,6 +30,12 @@ import Select from '@mui/material/Select'
 import MenuItem from '@mui/material/MenuItem'
 import IconButton from '@mui/material/IconButton'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
+// Util Imports
+import { formatDateTime } from '@components/dashboard/format'
+
 // Service Imports
 import whatsappService from '@/services/whatsapp'
 
@@ -196,44 +202,37 @@ const WATemplateList = () => {
       <Grid container spacing={6}>
         {/* Header */}
         <Grid size={{ xs: 12 }}>
-          <Card>
-            <CardContent>
-              <div className='flex items-center justify-between flex-wrap gap-4'>
-                <div>
-                  <Typography variant='h5'>WhatsApp Templates</Typography>
-                  <Typography variant='body2' color='text.secondary'>
-                    Reusable message bodies. Numbered placeholders are filled per contact when a campaign sends.
-                  </Typography>
-                </div>
-                <div className='flex gap-2'>
-                  <Button
-                    variant='contained'
-                    color='info'
-                    onClick={() => router.push(`/${locale}/whatsapp/templates/library`)}
-                    startIcon={<i className='tabler-books' />}
-                  >
-                    Template Library
-                  </Button>
-                  <Button
-                    variant='contained'
-                    color='success'
-                    onClick={() => setCreateOpen(true)}
-                    startIcon={<i className='tabler-plus' />}
-                  >
-                    Create Template
-                  </Button>
-                  <Button
-                    variant='contained'
-                    onClick={handleSync}
-                    disabled={syncing}
-                    startIcon={syncing ? <CircularProgress size={18} /> : <i className='tabler-refresh' />}
-                  >
-                    {syncing ? 'Syncing...' : 'Sync Templates'}
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          <PageHeader
+            channel='whatsapp'
+            title='WhatsApp templates'
+            description='Messages you can reuse. Numbered gaps are filled in for each contact when a campaign sends.'
+            actions={
+              <>
+                <Button
+                  variant='outlined'
+                  onClick={() => router.push(`/${locale}/whatsapp/templates/library`)}
+                  startIcon={<i className='tabler-books' />}
+                >
+                  Template library
+                </Button>
+                <Button
+                  variant='contained'
+                  onClick={() => setCreateOpen(true)}
+                  startIcon={<i className='tabler-plus' />}
+                >
+                  Create template
+                </Button>
+                <Button
+                  variant='outlined'
+                  onClick={handleSync}
+                  disabled={syncing}
+                  startIcon={syncing ? <CircularProgress size={18} /> : <i className='tabler-refresh' />}
+                >
+                  {syncing ? 'Syncing...' : 'Sync templates'}
+                </Button>
+              </>
+            }
+          />
         </Grid>
 
         {/* Templates */}
@@ -256,7 +255,7 @@ const WATemplateList = () => {
                   style={{ color: 'var(--mui-palette-text-secondary)' }}
                 />
                 <Typography variant='h6' className='mb-2'>
-                  No Templates Found
+                  No templates found
                 </Typography>
                 <Typography color='text.secondary' className='mb-4'>
                   You need to create message templates before sending WhatsApp campaigns.
@@ -266,11 +265,10 @@ const WATemplateList = () => {
                 <div className='flex justify-center gap-3'>
                   <Button
                     variant='contained'
-                    color='success'
                     onClick={() => setCreateOpen(true)}
                     startIcon={<i className='tabler-plus' />}
                   >
-                    Create Template
+                    Create template
                   </Button>
                   <Button
                     variant='outlined'
@@ -380,7 +378,7 @@ const WATemplateList = () => {
                   {/* Synced info */}
                   {template.synced_at && (
                     <Typography variant='caption' color='text.secondary' className='mt-3 block'>
-                      Last synced: {new Date(template.synced_at).toLocaleString()}
+                      Last synced: {formatDateTime(template.synced_at)}
                     </Typography>
                   )}
                 </CardContent>
@@ -392,7 +390,7 @@ const WATemplateList = () => {
 
       {/* Create Template Dialog */}
       <Dialog open={createOpen} onClose={() => setCreateOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>Create WhatsApp Template</DialogTitle>
+        <DialogTitle>Create WhatsApp template</DialogTitle>
         <DialogContent>
           <div className='flex flex-col gap-4 mt-2'>
             <Alert severity='info'>
@@ -401,7 +399,7 @@ const WATemplateList = () => {
             </Alert>
             <TextField
               fullWidth
-              label='Template Name *'
+              label='Template name *'
               placeholder='e.g. welcome_message'
               value={newTemplate.name}
               onChange={e =>
@@ -444,7 +442,7 @@ const WATemplateList = () => {
               fullWidth
               multiline
               minRows={3}
-              label='Message Body *'
+              label='Message body *'
               placeholder={'Hello {{1}}, Welcome to NepseTrading!\n\nCheck out our latest updates at {{2}}.'}
               value={newTemplate.body}
               onChange={e => setNewTemplate({ ...newTemplate, body: e.target.value })}
@@ -466,19 +464,18 @@ const WATemplateList = () => {
           <Button onClick={() => setCreateOpen(false)}>Cancel</Button>
           <Button
             variant='contained'
-            color='success'
             onClick={handleCreate}
             disabled={creating}
             startIcon={creating ? <CircularProgress size={18} /> : <i className='tabler-plus' />}
           >
-            {creating ? 'Creating...' : 'Create & Submit'}
+            {creating ? 'Creating...' : 'Create & submit'}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteId !== null} onClose={() => setDeleteId(null)}>
-        <DialogTitle>Delete Template</DialogTitle>
+        <DialogTitle>Delete template</DialogTitle>
         <DialogContent>
           <Typography>
             Are you sure you want to delete this template? Templates are stored here only, so nothing else is affected.

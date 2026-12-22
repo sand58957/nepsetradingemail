@@ -526,7 +526,6 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
           <Button
             variant='contained'
             size='small'
-            color='success'
             onClick={handleDoneEditing}
             startIcon={<i className='tabler-device-floppy text-[16px]' />}
             sx={{ textTransform: 'none', fontWeight: 600, px: 2.5 }}
@@ -943,7 +942,7 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', py: 1.5, px: 3 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <i className='tabler-eye text-[20px]' />
-            Email Preview
+            Email preview
           </Box>
           <IconButton onClick={() => setPreviewHtml(null)} size='small' aria-label='Close'>
             <i className='tabler-x text-[18px]' />
@@ -955,7 +954,7 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
               srcDoc={previewHtml}
               sandbox='allow-same-origin'
               style={{ width: '100%', height: '100%', border: 'none' }}
-              title='Email Preview'
+              title='Email preview'
             />
           )}
         </DialogContent>

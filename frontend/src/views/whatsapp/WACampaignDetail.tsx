@@ -36,23 +36,18 @@ import Divider from '@mui/material/Divider'
 import MenuItem from '@mui/material/MenuItem'
 
 // Component Imports
-import CustomAvatar from '@core/components/mui/Avatar'
+import PageHeader from '@components/dashboard/PageHeader'
+import StatStrip from '@components/dashboard/StatStrip'
+import StatusChip from '@components/dashboard/StatusChip'
+
+// Util Imports
+import { formatCount, formatDateTime } from '@components/dashboard/format'
 
 // Service Imports
 import whatsappService from '@/services/whatsapp'
 
 // Type Imports
 import type { WACampaign, WACampaignRecipient, WANumber } from '@/types/whatsapp'
-
-const statusColorMap: Record<string, 'default' | 'success' | 'primary' | 'warning' | 'error' | 'info'> = {
-  draft: 'default',
-  scheduled: 'info',
-  sending: 'warning',
-  sent: 'success',
-  paused: 'warning',
-  cancelled: 'error',
-  failed: 'error'
-}
 
 interface WACampaignDetailProps {
   id: string
@@ -275,7 +270,11 @@ const WACampaignDetail = ({ id }: WACampaignDetailProps) => {
   const handleStopAutoResume = async () => {
     try {
       await whatsappService.pauseCampaign(Number(id))
-      setSnackbar({ open: true, message: "It won't carry on by itself. Press Continue Sending when you're ready.", severity: 'success' })
+      setSnackbar({
+        open: true,
+        message: "It won't carry on by itself. Press Continue Sending when you're ready.",
+        severity: 'success'
+      })
 
       const updated = await whatsappService.getCampaign(Number(id))
 
@@ -304,7 +303,7 @@ const WACampaignDetail = ({ id }: WACampaignDetailProps) => {
             {error || 'Campaign not found'}
           </Typography>
           <Button variant='outlined' onClick={() => router.push(`/${locale}/whatsapp/campaigns`)}>
-            Back to Campaigns
+            Back to campaigns
           </Button>
         </CardContent>
       </Card>
@@ -316,195 +315,126 @@ const WACampaignDetail = ({ id }: WACampaignDetailProps) => {
       <Grid container spacing={6}>
         {/* Campaign Header */}
         <Grid size={{ xs: 12 }}>
-          <Card>
-            <CardContent>
-              <div className='flex items-start flex-wrap gap-4 justify-between'>
-                <div>
-                  <div className='flex items-center gap-3 mb-2'>
-                    <Typography variant='h5'>{campaign.name}</Typography>
-                    <Chip
-                      label={campaign.status.charAt(0).toUpperCase() + campaign.status.slice(1)}
-                      color={statusColorMap[campaign.status]}
-                      variant='tonal'
-                      size='small'
-                    />
-                  </div>
-                  {campaign.started_at && (
-                    <Typography variant='body2' color='text.secondary'>
-                      Started{' '}
-                      {new Date(campaign.started_at).toLocaleDateString('en-US', {
-                        weekday: 'long',
-                        month: 'long',
-                        day: 'numeric',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                      })}
-                    </Typography>
-                  )}
-                  {campaign.scheduled_at && campaign.status === 'scheduled' && (
-                    <Typography variant='body2' color='text.secondary'>
-                      Scheduled for {new Date(campaign.scheduled_at).toLocaleString()}
-                    </Typography>
-                  )}
-                  {sendsFromText && (
-                    <Typography variant='body2' color='text.secondary' className='flex items-center gap-1'>
-                      <i className='tabler-brand-whatsapp text-base' />
-                      {sendsFromText}
-                    </Typography>
-                  )}
-                </div>
-                <div className='flex gap-2 flex-wrap'>
-                  {/* A campaign that has stopped must still offer a way forward.
+          <PageHeader
+            channel='whatsapp'
+            title={campaign.name}
+            status={<StatusChip status={campaign.status} />}
+            back={{ label: 'Campaigns', href: `/${locale}/whatsapp/campaigns` }}
+            description={
+              <>
+                {' '}
+                {campaign.started_at && (
+                  <Typography variant='body2' color='text.secondary'>
+                    Started {formatDateTime(campaign.started_at)}
+                  </Typography>
+                )}
+                {campaign.scheduled_at && campaign.status === 'scheduled' && (
+                  <Typography variant='body2' color='text.secondary'>
+                    Scheduled for {formatDateTime(campaign.scheduled_at)}
+                  </Typography>
+                )}
+                {sendsFromText && (
+                  <Typography variant='body2' color='text.secondary' className='flex items-center gap-1'>
+                    <i className='tabler-brand-whatsapp text-base' />
+                    {sendsFromText}
+                  </Typography>
+                )}
+              </>
+            }
+            actions={
+              <>
+                {/* A campaign that has stopped must still offer a way forward.
                       These buttons used to render only for 'draft', so the moment a
                       phase finished and parked the campaign at 'paused' there was no
                       control left to continue it — the backend accepted a resume the
                       whole time, the button simply was not there. */}
-                  {(campaign.status === 'draft' ||
-                    campaign.status === 'paused' ||
-                    campaign.status === 'failed') && (
-                    <>
-                      <Button
-                        variant='outlined'
-                        startIcon={<i className='tabler-test-pipe' />}
-                        onClick={() => setTestDialogOpen(true)}
-                      >
-                        Test Send
-                      </Button>
-                      <Button
-                        variant='contained'
-                        color='success'
-                        startIcon={<i className='tabler-send' />}
-                        onClick={() => setSendDialogOpen(true)}
-                      >
-                        {campaign.status === 'draft' ? 'Send Campaign' : 'Continue Sending'}
-                      </Button>
-                    </>
-                  )}
-                  {campaign.status === 'sending' && (
+                {(campaign.status === 'draft' || campaign.status === 'paused' || campaign.status === 'failed') && (
+                  <>
                     <Button
                       variant='outlined'
-                      color='warning'
-                      startIcon={<i className='tabler-player-pause' />}
-                      onClick={handlePause}
+                      startIcon={<i className='tabler-test-pipe' />}
+                      onClick={() => setTestDialogOpen(true)}
                     >
-                      Pause
+                      Test send
                     </Button>
-                  )}
+                    <Button
+                      variant='contained'
+                      startIcon={<i className='tabler-send' />}
+                      onClick={() => setSendDialogOpen(true)}
+                    >
+                      {campaign.status === 'draft' ? 'Send campaign' : 'Continue sending'}
+                    </Button>
+                  </>
+                )}
+                {campaign.status === 'sending' && (
                   <Button
                     variant='outlined'
-                    color='secondary'
-                    startIcon={<i className='tabler-arrow-left' />}
-                    onClick={() => router.push(`/${locale}/whatsapp/campaigns`)}
+                    color='warning'
+                    startIcon={<i className='tabler-player-pause' />}
+                    onClick={handlePause}
                   >
-                    Back
+                    Pause
                   </Button>
-                </div>
-              </div>
-              {/* A campaign that stopped itself says why: the number being unlinked
-                  and a sending limit call for very different next steps. */}
-              {campaign.status === 'paused' && campaign.pause_reason && (
-                <Alert
-                  severity={campaign.resume_at ? 'info' : 'warning'}
-                  className='mbs-4'
-                  action={
-                    // A campaign set to carry on by itself can be told to wait for a
-                    // person instead; the server clears the scheduled time.
-                    campaign.resume_at ? (
-                      <Button color='inherit' size='small' onClick={handleStopAutoResume}>
-                        Don&apos;t carry on by itself
-                      </Button>
-                    ) : undefined
-                  }
-                >
-                  <AlertTitle>
-                    {campaign.resume_at ? 'Carries on by itself · ' : 'Paused automatically · '}
-                    {new Date(campaign.resume_at || campaign.updated_at).toLocaleString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                      hour: 'numeric',
-                      minute: '2-digit'
-                    })}
-                  </AlertTitle>
-                  {campaign.pause_reason}
-                </Alert>
-              )}
-            </CardContent>
-          </Card>
+                )}
+              </>
+            }
+          />
         </Grid>
 
-        {/* Stats Cards */}
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <Card>
-            <CardContent className='flex items-center gap-4'>
-              <CustomAvatar color='info' skin='light' variant='rounded' size={48}>
-                <i className='tabler-send text-[26px]' />
-              </CustomAvatar>
-              <div>
-                <Typography variant='h5'>{campaign.sent_count.toLocaleString()}</Typography>
-                <Typography variant='body2' color='text.secondary'>
-                  Messages Sent
-                </Typography>
-              </div>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <Card>
-            <CardContent className='flex items-center gap-4'>
-              <CustomAvatar color='success' skin='light' variant='rounded' size={48}>
-                <i className='tabler-check text-[26px]' />
-              </CustomAvatar>
-              <div>
-                <Typography variant='h5'>{deliveryRate}%</Typography>
-                <Typography variant='body2' color='text.secondary'>
-                  Delivered ({campaign.delivered_count.toLocaleString()})
-                </Typography>
-              </div>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <Card>
-            <CardContent className='flex items-center gap-4'>
-              <CustomAvatar color='primary' skin='light' variant='rounded' size={48}>
-                <i className='tabler-checks text-[26px]' />
-              </CustomAvatar>
-              <div>
-                <Typography variant='h5'>{readRate}%</Typography>
-                <Typography variant='body2' color='text.secondary'>
-                  Read ({campaign.read_count.toLocaleString()})
-                </Typography>
-              </div>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <Card>
-            <CardContent className='flex items-center gap-4'>
-              <CustomAvatar color='error' skin='light' variant='rounded' size={48}>
-                <i className='tabler-x text-[26px]' />
-              </CustomAvatar>
-              <div>
-                <Typography variant='h5'>{failRate}%</Typography>
-                <Typography variant='body2' color='text.secondary'>
-                  Failed ({campaign.failed_count.toLocaleString()})
-                </Typography>
-              </div>
-            </CardContent>
-          </Card>
+        {/* A campaign that stopped itself says why: the number being unlinked
+            and a sending limit call for very different next steps. */}
+        {campaign.status === 'paused' && campaign.pause_reason && (
+          <Grid size={{ xs: 12 }}>
+            <Alert
+              severity={campaign.resume_at ? 'info' : 'warning'}
+              action={
+                // A campaign set to carry on by itself can be told to wait for a
+                // person instead; the server clears the scheduled time.
+                campaign.resume_at ? (
+                  <Button color='inherit' size='small' onClick={handleStopAutoResume}>
+                    Don&apos;t carry on by itself
+                  </Button>
+                ) : undefined
+              }
+            >
+              <AlertTitle>
+                {campaign.resume_at ? 'Carries on by itself · ' : 'Paused automatically · '}
+                {formatDateTime(campaign.resume_at || campaign.updated_at)}
+              </AlertTitle>
+              {campaign.pause_reason}
+            </Alert>
+          </Grid>
+        )}
+
+        <Grid size={{ xs: 12 }}>
+          <StatStrip
+            stats={[
+              {
+                label: 'Messages sent',
+                value: formatCount(campaign.sent_count),
+                hint: `of ${formatCount(campaign.total_targets)} recipients`
+              },
+              {
+                label: 'Delivered',
+                value: `${deliveryRate}%`,
+                hint: `${formatCount(campaign.delivered_count)} messages`
+              },
+              { label: 'Read', value: `${readRate}%`, hint: `${formatCount(campaign.read_count)} messages` },
+              { label: 'Failed', value: `${failRate}%`, hint: `${formatCount(campaign.failed_count)} messages` }
+            ]}
+          />
         </Grid>
 
         {/* Sending Progress */}
         {campaign.status === 'sending' && campaign.total_targets > 0 && (
           <Grid size={{ xs: 12 }}>
             <Card>
-              <CardHeader title='Sending Progress' />
+              <CardHeader title='Sending progress' />
               <CardContent>
                 <div className='flex flex-col gap-2'>
                   <div className='flex items-center justify-between'>
                     <Typography>
-                      {campaign.sent_count} / {campaign.total_targets} messages sent
+                      {formatCount(campaign.sent_count)} of {formatCount(campaign.total_targets)} messages sent
                     </Typography>
                     <Typography className='font-medium'>
                       {((campaign.sent_count / campaign.total_targets) * 100).toFixed(0)}%
@@ -513,7 +443,6 @@ const WACampaignDetail = ({ id }: WACampaignDetailProps) => {
                   <LinearProgress
                     variant='determinate'
                     value={(campaign.sent_count / campaign.total_targets) * 100}
-                    color='success'
                     sx={{ height: 8, borderRadius: 4 }}
                   />
                 </div>
@@ -526,7 +455,7 @@ const WACampaignDetail = ({ id }: WACampaignDetailProps) => {
         {statusBreakdown.length > 0 && (
           <Grid size={{ xs: 12, md: 6 }}>
             <Card>
-              <CardHeader title='Message Status Breakdown' />
+              <CardHeader title='Message status breakdown' />
               <CardContent>
                 <Table>
                   <TableBody>
@@ -565,41 +494,36 @@ const WACampaignDetail = ({ id }: WACampaignDetailProps) => {
         {/* Campaign Details */}
         <Grid size={{ xs: 12, md: statusBreakdown.length > 0 ? 6 : 12 }}>
           <Card>
-            <CardHeader title='Campaign Details' />
+            <CardHeader title='Campaign details' />
             <CardContent>
               <Table>
                 <TableBody>
                   <TableRow>
                     <TableCell className='font-medium'>Status</TableCell>
                     <TableCell>
-                      <Chip
-                        label={campaign.status.charAt(0).toUpperCase() + campaign.status.slice(1)}
-                        color={statusColorMap[campaign.status]}
-                        size='small'
-                        variant='tonal'
-                      />
+                      <StatusChip status={campaign.status} />
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className='font-medium'>Total Targets</TableCell>
+                    <TableCell className='font-medium'>Total targets</TableCell>
                     <TableCell>
                       {campaign.total_targets > 0 ? campaign.total_targets.toLocaleString() : 'Not calculated yet'}
                     </TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className='font-medium'>Created</TableCell>
-                    <TableCell>{new Date(campaign.created_at).toLocaleString()}</TableCell>
+                    <TableCell>{formatDateTime(campaign.created_at)}</TableCell>
                   </TableRow>
                   {campaign.started_at && (
                     <TableRow>
                       <TableCell className='font-medium'>Started</TableCell>
-                      <TableCell>{new Date(campaign.started_at).toLocaleString()}</TableCell>
+                      <TableCell>{formatDateTime(campaign.started_at)}</TableCell>
                     </TableRow>
                   )}
                   {campaign.completed_at && (
                     <TableRow>
                       <TableCell className='font-medium'>Completed</TableCell>
-                      <TableCell>{new Date(campaign.completed_at).toLocaleString()}</TableCell>
+                      <TableCell>{formatDateTime(campaign.completed_at)}</TableCell>
                     </TableRow>
                   )}
                 </TableBody>
@@ -612,7 +536,7 @@ const WACampaignDetail = ({ id }: WACampaignDetailProps) => {
         <Grid size={{ xs: 12 }}>
           <Card>
             <CardHeader
-              title={`Recipients (${recipients.length})`}
+              title={`Recipients (${formatCount(recipients.length)})`}
               subheader={
                 recipients.length === 0
                   ? 'No messages have been sent for this campaign yet'
@@ -676,17 +600,17 @@ const WACampaignDetail = ({ id }: WACampaignDetailProps) => {
                           </TableCell>
                           <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
                             <Typography variant='caption'>
-                              {recipient.submitted_at ? new Date(recipient.submitted_at).toLocaleString() : '—'}
+                              {recipient.submitted_at ? formatDateTime(recipient.submitted_at) : '—'}
                             </Typography>
                           </TableCell>
                           <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
                             <Typography variant='caption'>
-                              {recipient.delivered_at ? new Date(recipient.delivered_at).toLocaleString() : '—'}
+                              {recipient.delivered_at ? formatDateTime(recipient.delivered_at) : '—'}
                             </Typography>
                           </TableCell>
                           <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
                             <Typography variant='caption'>
-                              {recipient.read_at ? new Date(recipient.read_at).toLocaleString() : '—'}
+                              {recipient.read_at ? formatDateTime(recipient.read_at) : '—'}
                             </Typography>
                           </TableCell>
                           <TableCell>
@@ -707,14 +631,14 @@ const WACampaignDetail = ({ id }: WACampaignDetailProps) => {
 
       {/* Test Send Dialog */}
       <Dialog open={testDialogOpen} onClose={() => setTestDialogOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>Send Test Message</DialogTitle>
+        <DialogTitle>Send test message</DialogTitle>
         <DialogContent>
           <Typography variant='body2' color='text.secondary' className='mb-4'>
             Send a test message to a single phone number to preview before sending to all contacts.
           </Typography>
           <TextField
             fullWidth
-            label='Phone Number'
+            label='Phone number'
             placeholder='e.g. 9779812345678'
             value={testPhone}
             onChange={e => setTestPhone(e.target.value)}
@@ -730,14 +654,14 @@ const WACampaignDetail = ({ id }: WACampaignDetailProps) => {
             disabled={testingSend}
             startIcon={testingSend ? <CircularProgress size={18} /> : <i className='tabler-send' />}
           >
-            {testingSend ? 'Sending...' : 'Send Test'}
+            {testingSend ? 'Sending...' : 'Send test'}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Send Campaign Dialog */}
       <Dialog open={sendDialogOpen} onClose={() => setSendDialogOpen(false)}>
-        <DialogTitle>Send Campaign</DialogTitle>
+        <DialogTitle>Send campaign</DialogTitle>
         <DialogContent>
           <Alert severity='warning' className='mb-3'>
             Messages are sent through a single WhatsApp number on an unofficial gateway. Sending to a large number of
@@ -786,9 +710,8 @@ const WACampaignDetail = ({ id }: WACampaignDetailProps) => {
                     <Alert severity='warning' className='mbe-3'>
                       Each number sends 20 messages, then the next number takes over, and so on round all of them, at
                       the same pace as usual, so each number sends a share rather than the whole run. It does not send
-                      faster. If WhatsApp treats the campaign as spam it
-                      can unlink every number it came from, so only spread campaigns to people who expect to hear from
-                      you.
+                      faster. If WhatsApp treats the campaign as spam it can unlink every number it came from, so only
+                      spread campaigns to people who expect to hear from you.
                     </Alert>
                   )}
                 </>
@@ -845,12 +768,11 @@ const WACampaignDetail = ({ id }: WACampaignDetailProps) => {
           <Button onClick={() => setSendDialogOpen(false)}>Cancel</Button>
           <Button
             variant='contained'
-            color='success'
             onClick={handleSendCampaign}
             disabled={sending}
             startIcon={sending ? <CircularProgress size={18} /> : <i className='tabler-send' />}
           >
-            {sending ? 'Starting...' : 'Confirm & Send'}
+            {sending ? 'Starting...' : 'Confirm & send'}
           </Button>
         </DialogActions>
       </Dialog>

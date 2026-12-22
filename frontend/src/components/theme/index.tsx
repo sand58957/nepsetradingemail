@@ -23,6 +23,7 @@ import ModeChanger from './ModeChanger'
 
 // Config Imports
 import themeConfig from '@configs/themeConfig'
+import primaryColorConfig from '@configs/primaryColorConfig'
 
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
@@ -69,18 +70,13 @@ const CustomThemeProvider = (props: Props) => {
 
   // Merge the primary color scheme override with the core theme
   const theme = useMemo(() => {
-    const newTheme = {
-      colorSchemes: {
-        light: {
-          palette: {
-            primary: {
-              main: settings.primaryColor,
-              light: lighten(settings.primaryColor as string, 0.2),
-              dark: darken(settings.primaryColor as string, 0.1)
-            }
-          }
-        },
-        dark: {
+    // The brand colour has its own shade for each colour scheme (see colorSchemes.ts).
+    // Only a different, custom colour replaces it.
+    const isBrandColor = !settings.primaryColor || settings.primaryColor === primaryColorConfig[0].main
+
+    const customPrimary = isBrandColor
+      ? {}
+      : {
           palette: {
             primary: {
               main: settings.primaryColor,
@@ -89,6 +85,11 @@ const CustomThemeProvider = (props: Props) => {
             }
           }
         }
+
+    const newTheme = {
+      colorSchemes: {
+        light: customPrimary,
+        dark: customPrimary
       },
       cssVariables: {
         colorSchemeSelector: 'data'

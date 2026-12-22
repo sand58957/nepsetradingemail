@@ -32,23 +32,18 @@ import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 
 // Component Imports
-import CustomAvatar from '@core/components/mui/Avatar'
+import PageHeader from '@components/dashboard/PageHeader'
+import StatStrip from '@components/dashboard/StatStrip'
+import StatusChip from '@components/dashboard/StatusChip'
+
+// Util Imports
+import { formatCount, formatDateTime } from '@components/dashboard/format'
 
 // Service Imports
 import smsService from '@/services/sms'
 
 // Type Imports
 import type { SMSCampaign, SMSCampaignRecipient, SMSNetworkBreakdown } from '@/types/sms'
-
-const statusColorMap: Record<string, 'default' | 'success' | 'primary' | 'warning' | 'error' | 'info'> = {
-  draft: 'default',
-  scheduled: 'info',
-  sending: 'warning',
-  sent: 'success',
-  paused: 'warning',
-  cancelled: 'error',
-  failed: 'error'
-}
 
 interface SMSCampaignDetailProps {
   id: string
@@ -240,7 +235,7 @@ const SMSCampaignDetail = ({ id }: SMSCampaignDetailProps) => {
             {error || 'Campaign not found'}
           </Typography>
           <Button variant='outlined' onClick={() => router.push(`/${locale}/sms/campaigns`)}>
-            Back to Campaigns
+            Back to campaigns
           </Button>
         </CardContent>
       </Card>
@@ -252,164 +247,95 @@ const SMSCampaignDetail = ({ id }: SMSCampaignDetailProps) => {
       <Grid container spacing={6}>
         {/* Campaign Header */}
         <Grid size={{ xs: 12 }}>
-          <Card>
-            <CardContent>
-              <div className='flex items-start flex-wrap gap-4 justify-between'>
-                <div>
-                  <div className='flex items-center gap-3 mb-2'>
-                    <Typography variant='h5'>{campaign.name}</Typography>
-                    <Chip
-                      label={campaign.status.charAt(0).toUpperCase() + campaign.status.slice(1)}
-                      color={statusColorMap[campaign.status]}
-                      variant='tonal'
-                      size='small'
-                    />
-                  </div>
-                  {campaign.started_at && (
-                    <Typography variant='body2' color='text.secondary'>
-                      Started{' '}
-                      {new Date(campaign.started_at).toLocaleDateString('en-US', {
-                        weekday: 'long',
-                        month: 'long',
-                        day: 'numeric',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                      })}
-                    </Typography>
-                  )}
-                  {campaign.scheduled_at && campaign.status === 'scheduled' && (
-                    <Typography variant='body2' color='text.secondary'>
-                      Scheduled for {new Date(campaign.scheduled_at).toLocaleString()}
-                    </Typography>
-                  )}
-                </div>
-                <div className='flex gap-2 flex-wrap'>
-                  {campaign.status === 'draft' && (
-                    <>
-                      <Button
-                        variant='outlined'
-                        startIcon={<i className='tabler-test-pipe' />}
-                        onClick={() => setTestDialogOpen(true)}
-                      >
-                        Test Send
-                      </Button>
-                      <Button
-                        variant='contained'
-                        color='success'
-                        startIcon={<i className='tabler-send' />}
-                        onClick={() => setSendDialogOpen(true)}
-                      >
-                        Send Campaign
-                      </Button>
-                    </>
-                  )}
-                  {campaign.status === 'sending' && (
+          <PageHeader
+            channel='sms'
+            title={campaign.name}
+            status={<StatusChip status={campaign.status} />}
+            back={{ label: 'Campaigns', href: `/${locale}/sms/campaigns` }}
+            description={
+              <>
+                {' '}
+                {campaign.started_at && (
+                  <Typography variant='body2' color='text.secondary'>
+                    Started {formatDateTime(campaign.started_at)}
+                  </Typography>
+                )}
+                {campaign.scheduled_at && campaign.status === 'scheduled' && (
+                  <Typography variant='body2' color='text.secondary'>
+                    Scheduled for {formatDateTime(campaign.scheduled_at)}
+                  </Typography>
+                )}
+              </>
+            }
+            actions={
+              <>
+                {campaign.status === 'draft' && (
+                  <>
                     <Button
                       variant='outlined'
-                      color='warning'
-                      startIcon={<i className='tabler-player-pause' />}
-                      onClick={handlePause}
+                      startIcon={<i className='tabler-test-pipe' />}
+                      onClick={() => setTestDialogOpen(true)}
                     >
-                      Pause
+                      Test send
                     </Button>
-                  )}
-                  {campaign.status === 'paused' && (
                     <Button
                       variant='contained'
-                      color='success'
-                      startIcon={<i className='tabler-player-play' />}
-                      onClick={handleResume}
+                      startIcon={<i className='tabler-send' />}
+                      onClick={() => setSendDialogOpen(true)}
                     >
-                      Resume
+                      Send campaign
                     </Button>
-                  )}
+                  </>
+                )}
+                {campaign.status === 'sending' && (
                   <Button
                     variant='outlined'
-                    color='secondary'
-                    startIcon={<i className='tabler-arrow-left' />}
-                    onClick={() => router.push(`/${locale}/sms/campaigns`)}
+                    color='warning'
+                    startIcon={<i className='tabler-player-pause' />}
+                    onClick={handlePause}
                   >
-                    Back
+                    Pause
                   </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+                )}
+                {campaign.status === 'paused' && (
+                  <Button variant='contained' startIcon={<i className='tabler-player-play' />} onClick={handleResume}>
+                    Resume
+                  </Button>
+                )}
+              </>
+            }
+          />
         </Grid>
 
-        {/* Stats Cards */}
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <Card>
-            <CardContent className='flex items-center gap-4'>
-              <CustomAvatar color='info' skin='light' variant='rounded' size={48}>
-                <i className='tabler-send text-[26px]' />
-              </CustomAvatar>
-              <div>
-                <Typography variant='h5'>{campaign.sent_count.toLocaleString()}</Typography>
-                <Typography variant='body2' color='text.secondary'>
-                  Messages Sent
-                </Typography>
-              </div>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <Card>
-            <CardContent className='flex items-center gap-4'>
-              <CustomAvatar color='success' skin='light' variant='rounded' size={48}>
-                <i className='tabler-check text-[26px]' />
-              </CustomAvatar>
-              <div>
-                <Typography variant='h5'>{deliveryRate}%</Typography>
-                <Typography variant='body2' color='text.secondary'>
-                  Delivered ({campaign.delivered_count.toLocaleString()})
-                </Typography>
-              </div>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <Card>
-            <CardContent className='flex items-center gap-4'>
-              <CustomAvatar color='error' skin='light' variant='rounded' size={48}>
-                <i className='tabler-x text-[26px]' />
-              </CustomAvatar>
-              <div>
-                <Typography variant='h5'>{failRate}%</Typography>
-                <Typography variant='body2' color='text.secondary'>
-                  Failed ({campaign.failed_count.toLocaleString()})
-                </Typography>
-              </div>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <Card>
-            <CardContent className='flex items-center gap-4'>
-              <CustomAvatar color='warning' skin='light' variant='rounded' size={48}>
-                <i className='tabler-coin text-[26px]' />
-              </CustomAvatar>
-              <div>
-                <Typography variant='h5'>{campaign.credits_used.toLocaleString()}</Typography>
-                <Typography variant='body2' color='text.secondary'>
-                  Credits Used
-                </Typography>
-              </div>
-            </CardContent>
-          </Card>
+        <Grid size={{ xs: 12 }}>
+          <StatStrip
+            stats={[
+              {
+                label: 'Messages sent',
+                value: formatCount(campaign.sent_count),
+                hint: `of ${formatCount(campaign.total_targets)} recipients`
+              },
+              {
+                label: 'Delivered',
+                value: `${deliveryRate}%`,
+                hint: `${formatCount(campaign.delivered_count)} messages`
+              },
+              { label: 'Failed', value: `${failRate}%`, hint: `${formatCount(campaign.failed_count)} messages` },
+              { label: 'Credits used', value: formatCount(campaign.credits_used) }
+            ]}
+          />
         </Grid>
 
         {/* Sending Progress */}
         {campaign.status === 'sending' && campaign.total_targets > 0 && (
           <Grid size={{ xs: 12 }}>
             <Card>
-              <CardHeader title='Sending Progress' />
+              <CardHeader title='Sending progress' />
               <CardContent>
                 <div className='flex flex-col gap-2'>
                   <div className='flex items-center justify-between'>
                     <Typography>
-                      {campaign.sent_count} / {campaign.total_targets} messages sent
+                      {formatCount(campaign.sent_count)} of {formatCount(campaign.total_targets)} messages sent
                     </Typography>
                     <Typography className='font-medium'>
                       {((campaign.sent_count / campaign.total_targets) * 100).toFixed(0)}%
@@ -418,7 +344,6 @@ const SMSCampaignDetail = ({ id }: SMSCampaignDetailProps) => {
                   <LinearProgress
                     variant='determinate'
                     value={(campaign.sent_count / campaign.total_targets) * 100}
-                    color='success'
                     sx={{ height: 8, borderRadius: 4 }}
                   />
                 </div>
@@ -455,7 +380,7 @@ const SMSCampaignDetail = ({ id }: SMSCampaignDetailProps) => {
         {networkBreakdown.length > 0 && (
           <Grid size={{ xs: 12, md: campaign.message_text ? 6 : 6 }}>
             <Card>
-              <CardHeader title='Network Breakdown' subheader='Message distribution by carrier' />
+              <CardHeader title='Network breakdown' subheader='Message distribution by carrier' />
               <CardContent>
                 <Table>
                   <TableHead>
@@ -503,7 +428,7 @@ const SMSCampaignDetail = ({ id }: SMSCampaignDetailProps) => {
         {statusBreakdown.length > 0 && (
           <Grid size={{ xs: 12, md: 6 }}>
             <Card>
-              <CardHeader title='Message Status Breakdown' />
+              <CardHeader title='Message status breakdown' />
               <CardContent>
                 <Table>
                   <TableBody>
@@ -542,45 +467,40 @@ const SMSCampaignDetail = ({ id }: SMSCampaignDetailProps) => {
         {/* Campaign Details */}
         <Grid size={{ xs: 12, md: 6 }}>
           <Card>
-            <CardHeader title='Campaign Details' />
+            <CardHeader title='Campaign details' />
             <CardContent>
               <Table>
                 <TableBody>
                   <TableRow>
                     <TableCell className='font-medium'>Status</TableCell>
                     <TableCell>
-                      <Chip
-                        label={campaign.status.charAt(0).toUpperCase() + campaign.status.slice(1)}
-                        color={statusColorMap[campaign.status]}
-                        size='small'
-                        variant='tonal'
-                      />
+                      <StatusChip status={campaign.status} />
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className='font-medium'>Total Targets</TableCell>
+                    <TableCell className='font-medium'>Total targets</TableCell>
                     <TableCell>
                       {campaign.total_targets > 0 ? campaign.total_targets.toLocaleString() : 'Not calculated yet'}
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className='font-medium'>Credits Used</TableCell>
+                    <TableCell className='font-medium'>Credits used</TableCell>
                     <TableCell>{campaign.credits_used.toLocaleString()}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className='font-medium'>Created</TableCell>
-                    <TableCell>{new Date(campaign.created_at).toLocaleString()}</TableCell>
+                    <TableCell>{formatDateTime(campaign.created_at)}</TableCell>
                   </TableRow>
                   {campaign.started_at && (
                     <TableRow>
                       <TableCell className='font-medium'>Started</TableCell>
-                      <TableCell>{new Date(campaign.started_at).toLocaleString()}</TableCell>
+                      <TableCell>{formatDateTime(campaign.started_at)}</TableCell>
                     </TableRow>
                   )}
                   {campaign.completed_at && (
                     <TableRow>
                       <TableCell className='font-medium'>Completed</TableCell>
-                      <TableCell>{new Date(campaign.completed_at).toLocaleString()}</TableCell>
+                      <TableCell>{formatDateTime(campaign.completed_at)}</TableCell>
                     </TableRow>
                   )}
                 </TableBody>
@@ -593,7 +513,7 @@ const SMSCampaignDetail = ({ id }: SMSCampaignDetailProps) => {
         <Grid size={{ xs: 12 }}>
           <Card>
             <CardHeader
-              title={`Recipients (${recipients.length})`}
+              title={`Recipients (${formatCount(recipients.length)})`}
               subheader={
                 recipients.length === 0
                   ? 'No messages have been sent for this campaign yet'
@@ -664,12 +584,12 @@ const SMSCampaignDetail = ({ id }: SMSCampaignDetailProps) => {
                           </TableCell>
                           <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
                             <Typography variant='caption'>
-                              {recipient.submitted_at ? new Date(recipient.submitted_at).toLocaleString() : '--'}
+                              {recipient.submitted_at ? formatDateTime(recipient.submitted_at) : '–'}
                             </Typography>
                           </TableCell>
                           <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
                             <Typography variant='caption'>
-                              {recipient.delivered_at ? new Date(recipient.delivered_at).toLocaleString() : '--'}
+                              {recipient.delivered_at ? formatDateTime(recipient.delivered_at) : '–'}
                             </Typography>
                           </TableCell>
                           <TableCell>
@@ -690,14 +610,14 @@ const SMSCampaignDetail = ({ id }: SMSCampaignDetailProps) => {
 
       {/* Test Send Dialog */}
       <Dialog open={testDialogOpen} onClose={() => setTestDialogOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>Send Test SMS</DialogTitle>
+        <DialogTitle>Send test SMS</DialogTitle>
         <DialogContent>
           <Typography variant='body2' color='text.secondary' className='mb-4'>
             Send a test message to a single phone number to preview before sending to all contacts.
           </Typography>
           <TextField
             fullWidth
-            label='Phone Number'
+            label='Phone number'
             placeholder='e.g. 9779812345678'
             value={testPhone}
             onChange={e => setTestPhone(e.target.value)}
@@ -713,14 +633,14 @@ const SMSCampaignDetail = ({ id }: SMSCampaignDetailProps) => {
             disabled={testingSend}
             startIcon={testingSend ? <CircularProgress size={18} /> : <i className='tabler-send' />}
           >
-            {testingSend ? 'Sending...' : 'Send Test'}
+            {testingSend ? 'Sending...' : 'Send test'}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Send Campaign Dialog */}
       <Dialog open={sendDialogOpen} onClose={() => setSendDialogOpen(false)}>
-        <DialogTitle>Send Campaign</DialogTitle>
+        <DialogTitle>Send campaign</DialogTitle>
         <DialogContent>
           <Alert severity='warning' className='mb-3'>
             This will send SMS messages to all matching opted-in contacts. Credits will be deducted. This action cannot
@@ -732,12 +652,11 @@ const SMSCampaignDetail = ({ id }: SMSCampaignDetailProps) => {
           <Button onClick={() => setSendDialogOpen(false)}>Cancel</Button>
           <Button
             variant='contained'
-            color='success'
             onClick={handleSendCampaign}
             disabled={sending}
             startIcon={sending ? <CircularProgress size={18} /> : <i className='tabler-send' />}
           >
-            {sending ? 'Starting...' : 'Confirm & Send'}
+            {sending ? 'Starting...' : 'Confirm & send'}
           </Button>
         </DialogActions>
       </Dialog>

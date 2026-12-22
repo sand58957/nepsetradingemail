@@ -6,6 +6,9 @@ import classnames from 'classnames'
 // Type Imports
 import type { ChildrenType } from '@core/types'
 
+// Component Imports
+import PageSlot from '../PageSlot'
+
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
 
@@ -31,7 +34,7 @@ const LayoutContent = ({ children }: ChildrenType) => {
         [verticalLayoutClasses.contentWide]: contentWide
       })}
     >
-      {children}
+      <PageSlot>{children}</PageSlot>
     </StyledMain>
   )
 }

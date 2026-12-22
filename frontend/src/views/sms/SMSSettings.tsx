@@ -19,6 +19,9 @@ import InputAdornment from '@mui/material/InputAdornment'
 import IconButton from '@mui/material/IconButton'
 import Divider from '@mui/material/Divider'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
 // Service Imports
 import smsService from '@/services/sms'
 
@@ -127,40 +130,32 @@ const SMSSettings = () => {
       <Grid container spacing={6}>
         {/* Header */}
         <Grid size={{ xs: 12 }}>
-          <Card>
-            <CardContent>
-              <div className='flex items-center justify-between flex-wrap gap-4'>
-                <div className='flex items-center gap-3'>
-                  <i className='tabler-message text-[32px] text-blue-500' />
-                  <div>
-                    <Typography variant='h5'>SMS Settings</Typography>
-                    <Typography variant='body2' color='text.secondary'>
-                      Configure your Aakash SMS API credentials
-                    </Typography>
-                  </div>
-                </div>
-                <div className='flex items-center gap-2'>
-                  {connectionStatus === 'connected' && (
-                    <Chip label='Connected' color='success' variant='tonal' icon={<i className='tabler-check' />} />
-                  )}
-                  {connectionStatus === 'failed' && (
-                    <Chip label='Disconnected' color='error' variant='tonal' icon={<i className='tabler-x' />} />
-                  )}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          <PageHeader
+            channel='sms'
+            title='SMS settings'
+            description={'Configure your Aakash SMS API credentials'}
+            status={
+              <>
+                {connectionStatus === 'connected' && (
+                  <Chip label='Connected' color='success' variant='tonal' icon={<i className='tabler-check' />} />
+                )}
+                {connectionStatus === 'failed' && (
+                  <Chip label='Disconnected' color='error' variant='tonal' icon={<i className='tabler-x' />} />
+                )}
+              </>
+            }
+          />
         </Grid>
 
         {/* API Configuration */}
         <Grid size={{ xs: 12, md: 8 }}>
           <Card>
-            <CardHeader title='API Configuration' subheader='Enter your Aakash SMS API credentials' />
+            <CardHeader title='API configuration' subheader='Enter your Aakash SMS API credentials' />
             <CardContent>
               <div className='flex flex-col gap-5'>
                 <TextField
                   fullWidth
-                  label='Auth Token *'
+                  label='Auth token *'
                   placeholder='Enter your Aakash SMS auth token'
                   type={showToken ? 'text' : 'password'}
                   value={settings.auth_token || ''}
@@ -195,7 +190,7 @@ const SMSSettings = () => {
 
                 <TextField
                   fullWidth
-                  label='Send Rate (messages/second)'
+                  label='Send rate (messages/second)'
                   type='number'
                   value={settings.send_rate || 10}
                   onChange={e => setSettings({ ...settings, send_rate: parseInt(e.target.value) || 10 })}
@@ -210,7 +205,7 @@ const SMSSettings = () => {
                     disabled={saving}
                     startIcon={saving ? <CircularProgress size={18} /> : <i className='tabler-device-floppy' />}
                   >
-                    {saving ? 'Saving...' : 'Save Settings'}
+                    {saving ? 'Saving...' : 'Save settings'}
                   </Button>
                   <Button
                     variant='outlined'
@@ -218,7 +213,7 @@ const SMSSettings = () => {
                     disabled={testing || !configured}
                     startIcon={testing ? <CircularProgress size={18} /> : <i className='tabler-plug-connected' />}
                   >
-                    {testing ? 'Testing...' : 'Test Connection'}
+                    {testing ? 'Testing...' : 'Test connection'}
                   </Button>
                 </div>
               </div>
@@ -229,7 +224,7 @@ const SMSSettings = () => {
         {/* Help / Info */}
         <Grid size={{ xs: 12, md: 4 }}>
           <Card>
-            <CardHeader title='Setup Guide' subheader='Follow these steps to connect Aakash SMS' />
+            <CardHeader title='Setup guide' subheader='Follow these steps to connect Aakash SMS' />
             <CardContent>
               <div className='flex flex-col gap-4'>
                 <Alert severity='info' icon={<i className='tabler-info-circle' />}>
@@ -265,7 +260,7 @@ const SMSSettings = () => {
                     rel='noopener noreferrer'
                     style={{ color: 'var(--mui-palette-primary-main)' }}
                   >
-                    Aakash SMS Dashboard
+                    Aakash SMS dashboard
                   </a>{' '}
                   &rarr; Go to <strong>&ldquo;Buy Credits&rdquo;</strong> &rarr; Choose a package and complete payment.
                   Credits are required to send messages.
@@ -278,7 +273,7 @@ const SMSSettings = () => {
                 </Typography>
                 <Typography variant='body2' color='text.secondary'>
                   In Aakash SMS Dashboard &rarr; Go to <strong>&ldquo;API Settings&rdquo;</strong> or{' '}
-                  <strong>&ldquo;Developer&rdquo;</strong> section &rarr; Copy your <strong>Auth Token</strong>. This is
+                  <strong>&ldquo;Developer&rdquo;</strong> section &rarr; Copy your <strong>Auth token</strong>. This is
                   the API key used to authenticate your requests.
                 </Typography>
 
@@ -299,7 +294,7 @@ const SMSSettings = () => {
                   Step 5: Save &amp; Test
                 </Typography>
                 <Typography variant='body2' color='text.secondary'>
-                  Enter your <strong>Auth Token</strong> and <strong>Sender ID</strong> &rarr; Click{' '}
+                  Enter your <strong>Auth token</strong> and <strong>Sender ID</strong> &rarr; Click{' '}
                   <strong>&ldquo;Save Settings&rdquo;</strong> &rarr; Click{' '}
                   <strong>&ldquo;Test Connection&rdquo;</strong> to verify credentials and check your credit balance.
                 </Typography>

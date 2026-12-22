@@ -20,6 +20,9 @@ import IconButton from '@mui/material/IconButton'
 import Divider from '@mui/material/Divider'
 import Box from '@mui/material/Box'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
 // Service Imports
 import messengerService from '@/services/messenger'
 
@@ -219,43 +222,30 @@ const MessengerSettings = () => {
       <Grid container spacing={6}>
         {/* Header */}
         <Grid size={{ xs: 12 }}>
-          <Card>
-            <CardContent>
-              <div className='flex items-center justify-between flex-wrap gap-4'>
-                <div className='flex items-center gap-3'>
-                  <i className='tabler-brand-facebook-messenger text-[32px]' style={{ color: '#0084FF' }} />
-                  <div>
-                    <Typography variant='h5'>Messenger Settings</Typography>
-                    <Typography variant='body2' color='text.secondary'>
-                      Configure your Facebook Messenger API credentials
-                    </Typography>
-                  </div>
-                </div>
-                <div className='flex items-center gap-2'>
-                  {connectionStatus === 'connected' && (
-                    <Chip label='Connected' color='success' variant='tonal' icon={<i className='tabler-check' />} />
-                  )}
-                  {connectionStatus === 'failed' && (
-                    <Chip label='Disconnected' color='error' variant='tonal' icon={<i className='tabler-x' />} />
-                  )}
-                  {pageName && (
-                    <Chip
-                      label={pageName}
-                      color='info'
-                      variant='tonal'
-                      icon={<i className='tabler-brand-facebook' />}
-                    />
-                  )}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          <PageHeader
+            channel='messenger'
+            title='Messenger settings'
+            description={'Configure your Facebook Messenger API credentials'}
+            status={
+              <>
+                {connectionStatus === 'connected' && (
+                  <Chip label='Connected' color='success' variant='tonal' icon={<i className='tabler-check' />} />
+                )}
+                {connectionStatus === 'failed' && (
+                  <Chip label='Disconnected' color='error' variant='tonal' icon={<i className='tabler-x' />} />
+                )}
+                {pageName && (
+                  <Chip label={pageName} color='info' variant='tonal' icon={<i className='tabler-brand-facebook' />} />
+                )}
+              </>
+            }
+          />
         </Grid>
 
         {/* API Configuration */}
         <Grid size={{ xs: 12, md: 8 }}>
           <Card>
-            <CardHeader title='Messenger Configuration' subheader='Enter your Facebook Messenger API credentials' />
+            <CardHeader title='Messenger configuration' subheader='Enter your Facebook Messenger API credentials' />
             <CardContent>
               <div className='flex flex-col gap-5'>
                 <TextField
@@ -269,8 +259,8 @@ const MessengerSettings = () => {
 
                 <TextField
                   fullWidth
-                  label='Page Access Token *'
-                  placeholder='Enter your Page Access Token'
+                  label='Page access token *'
+                  placeholder='Enter your Page access token'
                   type={showPageAccessToken ? 'text' : 'password'}
                   value={settings.page_access_token || ''}
                   onChange={e => setSettings({ ...settings, page_access_token: e.target.value })}
@@ -297,7 +287,7 @@ const MessengerSettings = () => {
                 <TextField
                   fullWidth
                   label='App ID *'
-                  placeholder='Enter your Facebook App ID'
+                  placeholder='Enter your Facebook app ID'
                   value={settings.app_id || ''}
                   onChange={e => setSettings({ ...settings, app_id: e.target.value })}
                   helperText='Your Facebook App ID from the App Dashboard'
@@ -305,8 +295,8 @@ const MessengerSettings = () => {
 
                 <TextField
                   fullWidth
-                  label='App Secret *'
-                  placeholder='Enter your Facebook App Secret'
+                  label='App secret *'
+                  placeholder='Enter your Facebook app secret'
                   type={showAppSecret ? 'text' : 'password'}
                   value={settings.app_secret || ''}
                   onChange={e => setSettings({ ...settings, app_secret: e.target.value })}
@@ -332,7 +322,7 @@ const MessengerSettings = () => {
 
                 <TextField
                   fullWidth
-                  label='Verify Token *'
+                  label='Verify token *'
                   placeholder='Enter a custom verify token for webhook validation'
                   value={settings.verify_token || ''}
                   onChange={e => setSettings({ ...settings, verify_token: e.target.value })}
@@ -343,7 +333,7 @@ const MessengerSettings = () => {
 
                 <TextField
                   fullWidth
-                  label='Send Rate (messages/second)'
+                  label='Send rate (messages/second)'
                   type='number'
                   value={settings.send_rate || 10}
                   onChange={e => setSettings({ ...settings, send_rate: parseInt(e.target.value) || 10 })}
@@ -354,7 +344,7 @@ const MessengerSettings = () => {
                 <Divider />
 
                 <Typography variant='subtitle1' className='font-medium'>
-                  Opt-in Keyword Settings
+                  Opt-in keyword settings
                 </Typography>
                 <Typography variant='body2' color='text.secondary' className='-mt-3'>
                   Require users to send a secret keyword before adding them as contacts. Leave empty to auto-subscribe
@@ -364,7 +354,7 @@ const MessengerSettings = () => {
                 <div className='flex flex-col sm:flex-row gap-3 sm:items-start'>
                   <TextField
                     fullWidth
-                    label='Opt-in Keyword'
+                    label='Opt-in keyword'
                     placeholder='e.g. JOIN, SUBSCRIBE, NEPSE2024'
                     value={settings.opt_in_keyword || ''}
                     onChange={e => setSettings({ ...settings, opt_in_keyword: e.target.value })}
@@ -377,13 +367,13 @@ const MessengerSettings = () => {
                     sx={{ mt: 0.5, minWidth: 160, height: { sm: 56 } }}
                     startIcon={generatingKeyword ? <CircularProgress size={16} /> : <i className='tabler-refresh' />}
                   >
-                    {generatingKeyword ? 'Generating...' : 'Generate Key'}
+                    {generatingKeyword ? 'Generating...' : 'Generate key'}
                   </Button>
                 </div>
 
                 <TextField
                   fullWidth
-                  label='Keyword Prompt Message'
+                  label='Keyword prompt message'
                   placeholder='e.g. Welcome! To subscribe, please send the keyword: JOIN'
                   value={settings.keyword_prompt || ''}
                   onChange={e => setSettings({ ...settings, keyword_prompt: e.target.value })}
@@ -394,7 +384,7 @@ const MessengerSettings = () => {
 
                 <TextField
                   fullWidth
-                  label='Welcome Message'
+                  label='Welcome message'
                   placeholder='e.g. You have been successfully subscribed! Send STOP to unsubscribe.'
                   value={settings.welcome_message || ''}
                   onChange={e => setSettings({ ...settings, welcome_message: e.target.value })}
@@ -410,7 +400,7 @@ const MessengerSettings = () => {
                     disabled={saving}
                     startIcon={saving ? <CircularProgress size={18} /> : <i className='tabler-device-floppy' />}
                   >
-                    {saving ? 'Saving...' : 'Save Settings'}
+                    {saving ? 'Saving...' : 'Save settings'}
                   </Button>
                   <Button
                     variant='outlined'
@@ -418,7 +408,7 @@ const MessengerSettings = () => {
                     disabled={testing || !configured}
                     startIcon={testing ? <CircularProgress size={18} /> : <i className='tabler-plug-connected' />}
                   >
-                    {testing ? 'Testing...' : 'Test Connection'}
+                    {testing ? 'Testing...' : 'Test connection'}
                   </Button>
                 </div>
               </div>
@@ -430,7 +420,7 @@ const MessengerSettings = () => {
         <Grid size={{ xs: 12, md: 4 }}>
           <div className='flex flex-col gap-6'>
             <Card>
-              <CardHeader title='Setup Guide' subheader='Follow these steps to connect your Facebook Page' />
+              <CardHeader title='Setup guide' subheader='Follow these steps to connect your Facebook Page' />
               <CardContent>
                 <div className='flex flex-col gap-4'>
                   <Alert severity='info' icon={<i className='tabler-info-circle' />}>
@@ -579,7 +569,7 @@ const MessengerSettings = () => {
 
             {/* QR Code Upload */}
             <Card>
-              <CardHeader title='QR Code' subheader='Upload a QR code for customers to scan and message your page' />
+              <CardHeader title='QR code' subheader='Upload a QR code for customers to scan and message your page' />
               <CardContent>
                 <div className='flex flex-col gap-4'>
                   {settings.qr_code_url ? (
@@ -604,7 +594,7 @@ const MessengerSettings = () => {
                         onClick={handleDeleteQR}
                         startIcon={<i className='tabler-trash' />}
                       >
-                        Remove QR Code
+                        Remove QR code
                       </Button>
                     </Box>
                   ) : (
@@ -646,7 +636,7 @@ const MessengerSettings = () => {
                       startIcon={uploadingQR ? <CircularProgress size={16} /> : <i className='tabler-upload' />}
                       fullWidth
                     >
-                      {uploadingQR ? 'Uploading...' : 'Upload QR Code'}
+                      {uploadingQR ? 'Uploading...' : 'Upload QR code'}
                     </Button>
                   )}
 

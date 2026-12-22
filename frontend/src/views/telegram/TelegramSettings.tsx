@@ -19,6 +19,9 @@ import InputAdornment from '@mui/material/InputAdornment'
 import IconButton from '@mui/material/IconButton'
 import Divider from '@mui/material/Divider'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
 // Service Imports
 import telegramService from '@/services/telegram'
 
@@ -134,48 +137,35 @@ const TelegramSettings = () => {
       <Grid container spacing={6}>
         {/* Header */}
         <Grid size={{ xs: 12 }}>
-          <Card>
-            <CardContent>
-              <div className='flex items-center justify-between flex-wrap gap-4'>
-                <div className='flex items-center gap-3'>
-                  <i className='tabler-brand-telegram text-[32px]' style={{ color: '#0088cc' }} />
-                  <div>
-                    <Typography variant='h5'>Telegram Settings</Typography>
-                    <Typography variant='body2' color='text.secondary'>
-                      Configure your Telegram Bot API credentials
-                    </Typography>
-                  </div>
-                </div>
-                <div className='flex items-center gap-2'>
-                  {connectionStatus === 'connected' && (
-                    <Chip label='Connected' color='success' variant='tonal' icon={<i className='tabler-check' />} />
-                  )}
-                  {connectionStatus === 'failed' && (
-                    <Chip label='Disconnected' color='error' variant='tonal' icon={<i className='tabler-x' />} />
-                  )}
-                  {botUsername && (
-                    <Chip
-                      label={`@${botUsername}`}
-                      color='info'
-                      variant='tonal'
-                      icon={<i className='tabler-robot' />}
-                    />
-                  )}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          <PageHeader
+            channel='telegram'
+            title='Telegram settings'
+            description={'Configure your Telegram Bot API credentials'}
+            status={
+              <>
+                {connectionStatus === 'connected' && (
+                  <Chip label='Connected' color='success' variant='tonal' icon={<i className='tabler-check' />} />
+                )}
+                {connectionStatus === 'failed' && (
+                  <Chip label='Disconnected' color='error' variant='tonal' icon={<i className='tabler-x' />} />
+                )}
+                {botUsername && (
+                  <Chip label={`@${botUsername}`} color='info' variant='tonal' icon={<i className='tabler-robot' />} />
+                )}
+              </>
+            }
+          />
         </Grid>
 
         {/* API Configuration */}
         <Grid size={{ xs: 12, md: 8 }}>
           <Card>
-            <CardHeader title='Bot Configuration' subheader='Enter your Telegram Bot API credentials' />
+            <CardHeader title='Bot configuration' subheader='Enter your Telegram Bot API credentials' />
             <CardContent>
               <div className='flex flex-col gap-5'>
                 <TextField
                   fullWidth
-                  label='Bot Token *'
+                  label='Bot token *'
                   placeholder='Enter your Telegram bot token (e.g. 123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11)'
                   type={showToken ? 'text' : 'password'}
                   value={settings.bot_token || ''}
@@ -202,7 +192,7 @@ const TelegramSettings = () => {
 
                 <TextField
                   fullWidth
-                  label='Send Rate (messages/second)'
+                  label='Send rate (messages/second)'
                   type='number'
                   value={settings.send_rate || 10}
                   onChange={e => setSettings({ ...settings, send_rate: parseInt(e.target.value) || 10 })}
@@ -214,7 +204,7 @@ const TelegramSettings = () => {
 
                 <TextField
                   fullWidth
-                  label='Subscription Code (Password Gate)'
+                  label='Subscription code (Password gate)'
                   value={settings.subscription_code || ''}
                   onChange={e => setSettings({ ...settings, subscription_code: e.target.value.toUpperCase() })}
                   helperText='Users must send /start CODE to subscribe. Leave empty to allow open subscription without a code.'
@@ -228,7 +218,7 @@ const TelegramSettings = () => {
                     disabled={saving}
                     startIcon={saving ? <CircularProgress size={18} /> : <i className='tabler-device-floppy' />}
                   >
-                    {saving ? 'Saving...' : 'Save Settings'}
+                    {saving ? 'Saving...' : 'Save settings'}
                   </Button>
                   <Button
                     variant='outlined'
@@ -236,7 +226,7 @@ const TelegramSettings = () => {
                     disabled={testing || !configured}
                     startIcon={testing ? <CircularProgress size={18} /> : <i className='tabler-plug-connected' />}
                   >
-                    {testing ? 'Testing...' : 'Test Connection'}
+                    {testing ? 'Testing...' : 'Test connection'}
                   </Button>
                 </div>
               </div>
@@ -247,7 +237,7 @@ const TelegramSettings = () => {
         {/* Help / Info */}
         <Grid size={{ xs: 12, md: 4 }}>
           <Card>
-            <CardHeader title='Setup Guide' subheader='Follow these steps to connect your Telegram Bot' />
+            <CardHeader title='Setup guide' subheader='Follow these steps to connect your Telegram Bot' />
             <CardContent>
               <div className='flex flex-col gap-4'>
                 <Alert severity='info' icon={<i className='tabler-info-circle' />}>
@@ -290,7 +280,7 @@ const TelegramSettings = () => {
                 <Typography variant='body2' color='text.secondary'>
                   BotFather will reply with your <strong>bot token</strong> (looks like{' '}
                   <code>123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11</code>). Copy this token and paste it in the{' '}
-                  <strong>Bot Token</strong> field on the left.
+                  <strong>Bot token</strong> field on the left.
                 </Typography>
 
                 <Divider />
@@ -299,7 +289,7 @@ const TelegramSettings = () => {
                   Step 4: Set Subscription Code (Optional)
                 </Typography>
                 <Typography variant='body2' color='text.secondary'>
-                  Enter a <strong>Subscription Code</strong> to require users to send <code>/start CODE</code> to
+                  Enter a <strong>Subscription code</strong> to require users to send <code>/start CODE</code> to
                   subscribe. Leave empty to allow anyone to subscribe with just <code>/start</code>.
                 </Typography>
 

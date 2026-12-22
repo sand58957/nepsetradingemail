@@ -21,7 +21,7 @@ const menuSectionStyles = (verticalNavOptions: VerticalNavState, theme: Theme): 
         color: 'var(--mui-palette-text-disabled)',
         paddingInline: '12px !important',
         paddingBlock: `${theme.spacing(collapsedNotHovered ? 3.625 : 1.5)} !important`,
-        marginBlockStart: theme.spacing(3.5),
+        marginBlockStart: theme.spacing(4),
 
         '&:before': {
           content: '""',
@@ -37,10 +37,9 @@ const menuSectionStyles = (verticalNavOptions: VerticalNavState, theme: Theme): 
 
         [`& .${menuClasses.menuSectionLabel}`]: {
           flexGrow: 0,
-          textTransform: 'uppercase',
-          fontSize: '13px',
-          lineHeight: 1.38462,
-          letterSpacing: '0.4px',
+          fontSize: '0.8125rem',
+          fontWeight: 500,
+          lineHeight: 1.4,
           ...(collapsedNotHovered && {
             display: 'none'
           })

@@ -13,6 +13,9 @@ let cachedToken: string | null = null
 let tokenFetchedAt = 0
 const TOKEN_CACHE_MS = 5 * 60 * 1000 // Cache token for 5 minutes
 
+// A screen that loads several things at once asks for the session only once
+let sessionRequest: ReturnType<typeof getSession> | null = null
+
 const getToken = async (): Promise<string | null> => {
   const now = Date.now()
 
@@ -20,11 +23,15 @@ const getToken = async (): Promise<string | null> => {
     return cachedToken
   }
 
-  const session = await getSession()
+  sessionRequest ??= getSession().finally(() => {
+    sessionRequest = null
+  })
+
+  const session = await sessionRequest
 
   if (session?.accessToken) {
     cachedToken = session.accessToken as string
-    tokenFetchedAt = now
+    tokenFetchedAt = Date.now()
 
     return cachedToken
   }

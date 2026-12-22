@@ -1,9 +1,6 @@
 // Next Imports
 import type { Metadata } from 'next'
 
-// MUI Imports
-import Typography from '@mui/material/Typography'
-
 // Component Imports
 import NprPricing from '@views/front-pages/pricing/NprPricing'
 import PricingFaqs from '@views/front-pages/pricing/PricingFaqs'
@@ -24,12 +21,7 @@ export const metadata: Metadata = pageMetadata({
 export default function PricingPage() {
   return (
     <div className='bg-backgroundPaper'>
-      <div className='pbs-[120px] text-center'>
-        <Typography variant='h3' component='h1' className='font-bold'>
-          Nepal Fillings pricing
-        </Typography>
-      </div>
-      <NprPricing />
+      <NprPricing pageTitle='Nepal Fillings pricing' />
       <PricingFaqs />
     </div>
   )

@@ -5,9 +5,6 @@ import type { Metadata } from 'next'
 import Button from '@mui/material/Button'
 import InitColorSchemeScript from '@mui/material/InitColorSchemeScript'
 
-// Third-party Imports
-import 'react-perfect-scrollbar/dist/css/styles.css'
-
 // Type Imports
 import type { ChildrenType } from '@core/types'
 
@@ -20,6 +17,9 @@ import BlankLayout from '@layouts/BlankLayout'
 import FrontLayout from '@components/layout/front-pages'
 import ScrollToTop from '@core/components/scroll-to-top'
 import WhatsAppFloat from '@components/layout/front-pages/WhatsAppFloat'
+
+// Config Imports
+import themeConfig from '@configs/themeConfig'
 
 // Util Imports
 import { getSystemMode } from '@core/utils/serverHelpers'
@@ -47,13 +47,13 @@ export const metadata: Metadata = {
 
 const Layout = async ({ children }: ChildrenType) => {
   // Vars
-  const systemMode = await getSystemMode()
+  const systemMode = await getSystemMode(themeConfig.frontPagesMode)
 
   return (
     <html id='__next' lang='en' suppressHydrationWarning>
       <head>
         <meta name='viewport' content='width=device-width, initial-scale=1' />
-        <meta name='theme-color' content='#7c3aed' />
+        <meta name='theme-color' content='#ffffff' />
         {/* canonical is emitted per-page via Next.js metadata `alternates.canonical` — do NOT hardcode it here, it produces duplicate <link rel="canonical"> tags */}
         {/* No geo.* meta: search engines ignore it, and the coordinates were
             Kathmandu's centre rather than the Koteshwor office. */}
@@ -62,7 +62,7 @@ const Layout = async ({ children }: ChildrenType) => {
       </head>
       <body className='flex is-full min-bs-full flex-auto flex-col'>
         <InitColorSchemeScript attribute='data' defaultMode={systemMode} />
-        <Providers direction='ltr'>
+        <Providers direction='ltr' defaultMode={themeConfig.frontPagesMode}>
           <BlankLayout systemMode={systemMode}>
             <IntersectionProvider>
               <FrontLayout>
@@ -73,6 +73,10 @@ const Layout = async ({ children }: ChildrenType) => {
                     variant='contained'
                     aria-label='Scroll to top'
                     className='is-10 bs-10 rounded-full p-0 min-is-0 flex items-center justify-center'
+                    sx={{
+                      backgroundColor: 'var(--nf-action)',
+                      '&:hover': { backgroundColor: 'var(--nf-action-hover)' }
+                    }}
                   >
                     <i className='tabler-arrow-up' />
                   </Button>

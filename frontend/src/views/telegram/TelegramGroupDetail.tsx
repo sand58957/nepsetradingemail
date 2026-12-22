@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 
-import { useRouter, useParams } from 'next/navigation'
+import { useParams } from 'next/navigation'
 
 import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
@@ -31,6 +31,9 @@ import Checkbox from '@mui/material/Checkbox'
 import InputAdornment from '@mui/material/InputAdornment'
 import Grid from '@mui/material/Grid'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
 import telegramService from '@/services/telegram'
 import type { TelegramContactGroup, TelegramContact } from '@/types/telegram'
 
@@ -40,7 +43,6 @@ export interface TelegramGroupDetailProps {
 
 const TelegramGroupDetail = ({ id }: TelegramGroupDetailProps) => {
   const groupId = Number(id)
-  const router = useRouter()
   const { lang } = useParams()
   const locale = (lang as string) || 'en'
 
@@ -254,32 +256,21 @@ const TelegramGroupDetail = ({ id }: TelegramGroupDetailProps) => {
 
   return (
     <>
-      {/* Group Header */}
-      <Card className='mb-6'>
-        <CardContent>
-          <div className='flex items-center justify-between flex-wrap gap-4'>
-            <div className='flex items-center gap-3'>
-              <Box sx={{ width: 16, height: 16, borderRadius: '50%', backgroundColor: group.color }} />
-              <div>
-                <Typography variant='h5'>{group.name}</Typography>
-                {group.description && (
-                  <Typography variant='body2' color='text.secondary'>
-                    {group.description}
-                  </Typography>
-                )}
-              </div>
-              <Chip label={`${memberCount} members`} size='small' variant='tonal' color='primary' />
-            </div>
-            <Button
-              variant='outlined'
-              startIcon={<i className='tabler-arrow-left' />}
-              onClick={() => router.push(`/${locale}/telegram/groups`)}
-            >
-              Back to Groups
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      <div className='mbe-6'>
+        <PageHeader
+          channel='telegram'
+          title={group.name}
+          description={group.description}
+          status={
+            <Chip
+              label={`${memberCount.toLocaleString('en-US')} ${memberCount === 1 ? 'member' : 'members'}`}
+              size='small'
+              variant='tonal'
+            />
+          }
+          back={{ label: 'Groups', href: `/${locale}/telegram/groups` }}
+        />
+      </div>
 
       {/* Members */}
       <Card>
@@ -304,7 +295,7 @@ const TelegramGroupDetail = ({ id }: TelegramGroupDetailProps) => {
                 startIcon={<i className='tabler-user-plus' />}
                 onClick={() => setAddDialogOpen(true)}
               >
-                Add Members
+                Add members
               </Button>
             </div>
           }
@@ -354,6 +345,7 @@ const TelegramGroupDetail = ({ id }: TelegramGroupDetailProps) => {
                   <TableRow>
                     <TableCell padding='checkbox'>
                       <Checkbox
+                        slotProps={{ input: { 'aria-label': 'Select everyone on this page' } }}
                         checked={selectedIds.length === members.length && members.length > 0}
                         indeterminate={selectedIds.length > 0 && selectedIds.length < members.length}
                         onChange={e => handleSelectAll(e.target.checked)}
@@ -372,6 +364,7 @@ const TelegramGroupDetail = ({ id }: TelegramGroupDetailProps) => {
                     <TableRow key={contact.id} hover selected={selectedIds.includes(contact.id)}>
                       <TableCell padding='checkbox'>
                         <Checkbox
+                          slotProps={{ input: { 'aria-label': `Select ${contact.name || contact.chat_id}` } }}
                           checked={selectedIds.includes(contact.id)}
                           onChange={e => handleSelectOne(contact.id, e.target.checked)}
                         />
@@ -387,7 +380,7 @@ const TelegramGroupDetail = ({ id }: TelegramGroupDetailProps) => {
                       </TableCell>
                       <TableCell>
                         <Chip
-                          label={contact.opted_in ? 'Opted In' : 'Opted Out'}
+                          label={contact.opted_in ? 'Opted in' : 'Opted out'}
                           color={contact.opted_in ? 'success' : 'default'}
                           size='small'
                           variant='tonal'
@@ -478,6 +471,7 @@ const TelegramGroupDetail = ({ id }: TelegramGroupDetailProps) => {
                     <TableRow>
                       <TableCell padding='checkbox'>
                         <Checkbox
+                          slotProps={{ input: { 'aria-label': 'Select everyone in this list' } }}
                           checked={allContacts.length > 0 && allContacts.every(c => addSelectedIds.includes(c.id))}
                           indeterminate={
                             allContacts.some(c => addSelectedIds.includes(c.id)) &&
@@ -518,7 +512,7 @@ const TelegramGroupDetail = ({ id }: TelegramGroupDetailProps) => {
                         <TableCell>{getDisplayName(contact)}</TableCell>
                         <TableCell>
                           <Chip
-                            label={contact.opted_in ? 'Opted In' : 'Opted Out'}
+                            label={contact.opted_in ? 'Opted in' : 'Opted out'}
                             color={contact.opted_in ? 'success' : 'default'}
                             size='small'
                             variant='tonal'
@@ -557,7 +551,7 @@ const TelegramGroupDetail = ({ id }: TelegramGroupDetailProps) => {
 
       {/* Remove Members Dialog */}
       <Dialog open={removeDialogOpen} onClose={() => setRemoveDialogOpen(false)}>
-        <DialogTitle>Remove Members</DialogTitle>
+        <DialogTitle>Remove members</DialogTitle>
         <DialogContent>
           <Typography>
             Remove {selectedIds.length} selected contact{selectedIds.length !== 1 ? 's' : ''} from this group? The

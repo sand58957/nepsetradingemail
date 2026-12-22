@@ -12,6 +12,9 @@ import Tooltip from '@mui/material/Tooltip'
 import Divider from '@mui/material/Divider'
 import Box from '@mui/material/Box'
 
+// Util Imports
+import { formatDay } from '@components/dashboard/format'
+
 // Component Imports
 import CustomAvatar from '@core/components/mui/Avatar'
 
@@ -129,11 +132,7 @@ const FileCard = ({ media, onDelete, pickerMode, onSelect }: Props) => {
           display='block'
           sx={{ fontSize: { xs: '0.65rem', sm: '0.75rem' }, display: { xs: 'none', sm: 'block' } }}
         >
-          {new Date(media.created_at).toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric'
-          })}
+          {formatDay(media.created_at)}
         </Typography>
       </CardContent>
 

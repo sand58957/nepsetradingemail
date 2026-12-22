@@ -1,29 +1,34 @@
 'use client'
 
 // React Imports
-import { useEffect, useState } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 
+/**
+ * Follows the media query itself. The old version read it once and then waited for
+ * window `resize` events, so a page opened in a tab that was still being sized could
+ * stay on the phone layout.
+ */
 const useMediaQuery = (breakpoint?: string): boolean => {
-  // States
-  const [matches, setMatches] = useState(breakpoint === 'always')
+  const query = breakpoint && breakpoint !== 'always' ? `(max-width: ${breakpoint})` : null
 
-  useEffect(() => {
-    if (breakpoint && breakpoint !== 'always') {
-      const media = window.matchMedia(`(max-width: ${breakpoint})`)
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      if (!query) return () => {}
 
-      if (media.matches !== matches) {
-        setMatches(media.matches)
-      }
+      const media = window.matchMedia(query)
 
-      const listener = () => setMatches(media.matches)
+      media.addEventListener('change', onChange)
 
-      window.addEventListener('resize', listener)
+      return () => media.removeEventListener('change', onChange)
+    },
+    [query]
+  )
 
-      return () => window.removeEventListener('resize', listener)
-    }
-  }, [matches, breakpoint])
-
-  return matches
+  return useSyncExternalStore(
+    subscribe,
+    () => (query ? window.matchMedia(query).matches : breakpoint === 'always'),
+    () => breakpoint === 'always'
+  )
 }
 
 export default useMediaQuery

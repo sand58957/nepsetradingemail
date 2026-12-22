@@ -10,7 +10,6 @@ import Link from 'next/link'
 // MUI Imports
 import Grid from '@mui/material/Grid'
 import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
 import CardContent from '@mui/material/CardContent'
 import CardActions from '@mui/material/CardActions'
 import Typography from '@mui/material/Typography'
@@ -38,6 +37,10 @@ import Alert from '@mui/material/Alert'
 import { useMobileBreakpoint } from '@/hooks/useMobileBreakpoint'
 
 // Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
+// Util Imports
+import { formatDay } from '@components/dashboard/format'
 import CustomAvatar from '@core/components/mui/Avatar'
 
 // Type Imports
@@ -235,32 +238,29 @@ const TemplateGrid = () => {
 
   return (
     <>
-      <Card className='mb-6'>
-        <CardHeader
-          title='Email Templates'
-          sx={{ flexWrap: 'wrap', rowGap: 2 }}
-          action={
-            <div className='flex gap-2 flex-wrap'>
-              <Button variant='outlined' startIcon={<i className='tabler-download' />} onClick={handleOpenSendGrid}>
+      <div className='flex flex-col gap-6 mbe-6'>
+        <PageHeader
+          channel='email'
+          title='Email templates'
+          description='Designs you can start a campaign from'
+          actions={
+            <>
+              <Button variant='outlined' color='secondary' onClick={handleOpenSendGrid}>
                 Import from SendGrid
               </Button>
-              <Button
-                variant='contained'
-                startIcon={<i className='tabler-plus' />}
-                onClick={() => setCreateDialogOpen(true)}
-              >
-                Create Template
+              <Button variant='contained' onClick={() => setCreateDialogOpen(true)}>
+                Create template
               </Button>
-            </div>
+            </>
           }
         />
-        <CardContent>
+        <div>
           <TextField
             size='small'
             placeholder='Search templates...'
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className='max-sm:is-full min-is-[300px]'
+            className='is-full sm:is-72'
             InputProps={{
               startAdornment: (
                 <InputAdornment position='start'>
@@ -269,8 +269,8 @@ const TemplateGrid = () => {
               )
             }}
           />
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {filteredTemplates.length === 0 && !loading ? (
         <Card>
@@ -319,15 +319,11 @@ const TemplateGrid = () => {
                 <Divider />
                 <CardActions className='flex justify-between'>
                   <Typography variant='caption' color='text.secondary'>
-                    Updated{' '}
-                    {new Date(template.updated_at).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: 'numeric'
-                    })}
+                    Updated {formatDay(template.updated_at)}
                   </Typography>
                   <div className='flex gap-1'>
                     {!template.is_default && (
-                      <Tooltip title='Set as Default'>
+                      <Tooltip title='Set as default'>
                         <IconButton
                           size='small'
                           aria-label='Set as default'
@@ -377,13 +373,13 @@ const TemplateGrid = () => {
         fullWidth
         fullScreen={isMobile}
       >
-        <DialogTitle>Create New Template</DialogTitle>
+        <DialogTitle>Create new template</DialogTitle>
         <DialogContent>
           <Grid container spacing={4} className='pt-2'>
             <Grid size={{ xs: 12 }}>
               <TextField
                 fullWidth
-                label='Template Name'
+                label='Template name'
                 placeholder='e.g. Monthly Newsletter'
                 value={newTemplate.name}
                 onChange={e => setNewTemplate({ ...newTemplate, name: e.target.value })}
@@ -392,16 +388,16 @@ const TemplateGrid = () => {
             </Grid>
             <Grid size={{ xs: 12 }}>
               <FormControl fullWidth>
-                <InputLabel>Content Type</InputLabel>
+                <InputLabel>Content type</InputLabel>
                 <Select
                   value={newTemplate.type}
-                  label='Content Type'
+                  label='Content type'
                   onChange={e => setNewTemplate({ ...newTemplate, type: e.target.value as ContentType })}
                 >
-                  <MenuItem value='richtext'>Rich Text</MenuItem>
+                  <MenuItem value='richtext'>Rich text</MenuItem>
                   <MenuItem value='html'>HTML</MenuItem>
                   <MenuItem value='markdown'>Markdown</MenuItem>
-                  <MenuItem value='plain'>Plain Text</MenuItem>
+                  <MenuItem value='plain'>Plain text</MenuItem>
                 </Select>
               </FormControl>
             </Grid>
@@ -419,7 +415,7 @@ const TemplateGrid = () => {
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)} fullScreen={isMobile}>
-        <DialogTitle>Delete Template</DialogTitle>
+        <DialogTitle>Delete template</DialogTitle>
         <DialogContent>
           <DialogContentText>
             Are you sure you want to delete <strong>{deletingTemplate?.name}</strong>? This action cannot be undone.

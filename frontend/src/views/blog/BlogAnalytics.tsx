@@ -21,6 +21,11 @@ import TableContainer from '@mui/material/TableContainer'
 import CircularProgress from '@mui/material/CircularProgress'
 import Divider from '@mui/material/Divider'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+import StatStrip from '@components/dashboard/StatStrip'
+import { formatCount } from '@components/dashboard/format'
+
 import { blogService } from '@/services/blog'
 import type { BlogDashboardStats, BlogPost, BlogCategory } from '@/types/blog'
 
@@ -95,43 +100,25 @@ const BlogAnalytics = () => {
 
   return (
     <>
-      <Typography variant='h5' sx={{ mb: 4 }}>
-        Blog Analytics
-      </Typography>
-
-      {/* Overview Stats */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
-        {[
-          { label: 'Total Posts', value: stats?.total_posts || 0, color: 'primary.main' },
-          { label: 'Total Views', value: stats?.total_views || 0, color: 'success.main' },
-          {
-            label: 'Avg SEO Score',
-            value: `${avgSeoScore}%`,
-            color: avgSeoScore >= 60 ? 'success.main' : 'warning.main'
-          },
-          { label: 'Avg Word Count', value: avgWordCount.toLocaleString(), color: 'info.main' },
-          { label: 'Avg Read Time', value: `${avgReadTime} min`, color: 'secondary.main' }
-        ].map((item, i) => (
-          <Grid key={i} size={{ xs: 6, sm: 4, md: 2.4 }}>
-            <Card>
-              <CardContent sx={{ textAlign: 'center', py: 3 }}>
-                <Typography variant='h4' sx={{ color: item.color, fontWeight: 700 }}>
-                  {item.value}
-                </Typography>
-                <Typography variant='body2' color='text.secondary'>
-                  {item.label}
-                </Typography>
-              </CardContent>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
+      <div className='mbe-6'>
+        <PageHeader title='Blog analytics' />
+      </div>
+      <div className='mbe-6'>
+        <StatStrip
+          stats={[
+            { label: 'Posts', value: formatCount(stats?.total_posts) },
+            { label: 'Views', value: formatCount(stats?.total_views) },
+            { label: 'Average SEO score', value: `${avgSeoScore}%` },
+            { label: 'Average length', value: formatCount(avgWordCount), hint: `words, ${avgReadTime} min to read` }
+          ]}
+        />
+      </div>
 
       <Grid container spacing={3}>
         {/* Top Posts by Views */}
         <Grid size={{ xs: 12, md: 8 }}>
           <Card>
-            <CardHeader title='Top Posts by Views' />
+            <CardHeader title='Top posts by views' />
             <CardContent>
               <TableContainer>
                 <Table size='small'>
@@ -204,7 +191,7 @@ const BlogAnalytics = () => {
         <Grid size={{ xs: 12, md: 4 }}>
           {/* SEO Score Distribution */}
           <Card sx={{ mb: 3 }}>
-            <CardHeader title='SEO Score Distribution' />
+            <CardHeader title='SEO score distribution' />
             <CardContent>
               {[
                 { label: 'Excellent (80-100)', count: seoExcellent, color: '#4caf50' },
@@ -236,7 +223,7 @@ const BlogAnalytics = () => {
 
           {/* Post Status */}
           <Card sx={{ mb: 3 }}>
-            <CardHeader title='Post Status' />
+            <CardHeader title='Post status' />
             <CardContent>
               <Box sx={{ display: 'flex', justifyContent: 'space-around', textAlign: 'center' }}>
                 <Box>
@@ -262,7 +249,7 @@ const BlogAnalytics = () => {
 
           {/* Category Distribution */}
           <Card>
-            <CardHeader title='Posts by Category' />
+            <CardHeader title='Posts by category' />
             <CardContent>
               {categoryStats.length === 0 ? (
                 <Typography variant='body2' color='text.secondary'>

@@ -36,6 +36,9 @@ import InputAdornment from '@mui/material/InputAdornment'
 import Grid from '@mui/material/Grid'
 import Checkbox from '@mui/material/Checkbox'
 
+// Util Imports
+import { formatDay } from '@components/dashboard/format'
+
 // Service Imports
 import whatsappService from '@/services/whatsapp'
 
@@ -187,16 +190,12 @@ const WAContactList = () => {
     <>
       <Card>
         <CardHeader
-          title={`${totalCount} contacts`}
+          title={`${totalCount.toLocaleString('en-US')} ${totalCount === 1 ? 'contact' : 'contacts'}`}
+          sx={{ flexWrap: 'wrap', gap: 3, '& .MuiCardHeader-content': { flex: '1 0 auto' } }}
           action={
             <div className='flex gap-2 flex-wrap'>
-              <Button
-                variant='contained'
-                size='small'
-                startIcon={<i className='tabler-plus' />}
-                onClick={() => setAddDialogOpen(true)}
-              >
-                Add Contact
+              <Button variant='contained' size='small' onClick={() => setAddDialogOpen(true)}>
+                Add contact
               </Button>
               <Button
                 variant='outlined'
@@ -232,17 +231,17 @@ const WAContactList = () => {
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <FormControl fullWidth size='small'>
-                <InputLabel>Opt-in Status</InputLabel>
+                <InputLabel>Opt-in status</InputLabel>
                 <Select
                   value={optedInFilter}
-                  label='Opt-in Status'
+                  label='Opt-in status'
                   onChange={e => {
                     setOptedInFilter(e.target.value)
                     setPage(0)
                   }}
                 >
                   <MenuItem value=''>All</MenuItem>
-                  <MenuItem value='true'>Opted In</MenuItem>
+                  <MenuItem value='true'>Opted in</MenuItem>
                   <MenuItem value='false'>Not opted in</MenuItem>
                 </Select>
               </FormControl>
@@ -297,7 +296,7 @@ const WAContactList = () => {
                       <TableCell>
                         <div className='flex gap-1 flex-wrap'>
                           <Chip
-                            label={contact.opted_in ? 'Opted In' : contact.opted_out_at ? 'Opted Out' : 'Not opted in'}
+                            label={contact.opted_in ? 'Opted in' : contact.opted_out_at ? 'Opted out' : 'Not opted in'}
                             color={contact.opted_in ? 'success' : 'default'}
                             size='small'
                             variant='tonal'
@@ -332,13 +331,7 @@ const WAContactList = () => {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Typography variant='body2'>
-                          {new Date(contact.created_at).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric'
-                          })}
-                        </Typography>
+                        <Typography variant='body2'>{formatDay(contact.created_at)}</Typography>
                       </TableCell>
                       <TableCell align='center'>
                         <IconButton
@@ -389,7 +382,7 @@ const WAContactList = () => {
 
       {/* Delete Dialog */}
       <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}>
-        <DialogTitle>Delete Contact</DialogTitle>
+        <DialogTitle>Delete contact</DialogTitle>
         <DialogContent>
           <Typography>Are you sure you want to delete this contact? This action cannot be undone.</Typography>
         </DialogContent>
@@ -403,12 +396,12 @@ const WAContactList = () => {
 
       {/* Add Contact Dialog */}
       <Dialog open={addDialogOpen} onClose={() => setAddDialogOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>Add Contact</DialogTitle>
+        <DialogTitle>Add contact</DialogTitle>
         <DialogContent>
           <div className='flex flex-col gap-4 mt-2'>
             <TextField
               fullWidth
-              label='Phone Number *'
+              label='Phone number *'
               placeholder='e.g. 9779812345678'
               value={newContact.phone}
               onChange={e => setNewContact({ ...newContact, phone: e.target.value })}
@@ -465,7 +458,7 @@ const WAContactList = () => {
             disabled={addingContact}
             startIcon={addingContact ? <CircularProgress size={18} /> : undefined}
           >
-            {addingContact ? 'Adding...' : 'Add Contact'}
+            {addingContact ? 'Adding...' : 'Add contact'}
           </Button>
         </DialogActions>
       </Dialog>

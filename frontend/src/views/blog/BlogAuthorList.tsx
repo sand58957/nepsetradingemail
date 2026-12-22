@@ -21,6 +21,9 @@ import Alert from '@mui/material/Alert'
 import Snackbar from '@mui/material/Snackbar'
 import CircularProgress from '@mui/material/CircularProgress'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
 import { blogService } from '@/services/blog'
 import type { BlogAuthor } from '@/types/blog'
 
@@ -77,16 +80,17 @@ const BlogAuthorList = () => {
 
   return (
     <>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-        <Typography variant='h5'>Blog Authors</Typography>
-        <Button
-          variant='contained'
-          startIcon={<i className='tabler-plus' />}
-          onClick={() => router.push(`/${locale}/blog/authors/create`)}
-        >
-          Add Author
-        </Button>
-      </Box>
+      <div className='mbe-6'>
+        <PageHeader
+          title='Blog authors'
+          description='The people your posts are published under'
+          actions={
+            <Button variant='contained' onClick={() => router.push(`/${locale}/blog/authors/create`)}>
+              Add author
+            </Button>
+          }
+        />
+      </div>
 
       {authors.length === 0 ? (
         <Card>
@@ -137,6 +141,7 @@ const BlogAuthorList = () => {
                   </Box>
                   <Box sx={{ mt: 1 }}>
                     <IconButton
+                      aria-label={`Edit ${author.name}`}
                       size='small'
                       onClick={e => {
                         e.stopPropagation()
@@ -146,6 +151,7 @@ const BlogAuthorList = () => {
                       <i className='tabler-edit' />
                     </IconButton>
                     <IconButton
+                      aria-label={`Delete ${author.name}`}
                       size='small'
                       color='error'
                       onClick={e => {
@@ -165,7 +171,7 @@ const BlogAuthorList = () => {
       )}
 
       <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}>
-        <DialogTitle>Delete Author</DialogTitle>
+        <DialogTitle>Delete author</DialogTitle>
         <DialogContent>
           <Typography>Are you sure? Posts by this author will remain but lose their author.</Typography>
         </DialogContent>

@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react'
 
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import CardHeader from '@mui/material/CardHeader'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
@@ -23,6 +22,9 @@ import Alert from '@mui/material/Alert'
 import Snackbar from '@mui/material/Snackbar'
 import CircularProgress from '@mui/material/CircularProgress'
 import Chip from '@mui/material/Chip'
+
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
 
 import { blogService } from '@/services/blog'
 import type { BlogCategory } from '@/types/blog'
@@ -117,15 +119,18 @@ const BlogCategoryManager = () => {
 
   return (
     <>
-      <Card>
-        <CardHeader
-          title='Blog Categories'
-          action={
-            <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={handleOpenCreate}>
-              Add Category
+      <div className='mbe-6'>
+        <PageHeader
+          title='Blog categories'
+          description='Group posts so readers can find related ones'
+          actions={
+            <Button variant='contained' onClick={handleOpenCreate}>
+              Add category
             </Button>
           }
         />
+      </div>
+      <Card>
         <CardContent>
           <TableContainer>
             <Table>
@@ -163,10 +168,11 @@ const BlogCategoryManager = () => {
                         <Chip label={cat.post_count || 0} size='small' variant='tonal' color='primary' />
                       </TableCell>
                       <TableCell align='right'>
-                        <IconButton size='small' onClick={() => handleOpenEdit(cat)}>
+                        <IconButton aria-label={`Edit ${cat.name}`} size='small' onClick={() => handleOpenEdit(cat)}>
                           <i className='tabler-edit' />
                         </IconButton>
                         <IconButton
+                          aria-label={`Delete ${cat.name}`}
                           size='small'
                           color='error'
                           onClick={() => {
@@ -188,7 +194,7 @@ const BlogCategoryManager = () => {
 
       {/* Create/Edit Dialog */}
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>{editingCategory ? 'Edit Category' : 'Create Category'}</DialogTitle>
+        <DialogTitle>{editingCategory ? 'Edit category' : 'Create category'}</DialogTitle>
         <DialogContent>
           <TextField
             label='Name'
@@ -216,7 +222,7 @@ const BlogCategoryManager = () => {
 
       {/* Delete Dialog */}
       <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}>
-        <DialogTitle>Delete Category</DialogTitle>
+        <DialogTitle>Delete category</DialogTitle>
         <DialogContent>
           <Typography>Are you sure? Posts in this category will be uncategorized.</Typography>
         </DialogContent>

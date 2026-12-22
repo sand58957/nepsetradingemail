@@ -158,7 +158,7 @@ const APIImport = ({ onImportComplete }: APIImportProps) => {
           <Box className='flex items-center justify-between'>
             <Typography variant='h6'>
               <i className='tabler-book text-[20px] mr-2' style={{ verticalAlign: 'middle' }} />
-              API Documentation
+              API documentation
             </Typography>
           </Box>
           <Divider />
@@ -205,7 +205,7 @@ const APIImport = ({ onImportComplete }: APIImportProps) => {
             </Grid>
             <Grid size={{ xs: 12 }}>
               <Typography variant='subtitle2' className='mb-1'>
-                Example Request Body
+                Example request body
               </Typography>
               <Paper
                 variant='outlined'
@@ -235,12 +235,12 @@ const APIImport = ({ onImportComplete }: APIImportProps) => {
         <CardContent className='flex flex-col gap-4'>
           <Typography variant='h6'>
             <i className='tabler-test-pipe text-[20px] mr-2' style={{ verticalAlign: 'middle' }} />
-            Test Import
+            Test import
           </Typography>
           <Divider />
 
           <TextField
-            label='Subscriber JSON Array'
+            label='Subscriber JSON array'
             multiline
             rows={8}
             fullWidth
@@ -261,7 +261,7 @@ const APIImport = ({ onImportComplete }: APIImportProps) => {
             onClick={() => setJsonInput(exampleJSON)}
             startIcon={<i className='tabler-code' />}
           >
-            Load Example Data
+            Load example data
           </Button>
 
           <Autocomplete
@@ -274,7 +274,7 @@ const APIImport = ({ onImportComplete }: APIImportProps) => {
             renderTags={(value, getTagProps) =>
               value.map((opt, index) => <Chip label={opt.name} size='small' {...getTagProps({ index })} key={opt.id} />)
             }
-            renderInput={params => <TextField {...params} label='Assign to Lists' placeholder='Select lists...' />}
+            renderInput={params => <TextField {...params} label='Assign to lists' placeholder='Select lists...' />}
           />
 
           <FormControlLabel
@@ -290,7 +290,7 @@ const APIImport = ({ onImportComplete }: APIImportProps) => {
             disabled={importing || !jsonInput.trim()}
             startIcon={importing ? <CircularProgress size={18} /> : <i className='tabler-upload' />}
           >
-            {importing ? 'Importing...' : 'Import Subscribers'}
+            {importing ? 'Importing...' : 'Import subscribers'}
           </Button>
 
           {/* Results */}
@@ -346,7 +346,7 @@ const APIImport = ({ onImportComplete }: APIImportProps) => {
               {result.errors && result.errors.length > 0 && (
                 <Box>
                   <Typography variant='subtitle2' className='mb-1'>
-                    Error Details
+                    Error details
                   </Typography>
                   <TableContainer component={Paper} variant='outlined' sx={{ maxHeight: 200 }}>
                     <Table size='small'>

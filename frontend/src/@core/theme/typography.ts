@@ -33,22 +33,22 @@ const typography = (fontFamily: string): Theme['typography'] =>
     },
     h3: {
       fontSize: '1.75rem',
-      fontWeight: 500,
+      fontWeight: 700,
       lineHeight: 1.5
     },
     h4: {
       fontSize: '1.5rem',
-      fontWeight: 500,
+      fontWeight: 700,
       lineHeight: 1.58334
     },
     h5: {
       fontSize: '1.125rem',
-      fontWeight: 500,
+      fontWeight: 600,
       lineHeight: 1.5556
     },
     h6: {
       fontSize: '0.9375rem',
-      fontWeight: 500,
+      fontWeight: 600,
       lineHeight: 1.46667
     },
     subtitle1: {

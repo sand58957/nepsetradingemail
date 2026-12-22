@@ -2,14 +2,17 @@
 
 import { useState, useEffect } from 'react'
 
-import Grid from '@mui/material/Grid'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import Typography from '@mui/material/Typography'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import Box from '@mui/material/Box'
-import Skeleton from '@mui/material/Skeleton'
+
+// Component Imports
+import StatStrip from '@components/dashboard/StatStrip'
+
+// Util Imports
+import { formatCount, formatPercent } from '@components/dashboard/format'
 
 import type { ImportAnalytics } from '@/types/email'
 import importService from '@/services/import'
@@ -49,84 +52,26 @@ const SubscriberImport = () => {
     fetchAnalytics()
   }, [])
 
-  const statCards = [
-    {
-      label: 'Total Imports',
-      value: analytics?.total_imports ?? 0,
-      icon: 'tabler-file-import',
-      color: 'primary'
-    },
-    {
-      label: 'Records Imported',
-      value: analytics?.total_successful ?? 0,
-      icon: 'tabler-users-plus',
-      color: 'success'
-    },
-    {
-      label: 'Success Rate',
-      value:
-        analytics && analytics.total_records > 0
-          ? `${Math.round((analytics.total_successful / analytics.total_records) * 100)}%`
-          : '—',
-      icon: 'tabler-chart-pie',
-      color: 'info'
-    },
-    {
-      label: 'Active Webhooks',
-      value: analytics?.active_webhooks ?? 0,
-      icon: 'tabler-webhook',
-      color: 'warning'
-    }
-  ]
-
   return (
     <div className='flex flex-col gap-6'>
-      {/* Analytics Summary Cards */}
-      <Grid container spacing={4}>
-        {statCards.map(card => (
-          <Grid key={card.label} size={{ xs: 12, sm: 6, md: 3 }}>
-            <Card>
-              <CardContent className='flex items-center gap-4'>
-                <div
-                  className='flex items-center justify-center rounded-lg'
-                  style={{
-                    width: 48,
-                    height: 48,
-                    backgroundColor: `var(--mui-palette-${card.color}-lightOpacity)`
-                  }}
-                >
-                  <i
-                    className={`${card.icon} text-[24px]`}
-                    style={{ color: `var(--mui-palette-${card.color}-main)` }}
-                  />
-                </div>
-                <div>
-                  {loading ? (
-                    <>
-                      <Skeleton width={60} height={32} />
-                      <Skeleton width={80} height={20} />
-                    </>
-                  ) : (
-                    <>
-                      <Typography variant='h5' className='font-bold'>
-                        {card.value}
-                      </Typography>
-                      <Typography variant='body2' color='text.secondary'>
-                        {card.label}
-                      </Typography>
-                    </>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
+      <StatStrip
+        loading={loading}
+        stats={[
+          { label: 'Imports', value: formatCount(analytics?.total_imports) },
+          { label: 'People added', value: formatCount(analytics?.total_successful) },
+          {
+            label: 'Success rate',
+            value: analytics?.total_records ? formatPercent(analytics.total_successful, analytics.total_records) : '–'
+          },
+          { label: 'Active webhooks', value: formatCount(analytics?.active_webhooks) }
+        ]}
+      />
 
       {/* Sub-Tabs */}
       <Card>
         <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 2 }}>
           <Tabs
+            variant='scrollable'
             value={activeSubTab}
             onChange={(_, v) => setActiveSubTab(v)}
             sx={{
@@ -139,10 +84,10 @@ const SubscriberImport = () => {
               }
             }}
           >
-            <Tab icon={<i className='tabler-file-upload text-[18px]' />} iconPosition='start' label='CSV Import' />
-            <Tab icon={<i className='tabler-code text-[18px]' />} iconPosition='start' label='API Import' />
-            <Tab icon={<i className='tabler-webhook text-[18px]' />} iconPosition='start' label='Webhook Import' />
-            <Tab icon={<i className='tabler-history text-[18px]' />} iconPosition='start' label='Import History' />
+            <Tab label='CSV' />
+            <Tab label='API' />
+            <Tab label='Webhook' />
+            <Tab label='History' />
           </Tabs>
         </Box>
         <CardContent>

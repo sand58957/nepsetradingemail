@@ -28,6 +28,9 @@ import InputAdornment from '@mui/material/InputAdornment'
 import Tabs from '@mui/material/Tabs'
 import Tab from '@mui/material/Tab'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
 // Service Imports
 import whatsappService from '@/services/whatsapp'
 
@@ -60,7 +63,7 @@ const TEMPLATE_LIBRARY: LibraryTemplate[] = [
       'Welcome to NepseTrading John! We are excited to have you on board. Stay tuned for exclusive market insights and trading updates. Reply STOP to unsubscribe.',
     variables: ['Contact Name'],
     tags: ['onboarding', 'welcome'],
-    icon: 'tabler-hand-wave'
+    icon: 'tabler-hand-stop'
   },
   {
     id: 'special_offer',
@@ -74,7 +77,7 @@ const TEMPLATE_LIBRARY: LibraryTemplate[] = [
       'Hi John, great news! We have a special offer for you. Get 20 percent off on premium membership. This offer is valid until March 31 2026. Do not miss out! Reply STOP to unsubscribe.',
     variables: ['Contact Name', 'Offer Details', 'Expiry Date'],
     tags: ['promotion', 'offer', 'discount'],
-    icon: 'tabler-discount-2'
+    icon: 'tabler-discount'
   },
   {
     id: 'event_invitation',
@@ -380,38 +383,12 @@ const WATemplateLibrary = () => {
       <Grid container spacing={6}>
         {/* Header */}
         <Grid size={{ xs: 12 }}>
-          <Card>
-            <CardContent>
-              <div className='flex items-center justify-between flex-wrap gap-4'>
-                <div>
-                  <Typography variant='h5'>
-                    <i className='tabler-books mr-2' style={{ verticalAlign: 'middle' }} />
-                    Template Library
-                  </Typography>
-                  <Typography variant='body2' color='text.secondary'>
-                    Browse pre-built WhatsApp message templates. Pick a template, customize it, and submit for Meta
-                    approval.
-                  </Typography>
-                </div>
-                <div className='flex gap-2'>
-                  <Button
-                    variant='outlined'
-                    startIcon={<i className='tabler-template' />}
-                    onClick={() => router.push(`/${locale}/whatsapp/templates`)}
-                  >
-                    My Templates
-                  </Button>
-                  <Button
-                    variant='outlined'
-                    startIcon={<i className='tabler-arrow-left' />}
-                    onClick={() => router.push(`/${locale}/whatsapp`)}
-                  >
-                    Back to Dashboard
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          <PageHeader
+            channel='whatsapp'
+            title='Template library'
+            description='Ready-made messages. Pick one, change the words and send it for approval.'
+            back={{ label: 'My templates', href: `/${locale}/whatsapp/templates` }}
+          />
         </Grid>
 
         {/* Info Banner */}
@@ -555,19 +532,18 @@ const WATemplateLibrary = () => {
                     onClick={() => handlePreview(template)}
                     startIcon={<i className='tabler-eye' />}
                   >
-                    Preview & Customize
+                    Preview & customize
                   </Button>
                   <Button
                     size='small'
                     variant='contained'
-                    color='success'
                     onClick={() => handleUseTemplate(template)}
                     disabled={creating === template.id}
                     startIcon={
                       creating === template.id ? <CircularProgress size={16} /> : <i className='tabler-plus' />
                     }
                   >
-                    {creating === template.id ? 'Creating...' : 'Use Template'}
+                    {creating === template.id ? 'Creating...' : 'Use template'}
                   </Button>
                 </CardActions>
               </Card>
@@ -608,7 +584,7 @@ const WATemplateLibrary = () => {
                 {previewTemplate.variables.length > 0 && (
                   <Box>
                     <Typography variant='subtitle2' className='mb-2'>
-                      Template Variables
+                      Template variables
                     </Typography>
                     <div className='flex gap-2 flex-wrap'>
                       {previewTemplate.variables.map((v, i) => (
@@ -623,7 +599,7 @@ const WATemplateLibrary = () => {
                   fullWidth
                   multiline
                   minRows={4}
-                  label='Message Body'
+                  label='Message body'
                   value={customBody}
                   onChange={e => setCustomBody(e.target.value)}
                   helperText='Use {{1}}, {{2}}, etc. for dynamic variables. Customize the message for your business.'
@@ -643,7 +619,7 @@ const WATemplateLibrary = () => {
                 {/* WhatsApp Preview */}
                 <Box>
                   <Typography variant='subtitle2' className='mb-2'>
-                    WhatsApp Preview
+                    WhatsApp preview
                   </Typography>
                   <Box
                     sx={{
@@ -679,14 +655,13 @@ const WATemplateLibrary = () => {
               <Button onClick={() => setPreviewTemplate(null)}>Cancel</Button>
               <Button
                 variant='contained'
-                color='success'
                 onClick={() => handleUseTemplate(previewTemplate, customBody, customExample)}
                 disabled={creating === previewTemplate.id}
                 startIcon={
                   creating === previewTemplate.id ? <CircularProgress size={18} /> : <i className='tabler-plus' />
                 }
               >
-                {creating === previewTemplate.id ? 'Creating...' : 'Create & Submit for Approval'}
+                {creating === previewTemplate.id ? 'Creating...' : 'Create & submit for approval'}
               </Button>
             </DialogActions>
           </>

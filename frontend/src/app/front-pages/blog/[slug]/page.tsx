@@ -4,11 +4,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 
 import type { BlogPost, BlogAuthor, BlogFAQ } from '@/utils/blogSchema'
-import {
-  generateArticleSchema,
-  generateBreadcrumbSchema,
-  generateAuthorSchema
-} from '@/utils/blogSchema'
+import { generateArticleSchema, generateBreadcrumbSchema, generateAuthorSchema } from '@/utils/blogSchema'
 import { getApiBase } from '@/utils/apiBase'
 import { withBrand } from '@/utils/seo'
 
@@ -154,9 +150,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   // writes one for auto-published posts; most older posts have none. This decides
   // whether the FAQ block further down renders, so the questions appear exactly
   // once on the page and never zero times.
-  const contentHasFaqSection = /<h[1-3][^>]*>\s*frequently\s+asked\s+questions\s*<\/h[1-3]>/i.test(
-    processedContent
-  )
+  const contentHasFaqSection = /<h[1-3][^>]*>\s*frequently\s+asked\s+questions\s*<\/h[1-3]>/i.test(processedContent)
 
   // Generate schemas
   const articleSchema = generateArticleSchema(post as any, author as any, BASE_URL)
@@ -183,7 +177,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       )}
 
       {/* Breadcrumb Navigation */}
-      {/* Scheme-aware accent and underlined links: the fixed #7c3aed measured 3.33:1 on the
+      {/* Scheme-aware accent and underlined links: the fixed var(--nf-link) measured 3.33:1 on the
           dark background, and colour alone told the links apart from the text around them. */}
       <nav
         className='blog-breadcrumb'
@@ -287,7 +281,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                   <path d='M22 11.08V12a10 10 0 1 1-5.93-9.14' />
                   <polyline points='22 4 12 14.01 9 11.01' />
                 </svg>
-                <span>Quick Answer</span>
+                <span>Quick answer</span>
               </div>
               <p className='blog-qa-text'>{post.quick_answer}</p>
             </div>
@@ -324,7 +318,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                   <path d='M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3' />
                   <line x1='12' y1='17' x2='12.01' y2='17' />
                 </svg>
-                <h2>Frequently Asked Questions</h2>
+                <h2>Frequently asked questions</h2>
               </div>
               <div className='blog-faq-list'>
                 {faqs.map((faq: BlogFAQ, index: number) => (
@@ -439,7 +433,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             }}
           >
             <nav className='blog-toc'>
-              <h4>On This Page</h4>
+              <h4>On this page</h4>
               <ul>
                 {headings.map((heading, index) => (
                   <li key={index} className={heading.level === 3 ? 'toc-sub' : ''}>
@@ -456,23 +450,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <style
         dangerouslySetInnerHTML={{
           __html: `
-            :root {
-              --blog-text: #374151; --blog-heading: #111827; --blog-muted: #6b7280;
-              --blog-light: #9ca3af; --blog-bg: #ffffff; --blog-card: #f9fafb;
-              --blog-border: #e5e7eb; --blog-accent: #7c3aed; --blog-accent-light: #ede9fe;
-              --blog-qa-bg: #ecfdf5; --blog-qa-border: #6ee7b7; --blog-qa-title: #065f46; --blog-qa-text: #047857;
-              --blog-faq-bg: #fafafa; --blog-toc-bg: #f9fafb; --blog-blockquote-bg: #f3f4f6;
-              --blog-blockquote-text: #4b5563; --blog-th-bg: #f3f4f6;
-              --blog-author-bg: linear-gradient(135deg, #f9fafb, #f3f4f6);
-            }
-            [data-dark],[data-dark=""],[data-mode="dark"],[data-mui-color-scheme="dark"] {
-              --blog-text: #d1d5db; --blog-heading: #f3f4f6; --blog-muted: #9ca3af;
-              --blog-light: #6b7280; --blog-bg: #111827; --blog-card: #1f2937;
-              --blog-border: #374151; --blog-accent: #a78bfa; --blog-accent-light: rgba(167,139,250,0.15);
-              --blog-qa-bg: #064e3b; --blog-qa-border: #065f46; --blog-qa-title: #6ee7b7; --blog-qa-text: #a7f3d0;
-              --blog-faq-bg: #1f2937; --blog-toc-bg: #1f2937; --blog-blockquote-bg: #1f2937;
-              --blog-blockquote-text: #9ca3af; --blog-th-bg: #1f2937;
-              --blog-author-bg: linear-gradient(135deg, #1f2937, #111827);
+            /* Colours come from the public site's tokens, which already handle dark mode */
+            .blog-root {
+              --blog-text: var(--nf-body); --blog-heading: var(--nf-ink); --blog-muted: var(--nf-muted); --blog-light: var(--nf-muted);
+              --blog-bg: var(--nf-bg); --blog-card: var(--nf-raised); --blog-border: var(--nf-line);
+              --blog-accent: var(--nf-link); --blog-accent-light: var(--nf-soft);
+              --blog-qa-bg: var(--nf-tint); --blog-qa-border: var(--nf-line); --blog-qa-title: var(--nf-ink); --blog-qa-text: var(--nf-body);
+              --blog-faq-bg: var(--nf-raised); --blog-toc-bg: var(--nf-tint); --blog-blockquote-bg: var(--nf-tint);
+              --blog-blockquote-text: var(--nf-body); --blog-th-bg: var(--nf-tint); --blog-author-bg: var(--nf-tint);
             }
 
             /* Layout */
@@ -483,7 +468,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             /* Header */
             .blog-header { margin-bottom: 32px; }
             .blog-category-badge { display: inline-block; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; background: var(--blog-accent-light); color: var(--blog-accent); margin-bottom: 16px; }
-            .blog-post-title-h1 { font-size: 40px; font-weight: 800; color: var(--blog-heading); line-height: 1.2; margin: 0 0 20px; letter-spacing: -0.02em; }
+            .blog-post-title-h1 { font-family: var(--nf-font-display), sans-serif; font-size: 44px; font-weight: 700; color: var(--blog-heading); line-height: 1.2; margin: 0 0 20px; letter-spacing: -0.02em; }
 
             /* Meta */
             .blog-post-meta { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--blog-muted); flex-wrap: wrap; }
@@ -492,7 +477,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             .blog-author-link:hover { color: var(--blog-accent); }
             .blog-avatar-sm { width: 28px; height: 28px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
             .blog-avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
-            .blog-avatar-initial { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--blog-accent), #a78bfa); color: #fff; font-weight: 700; font-size: 13px; border-radius: 50%; }
+            .blog-avatar-initial { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: var(--nf-ink); color: var(--nf-bg); font-weight: 700; font-size: 13px; border-radius: 50%; }
 
             /* Featured Image */
             .blog-featured-img { margin: 0 0 40px; border-radius: 16px; overflow: hidden; aspect-ratio: 16/9; }
@@ -520,7 +505,6 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
             /* Quick Answer Box */
             .blog-qa-box { background: var(--blog-qa-bg); border: 1px solid var(--blog-qa-border); border-radius: 16px; padding: 24px 28px; margin-bottom: 36px; position: relative; overflow: hidden; }
-            .blog-qa-box::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #10b981, #34d399, #6ee7b7); }
             .blog-qa-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 14px; font-weight: 700; color: var(--blog-qa-title); text-transform: uppercase; letter-spacing: 0.5px; }
             .blog-qa-text { margin: 0; font-size: 16px; line-height: 1.75; color: var(--blog-qa-text); }
 
@@ -530,7 +514,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             .blog-faq-header h2 { font-size: 28px; font-weight: 700; margin: 0; color: var(--blog-heading); border: none; padding: 0; }
             .blog-faq-list { display: flex; flex-direction: column; gap: 12px; }
             .blog-faq-item { background: var(--blog-faq-bg); border: 1px solid var(--blog-border); border-radius: 12px; overflow: hidden; transition: all 0.2s ease; }
-            .blog-faq-item[open] { border-color: var(--blog-accent); box-shadow: 0 4px 16px rgba(124,58,237,0.08); }
+            .blog-faq-item[open] { border-color: var(--blog-accent); box-shadow: 0 4px 16px rgb(11 31 75 / 8%); }
             .blog-faq-item summary { padding: 18px 24px; font-size: 16px; font-weight: 600; color: var(--blog-heading); cursor: pointer; display: flex; align-items: center; gap: 14px; list-style: none; }
             .blog-faq-item summary::-webkit-details-marker { display: none; }
             .blog-faq-item summary::after { content: '+'; margin-left: auto; font-size: 20px; font-weight: 300; color: var(--blog-muted); transition: transform 0.2s; flex-shrink: 0; }
@@ -548,7 +532,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             .blog-author-card { margin-top: 56px; padding: 32px; border-radius: 20px; display: flex; gap: 24px; align-items: flex-start; background: var(--blog-author-bg); border: 1px solid var(--blog-border); }
             .blog-author-avatar { flex-shrink: 0; }
             .blog-author-avatar img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid var(--blog-accent-light); }
-            .blog-avatar-lg { width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--blog-accent), #a78bfa); color: #fff; font-weight: 800; font-size: 32px; }
+            .blog-avatar-lg { width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--nf-ink); color: var(--nf-bg); font-weight: 800; font-size: 32px; }
             .blog-author-info { flex: 1; min-width: 0; }
             .blog-author-label { font-size: 11px; font-weight: 700; color: var(--blog-light); text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 4px; }
             .blog-author-name { font-size: 22px; font-weight: 700; color: var(--blog-heading); margin: 0 0 8px; }
@@ -574,7 +558,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
             /* Responsive */
             @media (max-width: 768px) {
-              .blog-post-title-h1 { font-size: 26px; line-height: 1.3; }
+              .blog-post-title-h1 { font-size: 30px; line-height: 1.2; }
               .blog-featured-img { border-radius: 12px; margin-bottom: 28px; }
               .blog-content { font-size: 16px; line-height: 1.8; }
               .blog-content h2 { font-size: 22px; margin: 36px 0 12px; }
@@ -591,7 +575,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               .blog-author-socials { justify-content: center; }
             }
             @media (max-width: 480px) {
-              .blog-post-title-h1 { font-size: 22px; }
+              .blog-post-title-h1 { font-size: 26px; }
               .blog-content h2 { font-size: 20px; }
               .blog-content h3 { font-size: 17px; }
               .blog-faq-item summary { gap: 10px; }

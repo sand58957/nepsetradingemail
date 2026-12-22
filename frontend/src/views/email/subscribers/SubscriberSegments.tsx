@@ -20,6 +20,9 @@ import Alert from '@mui/material/Alert'
 import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 
+// Util Imports
+import { formatDay } from '@components/dashboard/format'
+
 import subscriberService from '@/services/subscribers'
 import type { Subscriber } from '@/types/email'
 
@@ -119,7 +122,7 @@ const SubscriberSegments = () => {
       <Card>
         <CardContent>
           <Typography variant='subtitle1' fontWeight={600} sx={{ mb: 2 }}>
-            Quick Segments
+            Quick segments
           </Typography>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
             {predefinedSegments.map(segment => (
@@ -141,7 +144,7 @@ const SubscriberSegments = () => {
       <Card>
         <CardContent>
           <Typography variant='subtitle1' fontWeight={600} sx={{ mb: 1 }}>
-            Custom Query
+            Custom query
           </Typography>
           <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>
             Use SQL-like queries to filter subscribers. Examples:{' '}
@@ -169,7 +172,7 @@ const SubscriberSegments = () => {
               }
               sx={{ whiteSpace: 'nowrap', minWidth: { sm: 140 } }}
             >
-              {loading ? 'Running...' : 'Run Query'}
+              {loading ? 'Running...' : 'Run query'}
             </Button>
           </Box>
         </CardContent>
@@ -264,7 +267,7 @@ const SubscriberSegments = () => {
                         </TableCell>
                         <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
                           <Typography variant='body2' color='text.secondary'>
-                            {new Date(sub.created_at).toLocaleDateString()}
+                            {formatDay(sub.created_at)}
                           </Typography>
                         </TableCell>
                       </TableRow>

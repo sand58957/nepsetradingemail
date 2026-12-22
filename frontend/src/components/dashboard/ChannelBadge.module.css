@@ -1,0 +1,52 @@
+.badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
+  border-radius: 7px;
+  color: #fff;
+  font-size: 1rem;
+
+  i {
+    font-size: inherit;
+  }
+}
+
+.large {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 12px;
+  font-size: 1.5rem;
+}
+
+/* Same channel colours as the public site */
+.email {
+  background-color: #c4192b;
+}
+
+.sms {
+  background-color: #f8c420;
+  color: #0b1f4b;
+}
+
+.whatsapp {
+  background-color: #0c7a45;
+}
+
+.telegram {
+  background-color: #1d5fc6;
+}
+
+.messenger {
+  background-color: #0b1f4b;
+}
+
+.phone-sms {
+  background-color: #5a6786;
+}
+
+[data-dark] .messenger {
+  background-color: #32477f;
+}

@@ -28,12 +28,12 @@ interface Props {
 }
 
 const mergeTags = [
-  { label: 'Campaign Subject', value: '{$campaign_subject}' },
-  { label: 'Campaign Date', value: '{$campaign_date}' },
-  { label: 'Campaign Name', value: '{$campaign_name}' },
-  { label: 'List Name', value: '{$list_name}' },
-  { label: 'Subscriber Email', value: '{$subscriber_email}' },
-  { label: 'Subscriber Name', value: '{$subscriber_name}' }
+  { label: 'Campaign subject', value: '{$campaign_subject}' },
+  { label: 'Campaign date', value: '{$campaign_date}' },
+  { label: 'Campaign name', value: '{$campaign_name}' },
+  { label: 'List name', value: '{$list_name}' },
+  { label: 'Subscriber email', value: '{$subscriber_email}' },
+  { label: 'Subscriber name', value: '{$subscriber_name}' }
 ]
 
 const LinkTrackingTab = ({ data, onSaveSuccess, onSaveError }: Props) => {
@@ -142,7 +142,6 @@ const LinkTrackingTab = ({ data, onSaveSuccess, onSaveError }: Props) => {
           <div className='flex justify-end'>
             <Button
               variant='contained'
-              color='success'
               onClick={handleSave}
               disabled={saving}
               startIcon={saving ? null : <i className='tabler-device-floppy' />}

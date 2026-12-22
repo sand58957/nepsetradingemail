@@ -4,8 +4,9 @@ import { useState, useEffect } from 'react'
 
 import { useRouter, useParams } from 'next/navigation'
 
+import { isAxiosError } from 'axios'
+
 import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
@@ -26,6 +27,14 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 
+// Component Imports
+import EmptyState from '@components/dashboard/EmptyState'
+import LoadError from '@components/dashboard/LoadError'
+import PageHeader from '@components/dashboard/PageHeader'
+
+// Util Imports
+import { formatDay } from '@components/dashboard/format'
+
 import automationService from '@/services/automation'
 import type { AutomationData } from '@/services/automation'
 
@@ -41,6 +50,7 @@ const AutomationList = () => {
   const { lang: locale } = useParams()
   const [automations, setAutomations] = useState<AutomationData[]>([])
   const [loading, setLoading] = useState(true)
+  const [problem, setProblem] = useState<'not-allowed' | 'failed' | null>(null)
   const [deleteId, setDeleteId] = useState<number | null>(null)
   const [toggling, setToggling] = useState<number | null>(null)
 
@@ -50,8 +60,9 @@ const AutomationList = () => {
       const res = await automationService.getAll({ page: 1, per_page: 50 })
 
       setAutomations(res.data || [])
+      setProblem(null)
     } catch (err) {
-      console.error('Failed to fetch automations:', err)
+      setProblem(isAxiosError(err) && err.response?.status === 403 ? 'not-allowed' : 'failed')
     } finally {
       setLoading(false)
     }
@@ -87,25 +98,32 @@ const AutomationList = () => {
 
   return (
     <>
-      <Card>
-        <CardHeader
+      <div className='mbe-6'>
+        <PageHeader
+          channel='email'
           title='Automations'
-          subheader='Create automated email sequences triggered by subscriber actions'
-          action={
-            <Button
-              variant='contained'
-              startIcon={<i className='tabler-plus' />}
-              onClick={() => router.push(`/${locale}/automations/create`)}
-            >
-              Create Automation
-            </Button>
+          description='Emails that send themselves when a subscriber does something'
+          actions={
+            !problem && (
+              <Button variant='contained' onClick={() => router.push(`/${locale}/automations/create`)}>
+                Create automation
+              </Button>
+            )
           }
         />
+      </div>
+      <Card>
         <CardContent sx={{ p: 0 }}>
           {loading ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
               <CircularProgress />
             </Box>
+          ) : problem === 'not-allowed' ? (
+            <EmptyState icon='tabler-lock' title='Automations aren’t part of your account yet'>
+              Ask the person who manages your account to turn them on.
+            </EmptyState>
+          ) : problem ? (
+            <LoadError onRetry={fetchAutomations} message='We couldn’t load your automations.' />
           ) : automations.length === 0 ? (
             <Box sx={{ textAlign: 'center', py: 8 }}>
               <i className='tabler-robot text-[48px]' style={{ color: 'var(--mui-palette-text-secondary)' }} />
@@ -121,7 +139,7 @@ const AutomationList = () => {
                 startIcon={<i className='tabler-plus' />}
                 onClick={() => router.push(`/${locale}/automations/create`)}
               >
-                Create Automation
+                Create automation
               </Button>
             </Box>
           ) : (
@@ -171,6 +189,7 @@ const AutomationList = () => {
                           <Switch
                             checked={automation.is_active}
                             size='small'
+                            slotProps={{ input: { 'aria-label': `Run ${automation.name}` } }}
                             disabled={toggling === automation.id}
                             onClick={e => {
                               e.stopPropagation()
@@ -180,13 +199,7 @@ const AutomationList = () => {
                         </Tooltip>
                       </TableCell>
                       <TableCell>
-                        <Typography variant='body2'>
-                          {new Date(automation.created_at).toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: 'short',
-                            day: 'numeric'
-                          })}
-                        </Typography>
+                        <Typography variant='body2'>{formatDay(automation.created_at)}</Typography>
                       </TableCell>
                       <TableCell align='right'>
                         <Tooltip title='Edit'>
@@ -226,7 +239,7 @@ const AutomationList = () => {
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={!!deleteId} onClose={() => setDeleteId(null)}>
-        <DialogTitle>Delete Automation</DialogTitle>
+        <DialogTitle>Delete automation</DialogTitle>
         <DialogContent>
           <Typography>Are you sure you want to delete this automation? This action cannot be undone.</Typography>
         </DialogContent>

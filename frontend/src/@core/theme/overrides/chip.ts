@@ -87,7 +87,7 @@ const chip: Theme['components'] = {
               },
               '&.MuiChip-clickable:hover': {
                 backgroundColor: 'var(--mui-palette-primary-main)',
-                color: 'var(--mui-palette-common-white)'
+                color: 'var(--mui-palette-primary-contrastText)'
               }
             }
           },
@@ -107,7 +107,7 @@ const chip: Theme['components'] = {
               },
               '&.MuiChip-clickable:hover': {
                 backgroundColor: 'var(--mui-palette-secondary-main)',
-                color: 'var(--mui-palette-common-white)'
+                color: 'var(--mui-palette-secondary-contrastText)'
               }
             }
           },
@@ -115,7 +115,8 @@ const chip: Theme['components'] = {
             props: { variant: 'tonal', color: 'error' },
             style: {
               backgroundColor: 'var(--mui-palette-error-lightOpacity)',
-              color: 'var(--mui-palette-error-main)',
+              color: 'var(--mui-palette-error-dark)',
+              '[data-dark] &': { color: 'var(--mui-palette-error-main)' },
               '&.Mui-focusVisible': {
                 backgroundColor: 'var(--mui-palette-error-mainOpacity)'
               },
@@ -127,7 +128,7 @@ const chip: Theme['components'] = {
               },
               '&.MuiChip-clickable:hover': {
                 backgroundColor: 'var(--mui-palette-error-main)',
-                color: 'var(--mui-palette-common-white)'
+                color: 'var(--mui-palette-error-contrastText)'
               }
             }
           },
@@ -147,7 +148,7 @@ const chip: Theme['components'] = {
               },
               '&.MuiChip-clickable:hover': {
                 backgroundColor: 'var(--mui-palette-warning-main)',
-                color: 'var(--mui-palette-common-white)'
+                color: 'var(--mui-palette-warning-contrastText)'
               }
             }
           },
@@ -167,7 +168,7 @@ const chip: Theme['components'] = {
               },
               '&.MuiChip-clickable:hover': {
                 backgroundColor: 'var(--mui-palette-info-main)',
-                color: 'var(--mui-palette-common-white)'
+                color: 'var(--mui-palette-info-contrastText)'
               }
             }
           },
@@ -175,7 +176,8 @@ const chip: Theme['components'] = {
             props: { variant: 'tonal', color: 'success' },
             style: {
               backgroundColor: 'var(--mui-palette-success-lightOpacity)',
-              color: 'var(--mui-palette-success-main)',
+              color: 'var(--mui-palette-success-dark)',
+              '[data-dark] &': { color: 'var(--mui-palette-success-main)' },
               '&.Mui-focusVisible': {
                 backgroundColor: 'var(--mui-palette-success-mainOpacity)'
               },
@@ -187,7 +189,7 @@ const chip: Theme['components'] = {
               },
               '&.MuiChip-clickable:hover': {
                 backgroundColor: 'var(--mui-palette-success-main)',
-                color: 'var(--mui-palette-common-white)'
+                color: 'var(--mui-palette-success-contrastText)'
               }
             }
           }

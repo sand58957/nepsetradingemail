@@ -44,7 +44,14 @@ import Stepper from '@mui/material/Stepper'
 import Step from '@mui/material/Step'
 import StepLabel from '@mui/material/StepLabel'
 import StepContent from '@mui/material/StepContent'
+
+// Component Imports
 import Divider from '@mui/material/Divider'
+
+import PageHeader from '@components/dashboard/PageHeader'
+
+// Util Imports
+import { formatDay } from '@components/dashboard/format'
 
 // Service Imports
 import messengerService from '@/services/messenger'
@@ -445,10 +452,18 @@ const MessengerContactList = () => {
 
   return (
     <>
+      <div className='mbe-6'>
+        <PageHeader
+          channel='messenger'
+          title='Messenger contacts'
+          description={`${totalCount.toLocaleString('en-US')} in total`}
+        />
+      </div>
+
       {/* How to Subscribe Guide */}
       <Card className='mb-6'>
         <CardHeader
-          title='How to Subscribe'
+          title='How people subscribe'
           subheader='Share these steps with your audience to grow your Messenger subscriber list'
           action={
             <Button
@@ -467,7 +482,7 @@ const MessengerContactList = () => {
               {/* Left: Step-by-step Guide */}
               <Grid size={{ xs: 12, md: 7 }}>
                 <Typography variant='subtitle1' className='font-semibold mb-4'>
-                  Subscription Steps
+                  Subscription steps
                 </Typography>
                 <Stepper orientation='vertical' activeStep={-1}>
                   <Step active expanded>
@@ -482,7 +497,7 @@ const MessengerContactList = () => {
                           target='_blank'
                           rel='noopener noreferrer'
                           className='text-primary'
-                          style={{ color: '#0084FF' }}
+                          style={{ color: 'var(--mui-palette-primary-main)' }}
                         >
                           messenger.com
                         </a>{' '}
@@ -492,7 +507,7 @@ const MessengerContactList = () => {
                           target='_blank'
                           rel='noopener noreferrer'
                           className='text-primary'
-                          style={{ color: '#0084FF' }}
+                          style={{ color: 'var(--mui-palette-primary-main)' }}
                         >
                           Facebook app
                         </a>
@@ -530,7 +545,7 @@ const MessengerContactList = () => {
                   </Step>
                   <Step active expanded>
                     <StepLabel>
-                      <Typography className='font-medium'>Send the Opt-in Keyword</Typography>
+                      <Typography className='font-medium'>Send the opt-in keyword</Typography>
                     </StepLabel>
                     <StepContent>
                       <Typography variant='body2' color='text.secondary'>
@@ -561,7 +576,7 @@ const MessengerContactList = () => {
                   </Step>
                   <Step active expanded>
                     <StepLabel>
-                      <Typography className='font-medium'>Receive Confirmation</Typography>
+                      <Typography className='font-medium'>Receive confirmation</Typography>
                     </StepLabel>
                     <StepContent>
                       <Typography variant='body2' color='text.secondary'>
@@ -593,7 +608,7 @@ const MessengerContactList = () => {
                       href='https://developers.facebook.com/docs/messenger-platform/policy/policy-overview/'
                       target='_blank'
                       rel='noopener noreferrer'
-                      style={{ color: '#0084FF' }}
+                      style={{ color: 'var(--mui-palette-primary-main)' }}
                     >
                       24-hour messaging window policy
                     </a>
@@ -602,16 +617,16 @@ const MessengerContactList = () => {
                       href='https://developers.facebook.com/docs/messenger-platform/send-messages/message-tags/'
                       target='_blank'
                       rel='noopener noreferrer'
-                      style={{ color: '#0084FF' }}
+                      style={{ color: 'var(--mui-palette-primary-main)' }}
                     >
-                      Message Tags
+                      Message tags
                     </a>{' '}
                     or{' '}
                     <a
                       href='https://developers.facebook.com/docs/messenger-platform/send-messages/one-time-notification/'
                       target='_blank'
                       rel='noopener noreferrer'
-                      style={{ color: '#0084FF' }}
+                      style={{ color: 'var(--mui-palette-primary-main)' }}
                     >
                       One-Time Notifications
                     </a>
@@ -623,7 +638,7 @@ const MessengerContactList = () => {
               {/* Right: QR Code Upload/Display */}
               <Grid size={{ xs: 12, md: 5 }}>
                 <Typography variant='subtitle1' className='font-semibold mb-4'>
-                  Messenger QR Code
+                  Messenger QR code
                 </Typography>
                 <Box
                   className='flex flex-col items-center gap-4 p-6 border-2 border-dashed rounded-lg'
@@ -702,7 +717,7 @@ const MessengerContactList = () => {
                         disabled={generatingQR || !pageId}
                         onClick={handleGenerateQR}
                       >
-                        {generatingQR ? 'Generating...' : 'Generate QR Code'}
+                        {generatingQR ? 'Generating...' : 'Generate QR code'}
                       </Button>
                       {!pageId && (
                         <Typography variant='caption' color='error'>
@@ -721,7 +736,7 @@ const MessengerContactList = () => {
                         startIcon={uploadingQR ? <CircularProgress size={16} /> : <i className='tabler-upload' />}
                         disabled={uploadingQR}
                       >
-                        {uploadingQR ? 'Uploading...' : 'Upload Custom QR'}
+                        {uploadingQR ? 'Uploading...' : 'Upload custom QR'}
                         <input type='file' hidden accept='image/png,image/jpeg,image/webp' onChange={handleQRUpload} />
                       </Button>
                       <input
@@ -756,7 +771,7 @@ const MessengerContactList = () => {
 
       <Card>
         <CardHeader
-          title={`${totalCount} contacts`}
+          title='Contacts'
           action={
             <div className='flex gap-2 flex-wrap'>
               {selectedIds.length > 0 && (
@@ -776,7 +791,7 @@ const MessengerContactList = () => {
                 startIcon={<i className='tabler-plus' />}
                 onClick={() => setAddDialogOpen(true)}
               >
-                Add Contact
+                Add contact
               </Button>
               <Button
                 variant='outlined'
@@ -820,18 +835,18 @@ const MessengerContactList = () => {
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <FormControl fullWidth size='small'>
-                <InputLabel>Opt-in Status</InputLabel>
+                <InputLabel>Opt-in status</InputLabel>
                 <Select
                   value={optedInFilter}
-                  label='Opt-in Status'
+                  label='Opt-in status'
                   onChange={e => {
                     setOptedInFilter(e.target.value)
                     setPage(0)
                   }}
                 >
                   <MenuItem value=''>All</MenuItem>
-                  <MenuItem value='true'>Opted In</MenuItem>
-                  <MenuItem value='false'>Opted Out</MenuItem>
+                  <MenuItem value='true'>Opted in</MenuItem>
+                  <MenuItem value='false'>Opted out</MenuItem>
                 </Select>
               </FormControl>
             </Grid>
@@ -846,7 +861,7 @@ const MessengerContactList = () => {
                     setPage(0)
                   }}
                 >
-                  <MenuItem value=''>All Tags</MenuItem>
+                  <MenuItem value=''>All tags</MenuItem>
                   {availableTags.map(t => (
                     <MenuItem key={t.tag} value={t.tag}>
                       {t.tag} ({t.count})
@@ -881,6 +896,7 @@ const MessengerContactList = () => {
                   <TableRow>
                     <TableCell padding='checkbox'>
                       <Checkbox
+                        slotProps={{ input: { 'aria-label': 'Select everyone on this page' } }}
                         checked={selectedIds.length === contacts.length && contacts.length > 0}
                         indeterminate={selectedIds.length > 0 && selectedIds.length < contacts.length}
                         onChange={e => handleSelectAll(e.target.checked)}
@@ -900,6 +916,7 @@ const MessengerContactList = () => {
                     <TableRow key={contact.id} hover selected={selectedIds.includes(contact.id)}>
                       <TableCell padding='checkbox'>
                         <Checkbox
+                          slotProps={{ input: { 'aria-label': `Select ${contact.name || contact.psid}` } }}
                           checked={selectedIds.includes(contact.id)}
                           onChange={e => handleSelectOne(contact.id, e.target.checked)}
                         />
@@ -924,7 +941,7 @@ const MessengerContactList = () => {
                       </TableCell>
                       <TableCell>
                         <Chip
-                          label={contact.opted_in ? 'Opted In' : 'Opted Out'}
+                          label={contact.opted_in ? 'Opted in' : 'Opted out'}
                           color={contact.opted_in ? 'success' : 'default'}
                           size='small'
                           variant='tonal'
@@ -947,13 +964,7 @@ const MessengerContactList = () => {
                         </div>
                       </TableCell>
                       <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
-                        <Typography variant='body2'>
-                          {new Date(contact.created_at).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric'
-                          })}
-                        </Typography>
+                        <Typography variant='body2'>{formatDay(contact.created_at)}</Typography>
                       </TableCell>
                       <TableCell align='center'>
                         <IconButton
@@ -1017,7 +1028,7 @@ const MessengerContactList = () => {
 
       {/* Delete Dialog */}
       <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}>
-        <DialogTitle>Delete Contact</DialogTitle>
+        <DialogTitle>Delete contact</DialogTitle>
         <DialogContent>
           <Typography>Are you sure you want to delete this contact? This action cannot be undone.</Typography>
         </DialogContent>
@@ -1053,7 +1064,7 @@ const MessengerContactList = () => {
 
       {/* Add Contact Dialog */}
       <Dialog open={addDialogOpen} onClose={() => setAddDialogOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>Add Contact</DialogTitle>
+        <DialogTitle>Add contact</DialogTitle>
         <DialogContent>
           <div className='flex flex-col gap-4 mt-2'>
             <TextField
@@ -1116,14 +1127,14 @@ const MessengerContactList = () => {
             disabled={addingContact}
             startIcon={addingContact ? <CircularProgress size={18} /> : undefined}
           >
-            {addingContact ? 'Adding...' : 'Add Contact'}
+            {addingContact ? 'Adding...' : 'Add contact'}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Edit Contact Dialog */}
       <Dialog open={editDialogOpen} onClose={() => setEditDialogOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>Edit Contact</DialogTitle>
+        <DialogTitle>Edit contact</DialogTitle>
         <DialogContent>
           {editingContact && (
             <div className='flex flex-col gap-4 mt-2'>
@@ -1188,7 +1199,7 @@ const MessengerContactList = () => {
             disabled={savingEdit}
             startIcon={savingEdit ? <CircularProgress size={18} /> : undefined}
           >
-            {savingEdit ? 'Saving...' : 'Save Changes'}
+            {savingEdit ? 'Saving...' : 'Save changes'}
           </Button>
         </DialogActions>
       </Dialog>

@@ -29,6 +29,9 @@ import FormControl from '@mui/material/FormControl'
 import InputLabel from '@mui/material/InputLabel'
 import Grid from '@mui/material/Grid'
 
+// Util Imports
+import { formatDateTime } from '@components/dashboard/format'
+
 import type { ImportHistoryRecord, ImportSource, ImportStatus } from '@/types/email'
 import importService from '@/services/import'
 import { useMobileBreakpoint } from '@/hooks/useMobileBreakpoint'
@@ -116,7 +119,7 @@ const ImportHistoryTable = () => {
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return '—'
 
-    return new Date(dateStr).toLocaleString()
+    return formatDateTime(dateStr)
   }
 
   const getDuration = (start: string | null, end: string | null) => {
@@ -144,7 +147,7 @@ const ImportHistoryTable = () => {
               setPage(0)
             }}
           >
-            <MenuItem value=''>All Sources</MenuItem>
+            <MenuItem value=''>All sources</MenuItem>
             <MenuItem value='csv'>CSV</MenuItem>
             <MenuItem value='api'>API</MenuItem>
             <MenuItem value='webhook'>Webhook</MenuItem>
@@ -160,7 +163,7 @@ const ImportHistoryTable = () => {
               setPage(0)
             }}
           >
-            <MenuItem value=''>All Statuses</MenuItem>
+            <MenuItem value=''>All statuses</MenuItem>
             <MenuItem value='completed'>Completed</MenuItem>
             <MenuItem value='processing'>Processing</MenuItem>
             <MenuItem value='failed'>Failed</MenuItem>
@@ -424,7 +427,7 @@ const ImportHistoryTable = () => {
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)} fullScreen={isMobile}>
-        <DialogTitle>Delete Import Record</DialogTitle>
+        <DialogTitle>Delete import record</DialogTitle>
         <DialogContent>
           <Typography>
             Are you sure you want to delete this import history record? This action cannot be undone.

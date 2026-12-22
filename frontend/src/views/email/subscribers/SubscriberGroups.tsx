@@ -23,6 +23,9 @@ import Snackbar from '@mui/material/Snackbar'
 import Alert from '@mui/material/Alert'
 import DialogContentText from '@mui/material/DialogContentText'
 
+// Util Imports
+import { formatDay } from '@components/dashboard/format'
+
 import type { List } from '@/types/email'
 import listService from '@/services/lists'
 import { useMobileBreakpoint } from '@/hooks/useMobileBreakpoint'
@@ -121,7 +124,7 @@ const SubscriberGroups = () => {
                 Showing 1 to {lists.length} of {lists.length} results
               </Typography>
             </div>
-            <Button variant='contained' color='success' onClick={() => setDialogOpen(true)}>
+            <Button variant='contained' onClick={() => setDialogOpen(true)}>
               Create group
             </Button>
           </div>
@@ -146,12 +149,7 @@ const SubscriberGroups = () => {
                       <Chip label={`${list.optin} opt-in`} size='small' variant='outlined' />
                     </div>
                     <Typography variant='body2' color='text.secondary'>
-                      Created{' '}
-                      {new Date(list.created_at).toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: '2-digit'
-                      })}
+                      Created {formatDay(list.created_at)}
                     </Typography>
                     {list.description && (
                       <Typography variant='body2' color='text.secondary' className='mt-1'>
@@ -189,7 +187,7 @@ const SubscriberGroups = () => {
 
       {/* Create Group Dialog */}
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth='sm' fullWidth fullScreen={isMobile}>
-        <DialogTitle>Create Group</DialogTitle>
+        <DialogTitle>Create group</DialogTitle>
         <DialogContent>
           <Grid container spacing={4} className='pt-2'>
             <Grid size={{ xs: 12 }}>
@@ -251,7 +249,7 @@ const SubscriberGroups = () => {
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)} fullScreen={isMobile}>
-        <DialogTitle>Delete Group</DialogTitle>
+        <DialogTitle>Delete group</DialogTitle>
         <DialogContent>
           <DialogContentText>
             Are you sure you want to delete this group? This action cannot be undone.

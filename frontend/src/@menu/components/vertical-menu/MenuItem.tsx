@@ -69,11 +69,19 @@ const MenuItem: ForwardRefRenderFunction<HTMLLIElement, MenuItemProps> = (props,
     ...rest
   } = props
 
-  // States
-  const [active, setActive] = useState(false)
-
   // Hooks
   const pathname = usePathname()
+
+  // Vars
+  const href = rest.href || (component && typeof component !== 'string' ? component.props.href : undefined)
+
+  const isCurrentPage = Boolean(
+    href && (exactMatch ? pathname === href : activeUrl !== undefined && pathname.includes(activeUrl))
+  )
+
+  // States
+  const [active, setActive] = useState(isCurrentPage)
+
   const { menuItemStyles, renderExpandedMenuItemIcon, textTruncate } = useVerticalMenu()
 
   const { isCollapsed, isHovered, isPopoutWhenCollapsed, toggleVerticalNav, isToggled, isBreakpointReached } =
@@ -106,16 +114,7 @@ const MenuItem: ForwardRefRenderFunction<HTMLLIElement, MenuItemProps> = (props,
 
   // Change active state when the url changes
   useEffect(() => {
-    const href = rest.href || (component && typeof component !== 'string' && component.props.href)
-
-    if (href) {
-      // Check if the current url matches any of the children urls
-      if (exactMatch ? pathname === href : activeUrl && pathname.includes(activeUrl)) {
-        setActive(true)
-      } else {
-        setActive(false)
-      }
-    }
+    if (href) setActive(isCurrentPage)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname])
 

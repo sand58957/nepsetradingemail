@@ -7,7 +7,11 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
+
+// Component Imports
 import Chip from '@mui/material/Chip'
+
+import PageHeader from '@components/dashboard/PageHeader'
 
 interface CampaignTypeOption {
   key: string
@@ -33,7 +37,7 @@ const campaignTypes: CampaignTypeOption[] = [
     title: 'A/B Split',
     description:
       'Test two versions of your email to find what works best. Compare subject lines, content, or send times.',
-    icon: 'tabler-ab',
+    icon: 'tabler-a-b',
     enabled: true,
     href: '/campaigns/create?type=regular'
   },
@@ -69,25 +73,16 @@ const campaignTypes: CampaignTypeOption[] = [
 const ChooseCampaignType = () => {
   return (
     <div className='flex flex-col gap-6'>
-      <div className='flex items-center justify-between'>
-        <div>
-          <Typography variant='h4' className='font-bold'>
-            Choose Campaign Type
-          </Typography>
-          <Typography color='text.secondary' className='mt-1'>
-            Select the type of campaign you want to create
-          </Typography>
-        </div>
-        <Button
-          variant='outlined'
-          color='secondary'
-          component={Link}
-          href='/campaigns/list'
-          startIcon={<i className='tabler-arrow-left' />}
-        >
-          Back to Campaigns
-        </Button>
-      </div>
+      <PageHeader
+        channel='email'
+        title='New email campaign'
+        description='Choose how you want to build it'
+        actions={
+          <Button variant='outlined' color='secondary' component={Link} href='/campaigns/list'>
+            All campaigns
+          </Button>
+        }
+      />
 
       <Grid container spacing={4}>
         {campaignTypes.map(ct => (
@@ -136,7 +131,7 @@ const ChooseCampaignType = () => {
                   href={ct.enabled ? ct.href : undefined}
                   startIcon={<i className={ct.enabled ? 'tabler-plus' : 'tabler-lock'} />}
                 >
-                  {ct.enabled ? 'Create' : 'Coming Soon'}
+                  {ct.enabled ? 'Create' : 'Coming soon'}
                 </Button>
               </CardContent>
             </Card>

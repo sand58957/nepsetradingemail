@@ -5,37 +5,26 @@ export type PrimaryColorConfig = {
   dark?: string
 }
 
-// Primary color config object
+// The first entry is the brand colour. Its light and dark versions are set in
+// @core/theme/colorSchemes.ts; the rest are only offered by the template customizer.
 const primaryColorConfig: PrimaryColorConfig[] = [
   {
     name: 'primary-1',
-    light: '#8F85F3',
-    main: '#7367F0',
-    dark: '#675DD8'
+    light: '#3F6FD6',
+    main: '#1D4FB8',
+    dark: '#173F94'
   },
   {
     name: 'primary-2',
-    light: '#4EB0B1',
-    main: '#0D9394',
-    dark: '#096B6C'
+    light: '#2F9763',
+    main: '#0C7A45',
+    dark: '#096136'
   },
   {
     name: 'primary-3',
-    light: '#FFC25A',
-    main: '#FFAB1D',
-    dark: '#BA7D15'
-  },
-  {
-    name: 'primary-4',
-    light: '#F0718D',
-    main: '#EB3D63',
-    dark: '#AC2D48'
-  },
-  {
-    name: 'primary-5',
-    light: '#5CAFF1',
-    main: '#2092EC',
-    dark: '#176BAC'
+    light: '#DB3A53',
+    main: '#C8102E',
+    dark: '#A80C25'
   }
 ]
 

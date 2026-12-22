@@ -7,7 +7,6 @@ import { useParams, useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 
 import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Table from '@mui/material/Table'
@@ -32,6 +31,12 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogContentText from '@mui/material/DialogContentText'
 import DialogActions from '@mui/material/DialogActions'
 import Alert from '@mui/material/Alert'
+
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
+// Util Imports
+import { formatDay } from '@components/dashboard/format'
 
 import type { Locale } from '@configs/i18n'
 
@@ -206,19 +211,21 @@ const UserListView = () => {
 
   return (
     <>
-      <Card>
-        <CardHeader
-          title='User Management'
-          action={
+      <div className='mbe-6'>
+        <PageHeader
+          title='Users'
+          description='Everyone who can sign in'
+          actions={
             <Button
               variant='contained'
-              startIcon={<i className='tabler-plus' />}
               onClick={() => router.push(getLocalizedUrl('/admin/users/create', locale as Locale))}
             >
-              Add User
+              Add user
             </Button>
           }
         />
+      </div>
+      <Card>
         <CardContent>
           {/* Filters */}
           <Box className='flex gap-4 mb-6 flex-wrap'>
@@ -235,8 +242,8 @@ const UserListView = () => {
             <FormControl size='small' sx={{ minWidth: { xs: '100%', sm: 150 } }}>
               <InputLabel>Role</InputLabel>
               <Select value={roleFilter} label='Role' onChange={e => setRoleFilter(e.target.value)}>
-                <MenuItem value=''>All Roles</MenuItem>
-                <MenuItem value='superadmin'>Super Admin</MenuItem>
+                <MenuItem value=''>All roles</MenuItem>
+                <MenuItem value='superadmin'>Super admin</MenuItem>
                 <MenuItem value='admin'>Admin</MenuItem>
                 <MenuItem value='user'>Staff</MenuItem>
                 <MenuItem value='subscriber'>Subscriber</MenuItem>
@@ -301,17 +308,21 @@ const UserListView = () => {
                         </TableCell>
                         <TableCell>
                           <Typography variant='body2' color='text.secondary'>
-                            {new Date(user.created_at).toLocaleDateString()}
+                            {formatDay(user.created_at)}
                           </Typography>
                         </TableCell>
                         <TableCell align='right'>
-                          <IconButton size='small' color='primary' onClick={() => handleEditOpen(user)}>
+                          <IconButton
+                            size='small'
+                            aria-label={`Edit ${user.name}`}
+                            onClick={() => handleEditOpen(user)}
+                          >
                             <i className='tabler-edit text-lg' />
                           </IconButton>
                           {(!currentUserId || user.id !== currentUserId) && (
                             <IconButton
                               size='small'
-                              color='error'
+                              aria-label={`Delete ${user.name}`}
                               onClick={() => setDeleteDialog({ open: true, user })}
                             >
                               <i className='tabler-trash text-lg' />
@@ -330,7 +341,7 @@ const UserListView = () => {
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialog.open} onClose={() => !deleting && setDeleteDialog({ open: false, user: null })}>
-        <DialogTitle>Delete User</DialogTitle>
+        <DialogTitle>Delete user</DialogTitle>
         <DialogContent>
           <DialogContentText>
             Are you sure you want to delete <strong>{deleteDialog.user?.name}</strong> ({deleteDialog.user?.email})?
@@ -354,7 +365,7 @@ const UserListView = () => {
         maxWidth='sm'
         fullWidth
       >
-        <DialogTitle>Edit User</DialogTitle>
+        <DialogTitle>Edit user</DialogTitle>
         <DialogContent>
           <Box className='flex flex-col gap-4 mt-2'>
             <TextField
@@ -382,7 +393,7 @@ const UserListView = () => {
                 label='Role'
                 onChange={e => setEditForm({ ...editForm, role: e.target.value })}
               >
-                <MenuItem value='superadmin'>Super Admin</MenuItem>
+                <MenuItem value='superadmin'>Super admin</MenuItem>
                 <MenuItem value='admin'>Admin</MenuItem>
                 <MenuItem value='user'>Staff</MenuItem>
                 <MenuItem value='subscriber'>Subscriber</MenuItem>

@@ -178,7 +178,7 @@ const WebhookImport = ({ onWebhookChange }: WebhookImportProps) => {
     <Box className='flex flex-col gap-6'>
       {/* Webhook List */}
       <Box className='flex items-center justify-between'>
-        <Typography variant='h6'>Configured Webhooks</Typography>
+        <Typography variant='h6'>Configured webhooks</Typography>
         <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={() => setCreateOpen(true)}>
           Create Webhook
         </Button>
@@ -376,10 +376,10 @@ const WebhookImport = ({ onWebhookChange }: WebhookImportProps) => {
 
       {/* Create Webhook Dialog */}
       <Dialog open={createOpen} onClose={() => setCreateOpen(false)} maxWidth='sm' fullWidth fullScreen={isMobile}>
-        <DialogTitle>Create Import Webhook</DialogTitle>
+        <DialogTitle>Create import webhook</DialogTitle>
         <DialogContent className='flex flex-col gap-4 pt-2'>
           <TextField
-            label='Webhook Name'
+            label='Webhook name'
             fullWidth
             value={newName}
             onChange={e => setNewName(e.target.value)}
@@ -396,7 +396,7 @@ const WebhookImport = ({ onWebhookChange }: WebhookImportProps) => {
             renderTags={(value, getTagProps) =>
               value.map((opt, index) => <Chip label={opt.name} size='small' {...getTagProps({ index })} key={opt.id} />)
             }
-            renderInput={params => <TextField {...params} label='Assign to Lists' placeholder='Select lists...' />}
+            renderInput={params => <TextField {...params} label='Assign to lists' placeholder='Select lists...' />}
           />
           <Alert severity='info' variant='outlined'>
             A unique secret key and URL will be generated. Incoming POST requests to the URL will create subscribers in

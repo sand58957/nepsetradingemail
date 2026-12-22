@@ -7,7 +7,6 @@ import { useParams, useRouter } from 'next/navigation'
 
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import Chip from '@mui/material/Chip'
 import Popper from '@mui/material/Popper'
 import Fade from '@mui/material/Fade'
 import Paper from '@mui/material/Paper'
@@ -67,6 +66,9 @@ const AccountSwitcher = () => {
       <ButtonBase
         ref={anchorRef}
         onClick={handleToggle}
+        aria-label={`Account: ${accountName}`}
+        aria-haspopup='menu'
+        aria-expanded={open}
         sx={{
           display: 'flex',
           alignItems: 'center',
@@ -78,23 +80,29 @@ const AccountSwitcher = () => {
         }}
       >
         {session?.accountLogoUrl ? (
-          <Avatar src={session.accountLogoUrl} sx={{ width: 28, height: 28 }} />
+          <Avatar src={session.accountLogoUrl} sx={{ width: 32, height: 32 }} />
         ) : (
-          <Avatar sx={{ width: 28, height: 28, bgcolor: 'primary.main', fontSize: '0.75rem' }}>
+          <Avatar
+            sx={{
+              width: 32,
+              height: 32,
+              bgcolor: 'text.primary',
+              color: 'background.paper',
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              borderRadius: '8px'
+            }}
+          >
             {getInitials(accountName)}
           </Avatar>
         )}
         <Box sx={{ textAlign: 'left', display: { xs: 'none', sm: 'block' } }}>
-          <Typography variant='body2' fontWeight={600} lineHeight={1.2} noWrap sx={{ maxWidth: 120 }}>
+          <Typography variant='body2' fontWeight={600} lineHeight={1.2} noWrap sx={{ maxWidth: 200 }}>
             {accountName}
           </Typography>
-          <Chip
-            label={accountPlan}
-            size='small'
-            variant='tonal'
-            color='success'
-            sx={{ height: 18, fontSize: '0.65rem', mt: 0.25 }}
-          />
+          <Typography variant='caption' color='text.secondary' display='block' lineHeight={1.3}>
+            {accountPlan} plan
+          </Typography>
         </Box>
         <i className='tabler-chevron-down' style={{ fontSize: 16, opacity: 0.5 }} />
       </ButtonBase>

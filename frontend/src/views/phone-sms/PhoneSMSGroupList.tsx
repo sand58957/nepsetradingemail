@@ -5,7 +5,6 @@ import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 
 import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
@@ -28,6 +27,12 @@ import Snackbar from '@mui/material/Snackbar'
 import Alert from '@mui/material/Alert'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
+
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
+// Util Imports
+import { formatDay } from '@components/dashboard/format'
 
 import phoneSmsService from '@/services/phoneSms'
 import type { PhoneSMSContactGroupWithCount } from '@/types/phoneSms'
@@ -150,17 +155,19 @@ const PhoneSMSGroupList = () => {
 
   return (
     <>
-      <Card>
-        <CardHeader
-          title='Contact Groups'
-          subheader='Organize your SMS contacts into groups for targeted campaigns'
-          action={
-            <Button variant='contained' size='small' startIcon={<i className='tabler-plus' />} onClick={openCreate}>
-              Create Group
+      <div className='mbe-6'>
+        <PageHeader
+          channel='phone-sms'
+          title='Phone SMS groups'
+          description='Send a campaign to some of your contacts instead of everyone'
+          actions={
+            <Button variant='contained' onClick={openCreate}>
+              Create group
             </Button>
           }
         />
-
+      </div>
+      <Card>
         {loading ? (
           <CardContent>
             <Box display='flex' justifyContent='center' p={4}>
@@ -178,7 +185,7 @@ const PhoneSMSGroupList = () => {
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>Group Name</TableCell>
+                  <TableCell>Group name</TableCell>
                   <TableCell>Description</TableCell>
                   <TableCell align='center'>Members</TableCell>
                   <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>Created</TableCell>
@@ -216,13 +223,7 @@ const PhoneSMSGroupList = () => {
                       <Chip label={group.member_count} size='small' variant='tonal' color='primary' />
                     </TableCell>
                     <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
-                      <Typography variant='body2'>
-                        {new Date(group.created_at).toLocaleDateString('en-US', {
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric'
-                        })}
-                      </Typography>
+                      <Typography variant='body2'>{formatDay(group.created_at)}</Typography>
                     </TableCell>
                     <TableCell align='center'>
                       <IconButton
@@ -253,7 +254,7 @@ const PhoneSMSGroupList = () => {
             if (menuGroup) router.push(`/${locale}/phone-sms/groups/${menuGroup.id}`)
           }}
         >
-          <i className='tabler-eye text-[18px] mr-2' /> View Members
+          <i className='tabler-eye text-[18px] mr-2' /> View members
         </MenuItem>
         <MenuItem
           onClick={() => {
@@ -279,12 +280,12 @@ const PhoneSMSGroupList = () => {
 
       {/* Create/Edit Dialog */}
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>{editingId ? 'Edit Group' : 'Create Group'}</DialogTitle>
+        <DialogTitle>{editingId ? 'Edit group' : 'Create group'}</DialogTitle>
         <DialogContent>
           <div className='flex flex-col gap-4 mt-2'>
             <TextField
               fullWidth
-              label='Group Name *'
+              label='Group name *'
               placeholder='e.g. VIP Customers'
               value={formName}
               onChange={e => setFormName(e.target.value)}
@@ -337,7 +338,7 @@ const PhoneSMSGroupList = () => {
 
       {/* Delete Dialog */}
       <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}>
-        <DialogTitle>Delete Group</DialogTitle>
+        <DialogTitle>Delete group</DialogTitle>
         <DialogContent>
           <Typography>
             Are you sure you want to delete this group? Contacts in the group will not be deleted.

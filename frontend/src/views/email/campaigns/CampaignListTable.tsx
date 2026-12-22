@@ -9,7 +9,6 @@ import { useRouter, useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import TextField from '@mui/material/TextField'
@@ -38,6 +37,12 @@ import classnames from 'classnames'
 import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table'
 import type { ColumnDef } from '@tanstack/react-table'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
+// Util Imports
+import { formatDay } from '@components/dashboard/format'
+
 // Type Imports
 import type { Campaign, CampaignStatus } from '@/types/email'
 
@@ -56,11 +61,11 @@ type CampaignWithAction = Campaign & {
 
 const statusColorMap: Record<CampaignStatus, 'default' | 'success' | 'primary' | 'warning' | 'error' | 'info'> = {
   draft: 'default',
-  running: 'success',
+  running: 'primary',
   scheduled: 'info',
   paused: 'warning',
-  cancelled: 'error',
-  finished: 'primary'
+  cancelled: 'default',
+  finished: 'success'
 }
 
 const columnHelper = createColumnHelper<CampaignWithAction>()
@@ -284,15 +289,7 @@ const CampaignListTable = () => {
       }),
       columnHelper.accessor('created_at', {
         header: 'Created',
-        cell: ({ row }) => (
-          <Typography variant='body2'>
-            {new Date(row.original.created_at).toLocaleDateString('en-US', {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric'
-            })}
-          </Typography>
-        )
+        cell: ({ row }) => <Typography variant='body2'>{formatDay(row.original.created_at)}</Typography>
       }),
       columnHelper.display({
         id: 'actions',
@@ -341,22 +338,19 @@ const CampaignListTable = () => {
 
   return (
     <>
-      <Card>
-        <CardHeader
-          title='Campaigns'
-          sx={{ flexWrap: 'wrap', rowGap: 2 }}
-          action={
-            <Button
-              variant='contained'
-              startIcon={<i className='tabler-plus' />}
-              component={Link}
-              href={`/${locale}/campaigns/create`}
-            >
-              Create Campaign
+      <div className='mbe-6'>
+        <PageHeader
+          channel='email'
+          title='Email campaigns'
+          actions={
+            <Button variant='contained' component={Link} href={`/${locale}/campaigns/create`}>
+              Create campaign
             </Button>
           }
         />
-        <div className='flex items-center flex-wrap justify-between gap-4 p-6 pt-0'>
+      </div>
+      <Card>
+        <div className='flex items-center flex-wrap justify-between gap-4 p-5'>
           <TextField
             size='small'
             placeholder='Search campaigns...'
@@ -493,7 +487,7 @@ const CampaignListTable = () => {
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)} fullScreen={isMobile}>
-        <DialogTitle>Delete Campaign</DialogTitle>
+        <DialogTitle>Delete campaign</DialogTitle>
         <DialogContent>
           <DialogContentText>
             Are you sure you want to delete this campaign? This action cannot be undone.

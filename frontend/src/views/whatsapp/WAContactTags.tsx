@@ -122,7 +122,7 @@ const WAContactTags = () => {
     <>
       <Card>
         <CardHeader
-          title='Contact Tags'
+          title='Contact tags'
           subheader='Organize your WhatsApp contacts using tags for targeted campaigns'
           action={
             <Button
@@ -131,7 +131,7 @@ const WAContactTags = () => {
               startIcon={<i className='tabler-plus' />}
               onClick={() => setCreateOpen(true)}
             >
-              Create Tag
+              Create tag
             </Button>
           }
         />
@@ -189,11 +189,11 @@ const WAContactTags = () => {
 
       {/* Create Tag Dialog */}
       <Dialog open={createOpen} onClose={() => setCreateOpen(false)} maxWidth='xs' fullWidth>
-        <DialogTitle>Create Tag</DialogTitle>
+        <DialogTitle>Create tag</DialogTitle>
         <DialogContent>
           <TextField
             fullWidth
-            label='Tag Name'
+            label='Tag name'
             placeholder='e.g. vip, newsletter, promotion'
             value={newTag}
             onChange={e => setNewTag(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ''))}
@@ -216,7 +216,7 @@ const WAContactTags = () => {
 
       {/* Delete Tag Dialog */}
       <Dialog open={deleteTag !== null} onClose={() => setDeleteTag(null)}>
-        <DialogTitle>Delete Tag</DialogTitle>
+        <DialogTitle>Delete tag</DialogTitle>
         <DialogContent>
           <Typography>
             Are you sure you want to remove the tag &quot;{deleteTag}&quot; from all contacts? This will not delete the
@@ -226,7 +226,7 @@ const WAContactTags = () => {
         <DialogActions>
           <Button onClick={() => setDeleteTag(null)}>Cancel</Button>
           <Button variant='contained' color='error' onClick={handleDelete} disabled={deleting}>
-            {deleting ? 'Deleting...' : 'Delete Tag'}
+            {deleting ? 'Deleting...' : 'Delete tag'}
           </Button>
         </DialogActions>
       </Dialog>

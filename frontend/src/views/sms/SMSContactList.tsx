@@ -8,7 +8,6 @@ import { useRouter, useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
@@ -38,6 +37,12 @@ import InputLabel from '@mui/material/InputLabel'
 import InputAdornment from '@mui/material/InputAdornment'
 import Grid from '@mui/material/Grid'
 import Checkbox from '@mui/material/Checkbox'
+
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
+// Util Imports
+import { formatDay } from '@components/dashboard/format'
 
 // Service Imports
 import smsService from '@/services/sms'
@@ -289,49 +294,41 @@ const SMSContactList = () => {
 
   return (
     <>
-      <Card>
-        <CardHeader
-          title={`${totalCount} contacts`}
-          action={
-            <div className='flex gap-2 flex-wrap'>
+      <div className='mbe-6'>
+        <PageHeader
+          channel='sms'
+          title='SMS contacts'
+          description={`${totalCount.toLocaleString('en-US')} in total`}
+          actions={
+            <>
               {selectedIds.length > 0 && (
                 <Button
                   variant='outlined'
                   color='error'
-                  size='small'
                   startIcon={<i className='tabler-trash' />}
                   onClick={() => setBulkDeleteDialogOpen(true)}
                 >
                   Delete ({selectedIds.length})
                 </Button>
               )}
-              <Button
-                variant='contained'
-                size='small'
-                startIcon={<i className='tabler-plus' />}
-                onClick={() => setAddDialogOpen(true)}
-              >
-                Add Contact
+              <Button variant='contained' onClick={() => setAddDialogOpen(true)}>
+                Add contact
               </Button>
               <Button
                 variant='outlined'
-                size='small'
                 startIcon={<i className='tabler-upload' />}
                 onClick={() => router.push(`/${locale}/sms/contacts/import`)}
               >
                 Import CSV
               </Button>
-              <Button
-                variant='outlined'
-                size='small'
-                startIcon={<i className='tabler-download' />}
-                onClick={handleExport}
-              >
+              <Button variant='outlined' startIcon={<i className='tabler-download' />} onClick={handleExport}>
                 Export CSV
               </Button>
-            </div>
+            </>
           }
         />
+      </div>
+      <Card>
         <CardContent>
           {/* Filters */}
           <Grid container spacing={4} className='mb-4'>
@@ -355,18 +352,18 @@ const SMSContactList = () => {
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <FormControl fullWidth size='small'>
-                <InputLabel>Opt-in Status</InputLabel>
+                <InputLabel>Opt-in status</InputLabel>
                 <Select
                   value={optedInFilter}
-                  label='Opt-in Status'
+                  label='Opt-in status'
                   onChange={e => {
                     setOptedInFilter(e.target.value)
                     setPage(0)
                   }}
                 >
                   <MenuItem value=''>All</MenuItem>
-                  <MenuItem value='true'>Opted In</MenuItem>
-                  <MenuItem value='false'>Opted Out</MenuItem>
+                  <MenuItem value='true'>Opted in</MenuItem>
+                  <MenuItem value='false'>Opted out</MenuItem>
                 </Select>
               </FormControl>
             </Grid>
@@ -381,7 +378,7 @@ const SMSContactList = () => {
                     setPage(0)
                   }}
                 >
-                  <MenuItem value=''>All Tags</MenuItem>
+                  <MenuItem value=''>All tags</MenuItem>
                   {availableTags.map(t => (
                     <MenuItem key={t.tag} value={t.tag}>
                       {t.tag} ({t.count})
@@ -416,6 +413,7 @@ const SMSContactList = () => {
                   <TableRow>
                     <TableCell padding='checkbox'>
                       <Checkbox
+                        slotProps={{ input: { 'aria-label': 'Select everyone on this page' } }}
                         checked={selectedIds.length === contacts.length && contacts.length > 0}
                         indeterminate={selectedIds.length > 0 && selectedIds.length < contacts.length}
                         onChange={e => handleSelectAll(e.target.checked)}
@@ -435,6 +433,7 @@ const SMSContactList = () => {
                     <TableRow key={contact.id} hover selected={selectedIds.includes(contact.id)}>
                       <TableCell padding='checkbox'>
                         <Checkbox
+                          slotProps={{ input: { 'aria-label': `Select ${contact.name || contact.phone}` } }}
                           checked={selectedIds.includes(contact.id)}
                           onChange={e => handleSelectOne(contact.id, e.target.checked)}
                         />
@@ -452,7 +451,7 @@ const SMSContactList = () => {
                       </TableCell>
                       <TableCell>
                         <Chip
-                          label={contact.opted_in ? 'Opted In' : 'Opted Out'}
+                          label={contact.opted_in ? 'Opted in' : 'Opted out'}
                           color={contact.opted_in ? 'success' : 'default'}
                           size='small'
                           variant='tonal'
@@ -475,13 +474,7 @@ const SMSContactList = () => {
                         </div>
                       </TableCell>
                       <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
-                        <Typography variant='body2'>
-                          {new Date(contact.created_at).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric'
-                          })}
-                        </Typography>
+                        <Typography variant='body2'>{formatDay(contact.created_at)}</Typography>
                       </TableCell>
                       <TableCell align='center'>
                         <IconButton
@@ -546,7 +539,7 @@ const SMSContactList = () => {
 
       {/* Delete Dialog */}
       <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}>
-        <DialogTitle>Delete Contact</DialogTitle>
+        <DialogTitle>Delete contact</DialogTitle>
         <DialogContent>
           <Typography>Are you sure you want to delete this contact? This action cannot be undone.</Typography>
         </DialogContent>
@@ -582,12 +575,12 @@ const SMSContactList = () => {
 
       {/* Add Contact Dialog */}
       <Dialog open={addDialogOpen} onClose={() => setAddDialogOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>Add Contact</DialogTitle>
+        <DialogTitle>Add contact</DialogTitle>
         <DialogContent>
           <div className='flex flex-col gap-4 mt-2'>
             <TextField
               fullWidth
-              label='Phone Number *'
+              label='Phone number *'
               placeholder='e.g. 9779812345678'
               value={newContact.phone}
               onChange={e => setNewContact({ ...newContact, phone: e.target.value })}
@@ -644,20 +637,20 @@ const SMSContactList = () => {
             disabled={addingContact}
             startIcon={addingContact ? <CircularProgress size={18} /> : undefined}
           >
-            {addingContact ? 'Adding...' : 'Add Contact'}
+            {addingContact ? 'Adding...' : 'Add contact'}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Edit Contact Dialog */}
       <Dialog open={editDialogOpen} onClose={() => setEditDialogOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle>Edit Contact</DialogTitle>
+        <DialogTitle>Edit contact</DialogTitle>
         <DialogContent>
           {editingContact && (
             <div className='flex flex-col gap-4 mt-2'>
               <TextField
                 fullWidth
-                label='Phone Number *'
+                label='Phone number *'
                 value={editingContact.phone}
                 onChange={e => setEditingContact({ ...editingContact, phone: e.target.value })}
               />
@@ -684,7 +677,7 @@ const SMSContactList = () => {
             disabled={savingEdit}
             startIcon={savingEdit ? <CircularProgress size={18} /> : undefined}
           >
-            {savingEdit ? 'Saving...' : 'Save Changes'}
+            {savingEdit ? 'Saving...' : 'Save changes'}
           </Button>
         </DialogActions>
       </Dialog>

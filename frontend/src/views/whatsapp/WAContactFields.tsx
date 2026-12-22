@@ -56,7 +56,7 @@ const WAContactFields = () => {
   return (
     <Card>
       <CardHeader
-        title='Custom Fields'
+        title='Custom fields'
         subheader='Attribute fields available on your WhatsApp contacts for template personalization'
       />
       <CardContent>
@@ -67,7 +67,7 @@ const WAContactFields = () => {
 
         {/* Built-in Fields */}
         <Typography variant='subtitle2' className='mb-2'>
-          Built-in Fields
+          Built-in fields
         </Typography>
         <TableContainer className='mb-6'>
           <Table size='small'>
@@ -75,7 +75,7 @@ const WAContactFields = () => {
               <TableRow>
                 <TableCell>Field</TableCell>
                 <TableCell>Type</TableCell>
-                <TableCell>Template Variable</TableCell>
+                <TableCell>Template variable</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -124,7 +124,7 @@ const WAContactFields = () => {
 
         {/* Custom Attribute Fields */}
         <Typography variant='subtitle2' className='mb-2'>
-          Custom Attribute Fields
+          Custom attribute fields
         </Typography>
         {fields.length === 0 ? (
           <div className='text-center py-6'>
@@ -138,10 +138,10 @@ const WAContactFields = () => {
             <Table size='small'>
               <TableHead>
                 <TableRow>
-                  <TableCell>Field Name</TableCell>
+                  <TableCell>Field name</TableCell>
                   <TableCell>Type</TableCell>
-                  <TableCell align='center'>Contacts Using</TableCell>
-                  <TableCell>Template Variable</TableCell>
+                  <TableCell align='center'>Contacts using</TableCell>
+                  <TableCell>Template variable</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>

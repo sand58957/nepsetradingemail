@@ -3,6 +3,9 @@
 // React Imports
 import { useState, useEffect } from 'react'
 
+// Next Imports
+import { useParams } from 'next/navigation'
+
 // MUI Imports
 import Grid from '@mui/material/Grid'
 import Card from '@mui/material/Card'
@@ -21,7 +24,11 @@ import MenuItem from '@mui/material/MenuItem'
 import FormControl from '@mui/material/FormControl'
 import InputLabel from '@mui/material/InputLabel'
 
+// Util Imports
+import { formatDay } from '@components/dashboard/format'
+
 // Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
 import CustomAvatar from '@core/components/mui/Avatar'
 
 // Type Imports
@@ -46,6 +53,9 @@ const statusColorMap: Record<
 }
 
 const SubscriberDetail = ({ id }: SubscriberDetailProps) => {
+  // Hooks
+  const { lang: locale } = useParams()
+
   const [subscriber, setSubscriber] = useState<Subscriber | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -161,6 +171,13 @@ const SubscriberDetail = ({ id }: SubscriberDetailProps) => {
 
   return (
     <>
+      <div className='mbe-6'>
+        <PageHeader
+          channel='email'
+          title={subscriber.name || subscriber.email}
+          back={{ label: 'Subscribers', href: `/${locale}/subscribers/list` }}
+        />
+      </div>
       <Grid container spacing={6}>
         {/* Subscriber Info Card */}
         <Grid size={{ xs: 12, md: 4 }}>
@@ -170,8 +187,9 @@ const SubscriberDetail = ({ id }: SubscriberDetailProps) => {
                 <i className='tabler-user text-[40px]' />
               </CustomAvatar>
               <div className='text-center'>
-                <Typography variant='h5'>{subscriber.name || 'No name'}</Typography>
-                <Typography color='text.secondary'>{subscriber.email}</Typography>
+                <Typography color='text.primary' className='break-all'>
+                  {subscriber.email}
+                </Typography>
               </div>
               <Chip
                 label={subscriber.status.charAt(0).toUpperCase() + subscriber.status.slice(1)}
@@ -184,15 +202,11 @@ const SubscriberDetail = ({ id }: SubscriberDetailProps) => {
               <div className='flex flex-col gap-4'>
                 <div className='flex justify-between flex-wrap gap-2'>
                   <Typography color='text.secondary'>Created</Typography>
-                  <Typography className='font-medium'>
-                    {new Date(subscriber.created_at).toLocaleDateString()}
-                  </Typography>
+                  <Typography className='font-medium'>{formatDay(subscriber.created_at)}</Typography>
                 </div>
                 <div className='flex justify-between flex-wrap gap-2'>
                   <Typography color='text.secondary'>Updated</Typography>
-                  <Typography className='font-medium'>
-                    {new Date(subscriber.updated_at).toLocaleDateString()}
-                  </Typography>
+                  <Typography className='font-medium'>{formatDay(subscriber.updated_at)}</Typography>
                 </div>
                 <div className='flex justify-between flex-wrap gap-2'>
                   <Typography color='text.secondary'>UUID</Typography>
@@ -209,7 +223,7 @@ const SubscriberDetail = ({ id }: SubscriberDetailProps) => {
         <Grid size={{ xs: 12, md: 8 }}>
           <Card>
             <CardHeader
-              title='Subscriber Details'
+              title='Subscriber details'
               action={
                 editing ? (
                   <div className='flex gap-2'>
@@ -302,7 +316,7 @@ const SubscriberDetail = ({ id }: SubscriberDetailProps) => {
         {/* Lists */}
         <Grid size={{ xs: 12 }}>
           <Card>
-            <CardHeader title='Subscribed Lists' />
+            <CardHeader title='Subscribed lists' />
             <CardContent>
               {subscriber.lists && subscriber.lists.length > 0 ? (
                 <div className='flex flex-col gap-3'>

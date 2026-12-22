@@ -25,6 +25,9 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogContentText from '@mui/material/DialogContentText'
 import DialogActions from '@mui/material/DialogActions'
 
+// Util Imports
+import { formatDay } from '@components/dashboard/format'
+
 import type { Subscriber } from '@/types/email'
 import subscriberService from '@/services/subscribers'
 
@@ -255,11 +258,7 @@ const SubscriberCleanup = () => {
                       </TableCell>
                       <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>
                         <Typography variant='body2' color='text.secondary'>
-                          {new Date(sub.created_at).toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: '2-digit',
-                            day: '2-digit'
-                          })}
+                          {formatDay(sub.created_at)}
                         </Typography>
                       </TableCell>
                     </TableRow>
@@ -273,7 +272,7 @@ const SubscriberCleanup = () => {
 
       {/* Confirmation Dialog */}
       <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
-        <DialogTitle>Confirm Cleanup</DialogTitle>
+        <DialogTitle>Confirm cleanup</DialogTitle>
         <DialogContent>
           <DialogContentText>
             Are you sure you want to disable{' '}

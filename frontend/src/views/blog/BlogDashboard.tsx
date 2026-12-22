@@ -24,42 +24,15 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Box from '@mui/material/Box'
 
 // Component Imports
-import CustomAvatar from '@core/components/mui/Avatar'
+import { formatCount } from '@components/dashboard/format'
+import StatStrip from '@components/dashboard/StatStrip'
+import PageHeader from '@components/dashboard/PageHeader'
 
 // Service Imports
 import { blogService } from '@/services/blog'
 
 // Type Imports
 import type { BlogDashboardStats, BlogPost } from '@/types/blog'
-
-// Stat Card Component
-const StatCard = ({
-  title,
-  value,
-  icon,
-  color,
-  loading
-}: {
-  title: string
-  value: string
-  icon: string
-  color: 'primary' | 'success' | 'warning' | 'error' | 'info' | 'secondary'
-  loading?: boolean
-}) => (
-  <Card>
-    <CardContent className='flex justify-between gap-1'>
-      <div className='flex flex-col gap-1 grow'>
-        <Typography color='text.primary'>{title}</Typography>
-        <div className='flex items-center gap-2 flex-wrap'>
-          {loading ? <CircularProgress size={24} /> : <Typography variant='h4'>{value}</Typography>}
-        </div>
-      </div>
-      <CustomAvatar color={color} skin='light' variant='rounded' size={42}>
-        <i className={`${icon} text-[26px]`} />
-      </CustomAvatar>
-    </CardContent>
-  </Card>
-)
 
 const getSeoScoreColor = (score: number): string => {
   if (score >= 70) return 'success.main'
@@ -114,111 +87,44 @@ const BlogDashboard = () => {
 
   return (
     <Grid container spacing={6}>
-      {/* Stats Row 1 - 4 columns */}
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <StatCard
-          title='Total Posts'
-          value={stats?.total_posts?.toLocaleString() || '0'}
-          icon='tabler-article'
-          color='primary'
-          loading={loading}
-        />
-      </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <StatCard
-          title='Published'
-          value={stats?.published_posts?.toLocaleString() || '0'}
-          icon='tabler-world'
-          color='success'
-          loading={loading}
-        />
-      </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <StatCard
-          title='Draft Posts'
-          value={stats?.draft_posts?.toLocaleString() || '0'}
-          icon='tabler-file-text'
-          color='warning'
-          loading={loading}
-        />
-      </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <StatCard
-          title='Total Views'
-          value={stats?.total_views?.toLocaleString() || '0'}
-          icon='tabler-eye'
-          color='info'
-          loading={loading}
-        />
-      </Grid>
-
-      {/* Stats Row 2 - 3 columns */}
-      <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-        <StatCard
-          title='Total Authors'
-          value={stats?.total_authors?.toLocaleString() || '0'}
-          icon='tabler-users'
-          color='secondary'
-          loading={loading}
-        />
-      </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-        <StatCard
-          title='Categories'
-          value={stats?.total_categories?.toLocaleString() || '0'}
-          icon='tabler-category'
-          color='primary'
-          loading={loading}
-        />
-      </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-        <StatCard
-          title='Avg SEO Score'
-          value={stats?.avg_seo_score != null ? `${stats.avg_seo_score}%` : '0%'}
-          icon='tabler-seo'
-          color='success'
-          loading={loading}
-        />
-      </Grid>
-
-      {/* Quick Actions */}
       <Grid size={{ xs: 12 }}>
-        <Card>
-          <CardContent>
-            <div className='flex items-center justify-between flex-wrap gap-4'>
-              <div>
-                <Typography variant='h6'>Blog Management</Typography>
-                <Typography variant='body2' color='text.secondary'>
-                  Create and manage your blog posts, categories, and authors
-                </Typography>
-              </div>
-              <div className='flex gap-2 flex-wrap'>
-                <Button
-                  variant='contained'
-                  color='success'
-                  startIcon={<i className='tabler-plus' />}
-                  onClick={() => router.push(`/${locale}/blog/posts/create`)}
-                >
-                  New Post
-                </Button>
-                <Button
-                  variant='outlined'
-                  startIcon={<i className='tabler-category' />}
-                  onClick={() => router.push(`/${locale}/blog/categories`)}
-                >
-                  Manage Categories
-                </Button>
-                <Button
-                  variant='outlined'
-                  startIcon={<i className='tabler-users' />}
-                  onClick={() => router.push(`/${locale}/blog/authors`)}
-                >
-                  Manage Authors
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <PageHeader
+          title='Blog'
+          description='Posts on your public website'
+          actions={
+            <>
+              <Button variant='outlined' color='secondary' onClick={() => router.push(`/${locale}/blog/categories`)}>
+                Categories
+              </Button>
+              <Button variant='outlined' color='secondary' onClick={() => router.push(`/${locale}/blog/authors`)}>
+                Authors
+              </Button>
+              <Button variant='contained' onClick={() => router.push(`/${locale}/blog/posts/create`)}>
+                New post
+              </Button>
+            </>
+          }
+        />
+      </Grid>
+
+      <Grid size={{ xs: 12 }}>
+        <StatStrip
+          loading={loading}
+          stats={[
+            {
+              label: 'Posts',
+              value: formatCount(stats?.total_posts),
+              hint: `${formatCount(stats?.published_posts)} published, ${formatCount(stats?.draft_posts)} drafts`
+            },
+            { label: 'Views', value: formatCount(stats?.total_views), hint: 'All posts' },
+            {
+              label: 'Authors',
+              value: formatCount(stats?.total_authors),
+              hint: `${formatCount(stats?.total_categories)} categories`
+            },
+            { label: 'Average SEO score', value: `${stats?.avg_seo_score ?? 0}%`, hint: 'Out of 100' }
+          ]}
+        />
       </Grid>
 
       {/* Error State */}
@@ -236,14 +142,14 @@ const BlogDashboard = () => {
       <Grid size={{ xs: 12 }}>
         <Card>
           <CardHeader
-            title='Recent Posts'
+            title='Recent posts'
             action={
               <Button
                 size='small'
                 onClick={() => router.push(`/${locale}/blog/posts`)}
                 endIcon={<i className='tabler-arrow-right' />}
               >
-                View All
+                View all
               </Button>
             }
           />
@@ -266,7 +172,7 @@ const BlogDashboard = () => {
                   <TableRow>
                     <TableCell>Title</TableCell>
                     <TableCell>Status</TableCell>
-                    <TableCell align='right'>SEO Score</TableCell>
+                    <TableCell align='right'>SEO score</TableCell>
                     <TableCell align='right' sx={{ display: { xs: 'none', sm: 'table-cell' } }}>
                       Views
                     </TableCell>

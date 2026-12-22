@@ -16,6 +16,9 @@ import Snackbar from '@mui/material/Snackbar'
 import CircularProgress from '@mui/material/CircularProgress'
 import Divider from '@mui/material/Divider'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
 import { blogService } from '@/services/blog'
 import type { BlogSettings } from '@/types/blog'
 
@@ -89,24 +92,24 @@ const BlogSettingsPage = () => {
 
   return (
     <>
-      <Typography variant='h5' sx={{ mb: 4 }}>
-        Blog Settings
-      </Typography>
+      <div className='mbe-6'>
+        <PageHeader title='Blog settings' />
+      </div>
 
       <Grid container spacing={4}>
         <Grid size={{ xs: 12, md: 8 }}>
           <Card sx={{ mb: 3 }}>
-            <CardHeader title='General Settings' />
+            <CardHeader title='General settings' />
             <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
               <TextField
-                label='Blog Title'
+                label='Blog title'
                 fullWidth
                 value={blogTitle}
                 onChange={e => setBlogTitle(e.target.value)}
                 helperText='Displayed in blog header and page title'
               />
               <TextField
-                label='Blog Description'
+                label='Blog description'
                 fullWidth
                 multiline
                 rows={3}
@@ -115,7 +118,7 @@ const BlogSettingsPage = () => {
                 helperText='Used in meta description for blog homepage'
               />
               <TextField
-                label='Posts Per Page'
+                label='Posts per page'
                 type='number'
                 value={postsPerPage}
                 onChange={e => setPostsPerPage(Number(e.target.value))}
@@ -123,7 +126,7 @@ const BlogSettingsPage = () => {
                 sx={{ maxWidth: 200 }}
               />
               <TextField
-                label='Default OG Image URL'
+                label='Default OG image URL'
                 fullWidth
                 value={defaultOgImage}
                 onChange={e => setDefaultOgImage(e.target.value)}
@@ -137,7 +140,7 @@ const BlogSettingsPage = () => {
             <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
               <FormControlLabel
                 control={<Switch checked={sitemapEnabled} onChange={e => setSitemapEnabled(e.target.checked)} />}
-                label='Enable XML Sitemap'
+                label='Enable XML sitemap'
               />
               <Typography variant='body2' color='text.secondary'>
                 Sitemap URL: <code>/api/public/blog/sitemap.xml</code>
@@ -155,7 +158,7 @@ const BlogSettingsPage = () => {
               />
               <Divider />
               <TextField
-                label='Custom Head Tags'
+                label='Custom head tags'
                 fullWidth
                 multiline
                 rows={4}
@@ -170,12 +173,12 @@ const BlogSettingsPage = () => {
 
         <Grid size={{ xs: 12, md: 4 }}>
           <Card sx={{ mb: 3 }}>
-            <CardHeader title='Quick Links' />
+            <CardHeader title='Quick links' />
             <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
               <Typography variant='body2'>
                 <i className='tabler-sitemap' style={{ marginRight: 8 }} />
                 <a href='/api/public/blog/sitemap.xml' target='_blank' rel='noopener noreferrer'>
-                  View Sitemap
+                  View sitemap
                 </a>
               </Typography>
               <Typography variant='body2'>
@@ -188,7 +191,7 @@ const BlogSettingsPage = () => {
           </Card>
 
           <Button variant='contained' fullWidth size='large' onClick={handleSave} disabled={saving}>
-            {saving ? <CircularProgress size={24} /> : 'Save Settings'}
+            {saving ? <CircularProgress size={24} /> : 'Save settings'}
           </Button>
         </Grid>
       </Grid>

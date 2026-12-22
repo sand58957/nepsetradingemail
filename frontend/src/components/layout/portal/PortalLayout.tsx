@@ -13,6 +13,7 @@ import Paper from '@mui/material/Paper'
 
 import type { Locale } from '@configs/i18n'
 
+import PageSlot from '@layouts/components/PageSlot'
 import UserDropdown from '@components/layout/shared/UserDropdown'
 import ModeDropdown from '@components/layout/shared/ModeDropdown'
 import Logo from '@components/layout/shared/Logo'
@@ -59,7 +60,7 @@ const PortalLayout = ({ children }: ChildrenType) => {
 
       {/* Main Content */}
       <Container maxWidth='md' className='flex-1 py-6 pb-20'>
-        {children}
+        <PageSlot>{children}</PageSlot>
       </Container>
 
       {/* Bottom Navigation */}

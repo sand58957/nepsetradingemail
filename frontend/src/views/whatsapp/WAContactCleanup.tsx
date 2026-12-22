@@ -23,6 +23,9 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import Snackbar from '@mui/material/Snackbar'
 
+// Util Imports
+import { formatDay } from '@components/dashboard/format'
+
 // Type Imports
 import type { WAContact } from '@/types/whatsapp'
 
@@ -121,7 +124,7 @@ const WAContactCleanup = () => {
                 startIcon={<i className='tabler-trash' />}
                 onClick={() => setConfirmOpen(true)}
               >
-                Remove All Opted-out
+                Remove all opted-out
               </Button>
             ) : null
           }
@@ -145,7 +148,7 @@ const WAContactCleanup = () => {
                     <TableCell>Phone</TableCell>
                     <TableCell>Name</TableCell>
                     <TableCell>Status</TableCell>
-                    <TableCell>Opted Out</TableCell>
+                    <TableCell>Opted out</TableCell>
                     <TableCell>Tags</TableCell>
                   </TableRow>
                 </TableHead>
@@ -159,11 +162,11 @@ const WAContactCleanup = () => {
                         <Typography variant='body2'>{contact.name || '—'}</Typography>
                       </TableCell>
                       <TableCell>
-                        <Chip label='Opted Out' size='small' variant='tonal' color='error' />
+                        <Chip label='Opted out' size='small' variant='tonal' color='error' />
                       </TableCell>
                       <TableCell>
                         <Typography variant='caption'>
-                          {contact.opted_out_at ? new Date(contact.opted_out_at).toLocaleDateString() : '—'}
+                          {contact.opted_out_at ? formatDay(contact.opted_out_at) : '—'}
                         </Typography>
                       </TableCell>
                       <TableCell>
@@ -184,7 +187,7 @@ const WAContactCleanup = () => {
 
       {/* Confirm Delete Dialog */}
       <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
-        <DialogTitle>Remove Opted-out Contacts</DialogTitle>
+        <DialogTitle>Remove opted-out contacts</DialogTitle>
         <DialogContent>
           <Alert severity='warning' className='mb-3'>
             This action cannot be undone. All opted-out contacts will be permanently deleted.

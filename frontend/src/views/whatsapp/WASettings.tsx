@@ -23,6 +23,9 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
 // Service Imports
 import whatsappService from '@/services/whatsapp'
 
@@ -251,39 +254,29 @@ const WASettings = () => {
   return (
     <Grid container spacing={6}>
       <Grid size={{ xs: 12 }}>
-        <Card>
-          <CardContent className='flex flex-wrap items-center justify-between gap-4'>
-            <div>
-              <Typography variant='h5'>Your WhatsApp numbers</Typography>
-              <Typography color='text.secondary'>
-                Campaigns send from your default number unless you pick another when sending.
-              </Typography>
-            </div>
-            <div className='flex flex-wrap items-center gap-3'>
-              <Chip
-                label={`${numbers.length} of ${max} added · ${connectedCount} connected`}
-                variant='tonal'
-                color={connectedCount > 0 ? 'success' : 'default'}
-              />
-              <Button
-                variant='contained'
-                startIcon={<i className='tabler-plus' />}
-                onClick={() => setAddOpen(true)}
-                disabled={atLimit || busy !== null}
-              >
-                Add number
-              </Button>
-            </div>
-          </CardContent>
-          {atLimit && (
-            <CardContent className='pbs-0'>
-              <Alert severity='info'>
-                This account has reached its limit of {max} numbers. Remove one to add another.
-              </Alert>
-            </CardContent>
-          )}
-        </Card>
+        <PageHeader
+          channel='whatsapp'
+          title='WhatsApp numbers'
+          description='Campaigns send from your default number unless you pick another when sending.'
+          status={
+            <Chip
+              label={`${numbers.length} of ${max} added · ${connectedCount} connected`}
+              variant='tonal'
+              color={connectedCount > 0 ? 'success' : 'default'}
+            />
+          }
+          actions={
+            <Button variant='contained' onClick={() => setAddOpen(true)} disabled={atLimit || busy !== null}>
+              Add number
+            </Button>
+          }
+        />
       </Grid>
+      {atLimit && (
+        <Grid size={{ xs: 12 }}>
+          <Alert severity='info'>This account has reached its limit of {max} numbers. Remove one to add another.</Alert>
+        </Grid>
+      )}
 
       {numbers.length === 0 && (
         <Grid size={{ xs: 12 }}>
@@ -465,8 +458,8 @@ const WASettings = () => {
       <Grid size={{ xs: 12 }}>
         <Alert severity='warning'>
           <AlertTitle>Use numbers you can afford to lose</AlertTitle>
-          This sends through an unofficial WhatsApp client rather than Meta&apos;s Business API, so a linked number can be
-          restricted without warning — most often when messages go to people who never opted in or have never chatted
+          This sends through an unofficial WhatsApp client rather than Meta&apos;s Business API, so a linked number can
+          be restricted without warning — most often when messages go to people who never opted in or have never chatted
           with it. Each number has its own reputation: start a new number with a few messages a day to people who know
           you, and don&apos;t send the same campaign to strangers from every number, or WhatsApp can unlink them all at
           once. Campaigns from a number wait 24 hours after it is unlinked. Keep SMS or email for anything critical.
@@ -505,7 +498,9 @@ const WASettings = () => {
       </Dialog>
 
       <Dialog open={confirm !== null} onClose={() => setConfirm(null)} maxWidth='xs' fullWidth>
-        <DialogTitle>{confirm?.action === 'delete' ? `Remove ${confirm?.name}?` : `Unlink ${confirm?.name}?`}</DialogTitle>
+        <DialogTitle>
+          {confirm?.action === 'delete' ? `Remove ${confirm?.name}?` : `Unlink ${confirm?.name}?`}
+        </DialogTitle>
         <DialogContent>
           <Typography>
             {confirm?.action === 'delete'
@@ -515,7 +510,11 @@ const WASettings = () => {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setConfirm(null)}>Cancel</Button>
-          <Button variant='contained' color={confirm?.action === 'delete' ? 'error' : 'warning'} onClick={handleConfirm}>
+          <Button
+            variant='contained'
+            color={confirm?.action === 'delete' ? 'error' : 'warning'}
+            onClick={handleConfirm}
+          >
             {confirm?.action === 'delete' ? 'Remove number' : 'Unlink phone'}
           </Button>
         </DialogActions>

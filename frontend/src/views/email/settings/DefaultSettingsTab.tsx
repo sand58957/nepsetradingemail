@@ -680,7 +680,6 @@ const DefaultSettingsTab = ({ data, onSaveSuccess, onSaveError }: Props) => {
           <div className='flex justify-end'>
             <Button
               variant='contained'
-              color='success'
               onClick={handleSave}
               disabled={saving}
               startIcon={saving ? null : <i className='tabler-device-floppy' />}

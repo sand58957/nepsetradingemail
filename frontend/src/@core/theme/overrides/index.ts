@@ -32,6 +32,7 @@ import select from './select'
 import slider from './slider'
 import snackbar from './snackbar'
 import switchOverrides from './switch'
+import tableContainer from './table-container'
 import tablePagination from './table-pagination'
 import tabs from './tabs'
 import timeline from './timeline'
@@ -72,6 +73,7 @@ const overrides = (skin: Skin) => {
     slider,
     snackbar(skin),
     switchOverrides,
+    tableContainer,
     tablePagination,
     tabs,
     timeline,

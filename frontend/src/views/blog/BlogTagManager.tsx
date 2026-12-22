@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react'
 
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import CardHeader from '@mui/material/CardHeader'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
@@ -17,6 +16,9 @@ import TextField from '@mui/material/TextField'
 import Alert from '@mui/material/Alert'
 import Snackbar from '@mui/material/Snackbar'
 import CircularProgress from '@mui/material/CircularProgress'
+
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
 
 import { blogService } from '@/services/blog'
 import type { BlogTag } from '@/types/blog'
@@ -85,16 +87,18 @@ const BlogTagManager = () => {
 
   return (
     <>
-      <Card>
-        <CardHeader
-          title='Blog Tags'
-          subheader={`${tags.length} tags`}
-          action={
-            <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={() => setDialogOpen(true)}>
-              Add Tag
+      <div className='mbe-6'>
+        <PageHeader
+          title='Blog tags'
+          description={`${tags.length} ${tags.length === 1 ? 'tag' : 'tags'}`}
+          actions={
+            <Button variant='contained' onClick={() => setDialogOpen(true)}>
+              Add tag
             </Button>
           }
         />
+      </div>
+      <Card>
         <CardContent>
           {tags.length === 0 ? (
             <Typography color='text.secondary' textAlign='center' py={4}>
@@ -117,10 +121,10 @@ const BlogTagManager = () => {
       </Card>
 
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth='xs' fullWidth>
-        <DialogTitle>Create Tag</DialogTitle>
+        <DialogTitle>Create tag</DialogTitle>
         <DialogContent>
           <TextField
-            label='Tag Name'
+            label='Tag name'
             fullWidth
             value={newTag}
             onChange={e => setNewTag(e.target.value)}

@@ -41,6 +41,7 @@ export type Config = {
   homePageUrl: string
   settingsCookieName: string
   mode: Mode
+  frontPagesMode: Mode
   skin: Skin
   semiDark: boolean
   layout: Layout
@@ -56,8 +57,9 @@ export type Config = {
 const themeConfig: Config = {
   templateName: 'Nepal Fillings',
   homePageUrl: '/dashboards/email-marketing',
-  settingsCookieName: 'nepal-fillings-email',
-  mode: 'dark', // 'system', 'light', 'dark'
+  settingsCookieName: 'nepal-fillings-ui', // Renamed with the 2026 redesign so saved settings from the old dark theme don't carry over
+  mode: 'light', // 'system', 'light', 'dark'
+  frontPagesMode: 'light', // Default for the public pages only; a visitor's own choice (cookie) still wins
   skin: 'default', // 'default', 'bordered'
   semiDark: false, // true, false
   layout: 'vertical', // 'vertical', 'collapsed', 'horizontal'
@@ -65,9 +67,9 @@ const themeConfig: Config = {
   compactContentWidth: 1440, // in px
   navbar: {
     type: 'fixed', // 'fixed', 'static'
-    contentWidth: 'compact', // 'compact', 'wide'
-    floating: true, //! true, false (This will not work in the Horizontal Layout)
-    detached: true, //! true, false (This will not work in the Horizontal Layout or floating navbar is enabled)
+    contentWidth: 'wide', // 'compact', 'wide'
+    floating: false, //! true, false (This will not work in the Horizontal Layout)
+    detached: false, //! true, false (This will not work in the Horizontal Layout or floating navbar is enabled)
     blur: true // true, false
   },
   contentWidth: 'compact', // 'compact', 'wide'

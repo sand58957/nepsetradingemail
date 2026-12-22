@@ -157,28 +157,38 @@ export default async function CategoryPage({
       <script type='application/ld+json' dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }} />
 
       {/* Breadcrumb */}
-      <nav style={{ marginBottom: 24, fontSize: 14, color: '#94a3b8' }}>
-        <Link href='/' style={{ color: '#7c3aed', textDecoration: 'none' }}>
+      <nav style={{ marginBottom: 24, fontSize: 14, color: 'var(--nf-muted)' }}>
+        <Link href='/' style={{ color: 'var(--nf-link)', textDecoration: 'none' }}>
           Home
         </Link>
         <span style={{ margin: '0 8px' }}>/</span>
-        <Link href='/blog' style={{ color: '#7c3aed', textDecoration: 'none' }}>
+        <Link href='/blog' style={{ color: 'var(--nf-link)', textDecoration: 'none' }}>
           Blog
         </Link>
         <span style={{ margin: '0 8px' }}>/</span>
-        <span style={{ color: '#64748b' }}>{category.name}</span>
+        <span style={{ color: 'var(--nf-body)' }}>{category.name}</span>
       </nav>
 
       {/* Category Header */}
       <header style={{ marginBottom: 40 }}>
-        <h1 style={{ fontSize: 36, fontWeight: 800, color: '#1a1a2e', margin: '0 0 12px' }}>{category.name}</h1>
+        <h1
+          style={{
+            fontFamily: 'var(--nf-font-display), sans-serif',
+            fontSize: 36,
+            fontWeight: 800,
+            color: 'var(--nf-ink)',
+            margin: '0 0 12px'
+          }}
+        >
+          {category.name}
+        </h1>
         {category.description && (
-          <p style={{ fontSize: 17, color: '#64748b', lineHeight: 1.6, margin: 0, maxWidth: 700 }}>
+          <p style={{ fontSize: 17, color: 'var(--nf-body)', lineHeight: 1.6, margin: 0, maxWidth: 700 }}>
             {category.description}
           </p>
         )}
         {category.post_count !== undefined && (
-          <p style={{ fontSize: 14, color: '#94a3b8', margin: '8px 0 0' }}>
+          <p style={{ fontSize: 14, color: 'var(--nf-muted)', margin: '8px 0 0' }}>
             {category.post_count} {category.post_count === 1 ? 'article' : 'articles'}
           </p>
         )}
@@ -187,8 +197,8 @@ export default async function CategoryPage({
       {/* Posts Grid */}
       {posts.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '60px 20px' }}>
-          <p style={{ fontSize: 18, color: '#94a3b8' }}>No articles in this category yet.</p>
-          <Link href='/blog' style={{ color: '#7c3aed', textDecoration: 'none', fontWeight: 500 }}>
+          <p style={{ fontSize: 18, color: 'var(--nf-muted)' }}>No articles in this category yet.</p>
+          <Link href='/blog' style={{ color: 'var(--nf-link)', textDecoration: 'none', fontWeight: 500 }}>
             &larr; Browse all articles
           </Link>
         </div>
@@ -206,8 +216,8 @@ export default async function CategoryPage({
               style={{
                 borderRadius: 12,
                 overflow: 'hidden',
-                border: '1px solid #e2e8f0',
-                backgroundColor: '#fff'
+                border: '1px solid var(--nf-line)',
+                backgroundColor: 'var(--nf-raised)'
               }}
             >
               {post.featured_image_url && (
@@ -221,14 +231,14 @@ export default async function CategoryPage({
               )}
               <div style={{ padding: 24 }}>
                 <h2 style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 700, lineHeight: 1.3 }}>
-                  <Link href={`/blog/${post.slug}`} style={{ color: '#1a1a2e', textDecoration: 'none' }}>
+                  <Link href={`/blog/${post.slug}`} style={{ color: 'var(--nf-ink)', textDecoration: 'none' }}>
                     {post.title}
                   </Link>
                 </h2>
                 <p
                   style={{
                     fontSize: 14,
-                    color: '#64748b',
+                    color: 'var(--nf-body)',
                     lineHeight: 1.6,
                     margin: '0 0 16px',
                     display: '-webkit-box',
@@ -239,11 +249,11 @@ export default async function CategoryPage({
                 >
                   {post.excerpt}
                 </p>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 13, color: '#94a3b8' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 13, color: 'var(--nf-muted)' }}>
                   {post.author && (
                     <Link
                       href={`/blog/author/${post.author.slug}`}
-                      style={{ textDecoration: 'none', color: '#64748b', fontWeight: 500 }}
+                      style={{ textDecoration: 'none', color: 'var(--nf-body)', fontWeight: 500 }}
                     >
                       {post.author.name}
                     </Link>
@@ -281,15 +291,15 @@ export default async function CategoryPage({
                 fontSize: 14,
                 fontWeight: 500,
                 textDecoration: 'none',
-                backgroundColor: '#f1f5f9',
-                color: '#475569',
-                border: '1px solid #e2e8f0'
+                backgroundColor: 'var(--nf-raised)',
+                color: 'var(--nf-body)',
+                border: '1px solid var(--nf-line)'
               }}
             >
               &larr; Previous
             </Link>
           )}
-          <span style={{ fontSize: 14, color: '#64748b', padding: '8px 12px' }}>
+          <span style={{ fontSize: 14, color: 'var(--nf-body)', padding: '8px 12px' }}>
             Page {currentPage} of {totalPages}
           </span>
           {currentPage < totalPages && (
@@ -301,8 +311,8 @@ export default async function CategoryPage({
                 fontSize: 14,
                 fontWeight: 500,
                 textDecoration: 'none',
-                backgroundColor: '#7c3aed',
-                color: '#fff'
+                backgroundColor: 'var(--nf-ink)',
+                color: 'var(--nf-bg)'
               }}
             >
               Next &rarr;

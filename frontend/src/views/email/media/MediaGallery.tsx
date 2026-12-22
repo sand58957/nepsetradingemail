@@ -22,8 +22,12 @@ import Tooltip from '@mui/material/Tooltip'
 import Divider from '@mui/material/Divider'
 import Alert from '@mui/material/Alert'
 
-// Third-party Imports
+// Util Imports
 import { useDropzone } from 'react-dropzone'
+
+import { formatDay } from '@components/dashboard/format'
+
+// Third-party Imports
 
 // Component Imports
 import CustomAvatar from '@core/components/mui/Avatar'
@@ -149,7 +153,7 @@ const MediaGallery = () => {
               startIcon={<i className='tabler-upload' />}
               onClick={() => setUploadDialogOpen(true)}
             >
-              Upload Files
+              Upload files
             </Button>
           }
         />
@@ -202,11 +206,7 @@ const MediaGallery = () => {
                   </Typography>
                 </div>
                 <Typography variant='caption' color='text.secondary' display='block'>
-                  {new Date(media.created_at).toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric'
-                  })}
+                  {formatDay(media.created_at)}
                 </Typography>
               </CardContent>
               <Divider />
@@ -320,9 +320,7 @@ const MediaGallery = () => {
                 </div>
                 <div className='flex justify-between'>
                   <Typography color='text.secondary'>Uploaded</Typography>
-                  <Typography className='font-medium'>
-                    {new Date(selectedMedia.created_at).toLocaleDateString()}
-                  </Typography>
+                  <Typography className='font-medium'>{formatDay(selectedMedia.created_at)}</Typography>
                 </div>
                 <Divider className='my-2' />
                 <Alert severity='info' className='text-sm'>

@@ -32,6 +32,9 @@ import {
   Tooltip
 } from '@mui/material'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
 // Using tabler CSS classes instead of @tabler/icons-react
 
 import { useSEOScore } from '@/hooks/useSEOScore'
@@ -360,20 +363,22 @@ export default function BlogPostEditor() {
 
   return (
     <Box>
-      <Box display='flex' justifyContent='space-between' alignItems='center' mb={3}>
-        <Typography variant='h5' fontWeight={600}>
-          {editId ? 'Edit Post' : 'New Post'}
-        </Typography>
-        <Box display='flex' gap={1}>
-          <Button variant='outlined' onClick={() => handleSave('draft')} disabled={saving}>
-            Save Draft
-          </Button>
-          <Button variant='contained' onClick={() => handleSave(editId ? undefined : 'publish')} disabled={saving}>
-            {editId ? 'Update' : 'Publish'}
-          </Button>
-        </Box>
-      </Box>
-
+      <div className='mbe-6'>
+        <PageHeader
+          title={editId ? 'Edit post' : 'New post'}
+          back={{ label: 'Posts', href: `/${params?.lang || 'en'}/blog/posts` }}
+          actions={
+            <>
+              <Button variant='outlined' onClick={() => handleSave('draft')} disabled={saving}>
+                Save draft
+              </Button>
+              <Button variant='contained' onClick={() => handleSave(editId ? undefined : 'publish')} disabled={saving}>
+                {editId ? 'Update' : 'Publish'}
+              </Button>
+            </>
+          }
+        />
+      </div>
       <Grid container spacing={3}>
         {/* LEFT COLUMN - Editor */}
         <Grid size={{ xs: 12, md: 8 }}>
@@ -384,6 +389,7 @@ export default function BlogPostEditor() {
             placeholder='Enter post title...'
             value={title}
             onChange={e => setTitle(e.target.value)}
+            inputProps={{ 'aria-label': 'Post title' }}
             InputProps={{ sx: { fontSize: '2rem', fontWeight: 600 } }}
             sx={{ mb: 1 }}
           />
@@ -396,6 +402,7 @@ export default function BlogPostEditor() {
             <TextField
               size='small'
               variant='standard'
+              inputProps={{ 'aria-label': 'Slug' }}
               value={slug}
               onChange={e => {
                 setSlugManual(true)
@@ -456,7 +463,7 @@ export default function BlogPostEditor() {
                 </IconButton>
               </Tooltip>
               <Divider orientation='vertical' flexItem sx={{ mx: 0.5 }} />
-              <Tooltip title='Bullet List'>
+              <Tooltip title='Bullet list'>
                 <IconButton
                   size='small'
                   onClick={() => editor?.chain().focus().toggleBulletList().run()}
@@ -465,7 +472,7 @@ export default function BlogPostEditor() {
                   <i className='tabler-list' style={{ fontSize: 18 }} />
                 </IconButton>
               </Tooltip>
-              <Tooltip title='Ordered List'>
+              <Tooltip title='Ordered list'>
                 <IconButton
                   size='small'
                   onClick={() => editor?.chain().focus().toggleOrderedList().run()}
@@ -484,12 +491,12 @@ export default function BlogPostEditor() {
                 </IconButton>
               </Tooltip>
               <Divider orientation='vertical' flexItem sx={{ mx: 0.5 }} />
-              <Tooltip title='Insert Link'>
+              <Tooltip title='Insert link'>
                 <IconButton size='small' onClick={handleLinkInsert}>
                   <i className='tabler-link' style={{ fontSize: 18 }} />
                 </IconButton>
               </Tooltip>
-              <Tooltip title='Insert Image'>
+              <Tooltip title='Insert image'>
                 <IconButton size='small' onClick={handleImageInsert}>
                   <i className='tabler-photo' style={{ fontSize: 18 }} />
                 </IconButton>
@@ -551,7 +558,7 @@ export default function BlogPostEditor() {
             fullWidth
             multiline
             rows={3}
-            label='Quick Answer (AEO)'
+            label='Quick answer (AEO)'
             placeholder='2-3 sentence answer for featured snippets...'
             value={quickAnswer}
             onChange={e => setQuickAnswer(e.target.value)}
@@ -562,7 +569,7 @@ export default function BlogPostEditor() {
           <Box mt={3}>
             <Box display='flex' justifyContent='space-between' alignItems='center' mb={1}>
               <Typography variant='subtitle1' fontWeight={600}>
-                FAQ Section
+                FAQ section
               </Typography>
               <Button size='small' startIcon={<i className='tabler-plus' />} onClick={addFAQ}>
                 Add FAQ
@@ -624,7 +631,7 @@ export default function BlogPostEditor() {
           <Card variant='outlined' sx={{ mb: 2 }}>
             <CardContent>
               <Typography variant='subtitle1' fontWeight={600} mb={2}>
-                SEO Score
+                SEO score
               </Typography>
               <Box display='flex' alignItems='center' justifyContent='center' mb={2}>
                 <Box position='relative' display='inline-flex'>
@@ -648,10 +655,10 @@ export default function BlogPostEditor() {
                       justifyContent: 'center'
                     }}
                   >
-                    <Typography variant='h5' fontWeight={700} sx={{ color: seoResult.gradeColor }}>
+                    <Typography variant='h5' fontWeight={700} color='text.primary'>
                       {seoResult.score}
                     </Typography>
-                    <Typography variant='caption' fontWeight={600} sx={{ color: seoResult.gradeColor }}>
+                    <Typography variant='caption' fontWeight={600} color='text.primary'>
                       {seoResult.grade}
                     </Typography>
                   </Box>
@@ -689,7 +696,7 @@ export default function BlogPostEditor() {
               <TextField
                 fullWidth
                 size='small'
-                label='Meta Title'
+                label='Meta title'
                 value={metaTitle}
                 onChange={e => setMetaTitle(e.target.value)}
                 helperText={`${metaTitle.length}/60 characters`}
@@ -701,7 +708,7 @@ export default function BlogPostEditor() {
                 size='small'
                 multiline
                 rows={3}
-                label='Meta Description'
+                label='Meta description'
                 value={metaDescription}
                 onChange={e => setMetaDescription(e.target.value)}
                 helperText={`${metaDescription.length}/155 characters`}
@@ -711,7 +718,7 @@ export default function BlogPostEditor() {
               <TextField
                 fullWidth
                 size='small'
-                label='Primary Keyword'
+                label='Primary keyword'
                 value={primaryKeyword}
                 onChange={e => setPrimaryKeyword(e.target.value)}
                 sx={{ mb: 2 }}
@@ -720,7 +727,7 @@ export default function BlogPostEditor() {
               <TextField
                 fullWidth
                 size='small'
-                label='Secondary Keywords'
+                label='Secondary keywords'
                 placeholder='keyword1, keyword2, ...'
                 value={secondaryKeywords}
                 onChange={e => setSecondaryKeywords(e.target.value)}
@@ -835,7 +842,7 @@ export default function BlogPostEditor() {
               <TextField
                 fullWidth
                 size='small'
-                label='Featured Image URL'
+                label='Featured image URL'
                 placeholder='https://...'
                 value={featuredImageUrl}
                 onChange={e => setFeaturedImageUrl(e.target.value)}
@@ -872,7 +879,7 @@ export default function BlogPostEditor() {
               />
               <Box display='flex' flexDirection='column' gap={1}>
                 <Button fullWidth variant='outlined' onClick={() => handleSave('draft')} disabled={saving}>
-                  Save Draft
+                  Save draft
                 </Button>
                 <Button
                   fullWidth
@@ -880,7 +887,7 @@ export default function BlogPostEditor() {
                   onClick={() => handleSave(editId ? undefined : 'publish')}
                   disabled={saving}
                 >
-                  {saving ? <CircularProgress size={20} /> : editId ? 'Update Post' : 'Publish'}
+                  {saving ? <CircularProgress size={20} /> : editId ? 'Update post' : 'Publish'}
                 </Button>
               </Box>
             </CardContent>

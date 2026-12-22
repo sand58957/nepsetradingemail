@@ -180,7 +180,7 @@ const SubscriberFields = () => {
       {/* Header */}
       <Box>
         <Typography variant='h6' fontWeight={600}>
-          Subscriber Fields
+          Subscriber fields
         </Typography>
         <Typography variant='body2' color='text.secondary' sx={{ mt: 0.5 }}>
           All available fields for your subscribers. Use merge tags to personalize your email templates.
@@ -216,7 +216,7 @@ const SubscriberFields = () => {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <i className={`tabler-chevron-${systemOpen ? 'down' : 'right'} text-[16px]`} />
             <Typography variant='subtitle1' fontWeight={600}>
-              System Fields
+              System fields
             </Typography>
             <Chip
               label={`${systemFields.length} fields`}
@@ -300,7 +300,7 @@ const SubscriberFields = () => {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <i className={`tabler-chevron-${customOpen ? 'down' : 'right'} text-[16px]`} />
             <Typography variant='subtitle1' fontWeight={600}>
-              Custom Attributes
+              Custom attributes
             </Typography>
             <Chip
               label={`${customFields.length} field${customFields.length !== 1 ? 's' : ''} found`}
@@ -404,7 +404,7 @@ const SubscriberFields = () => {
         <CardContent sx={{ py: 2, '&:last-child': { pb: 2 } }}>
           <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1 }}>
             <i className='tabler-info-circle text-[16px] mr-1' style={{ verticalAlign: 'middle' }} />
-            Using Merge Tags
+            Using merge tags
           </Typography>
           <Typography variant='body2' color='text.secondary'>
             Copy any merge tag above and paste it into your email template. For example, use{' '}

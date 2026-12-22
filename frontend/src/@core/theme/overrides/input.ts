@@ -16,6 +16,11 @@ const input: Theme['components'] = {
     styleOverrides: {
       root: {
         lineHeight: 1.6,
+
+        // Safari fills an empty date field with today's date. Grey it out so it doesn't look chosen.
+        '& input[type="datetime-local"][value=""]:not(:focus)': {
+          color: 'var(--mui-palette-text-disabled)'
+        },
         '&.MuiInput-underline': {
           '&:before': {
             borderColor: 'var(--mui-palette-customColors-inputBorder)'
@@ -110,7 +115,7 @@ const input: Theme['components'] = {
   MuiFormHelperText: {
     styleOverrides: {
       root: {
-        lineHeight: 1,
+        lineHeight: 1.4,
         letterSpacing: 'unset'
       }
     }

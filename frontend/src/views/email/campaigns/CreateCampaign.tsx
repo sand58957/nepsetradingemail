@@ -32,6 +32,9 @@ import Radio from '@mui/material/Radio'
 import RadioGroup from '@mui/material/RadioGroup'
 import Box from '@mui/material/Box'
 
+// Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
+
 import type { List } from '@/types/email'
 
 import campaignService from '@/services/campaigns'
@@ -433,21 +436,12 @@ const CreateCampaign = () => {
 
   return (
     <>
-      {/* Header */}
-      <div className='flex items-center justify-between flex-wrap gap-4 mb-6'>
-        <div className='flex items-center gap-3'>
-          <Button
-            variant='text'
-            color='secondary'
-            startIcon={<i className='tabler-arrow-left' />}
-            onClick={() => router.push(`/${locale}/campaigns/list`)}
-          >
-            Back to Campaigns
-          </Button>
-        </div>
-        <Typography variant='h5' className='font-semibold'>
-          Campaign Details
-        </Typography>
+      <div className='mbe-6'>
+        <PageHeader
+          channel='email'
+          title='New email campaign'
+          back={{ label: 'Campaigns', href: `/${locale}/campaigns/list` }}
+        />
       </div>
 
       <Grid container spacing={6}>
@@ -455,11 +449,11 @@ const CreateCampaign = () => {
         <Grid size={{ xs: 12, md: 7 }}>
           {/* Campaign Details Card */}
           <Card className='mb-6'>
-            <CardHeader title='Campaign Details' />
+            <CardHeader title='Campaign details' />
             <CardContent className='flex flex-col gap-4'>
               <TextField
                 fullWidth
-                label='Campaign Name'
+                label='Campaign name'
                 placeholder='e.g. March Newsletter'
                 value={name}
                 onChange={e => setName(e.target.value)}
@@ -467,7 +461,7 @@ const CreateCampaign = () => {
               />
               <TextField
                 fullWidth
-                label='Email Subject'
+                label='Email subject'
                 placeholder='e.g. Your Monthly Update is Here!'
                 value={subject}
                 onChange={e => setSubject(e.target.value)}
@@ -478,7 +472,7 @@ const CreateCampaign = () => {
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     fullWidth
-                    label='Sender Name'
+                    label='Sender name'
                     placeholder='e.g. Your Company'
                     value={fromName}
                     onChange={e => setFromName(e.target.value)}
@@ -487,7 +481,7 @@ const CreateCampaign = () => {
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     fullWidth
-                    label='Sender Email'
+                    label='Sender email'
                     placeholder='e.g. news@yourcompany.com'
                     type='email'
                     value={fromEmail}
@@ -498,7 +492,7 @@ const CreateCampaign = () => {
               </Grid>
               <TextField
                 fullWidth
-                label='Preheader Text'
+                label='Preheader text'
                 placeholder='Preview text shown in inbox...'
                 value={preheader}
                 onChange={e => setPreheader(e.target.value)}
@@ -563,7 +557,7 @@ const CreateCampaign = () => {
               </RadioGroup>
               {!sendNow && (
                 <TextField
-                  label='Schedule Date & Time'
+                  label='Schedule date & time'
                   type='datetime-local'
                   value={scheduledDate}
                   onChange={e => setScheduledDate(e.target.value)}
@@ -581,7 +575,7 @@ const CreateCampaign = () => {
           <Box sx={{ position: { xs: 'static', md: 'sticky' }, top: { md: 100 } }}>
             {/* Email Preview Card */}
             <Card className='mb-6'>
-              <CardHeader title='Email Preview' titleTypographyProps={{ variant: 'subtitle1' }} />
+              <CardHeader title='Email preview' titleTypographyProps={{ variant: 'subtitle1' }} />
               <CardContent className='flex flex-col gap-3'>
                 {body ? (
                   <Box
@@ -598,7 +592,7 @@ const CreateCampaign = () => {
                       ref={iframeRef}
                       srcDoc={body}
                       style={{ width: '100%', height: '100%', border: 'none' }}
-                      title='Email Preview'
+                      title='Email preview'
                       sandbox='allow-same-origin'
                     />
                   </Box>
@@ -690,7 +684,7 @@ const CreateCampaign = () => {
           disabled={saving || !name.trim()}
           startIcon={saving ? <CircularProgress size={18} color='inherit' /> : <i className='tabler-device-floppy' />}
         >
-          Save as Draft
+          Save as draft
         </Button>
         <Button
           variant='contained'
@@ -699,7 +693,7 @@ const CreateCampaign = () => {
           disabled={!isFormValid() || saving}
           onClick={handleSendCampaign}
         >
-          {sendNow ? 'Send Campaign' : 'Schedule Campaign'}
+          {sendNow ? 'Send campaign' : 'Schedule campaign'}
         </Button>
       </div>
 
@@ -711,7 +705,7 @@ const CreateCampaign = () => {
         fullWidth
         fullScreen={isMobile}
       >
-        <DialogTitle>Select Recipient Lists</DialogTitle>
+        <DialogTitle>Select recipient lists</DialogTitle>
         <DialogContent>
           {loadingLists ? (
             <div className='flex justify-center items-center py-8'>
@@ -778,14 +772,14 @@ const CreateCampaign = () => {
         fullWidth
         fullScreen={isMobile}
       >
-        <DialogTitle>Send a Test Email</DialogTitle>
+        <DialogTitle>Send a test email</DialogTitle>
         <DialogContent>
           <Typography variant='body2' color='text.secondary' className='mb-3'>
             Send a preview of this email to test how it looks in an inbox.
           </Typography>
           <TextField
             fullWidth
-            label='Email Address'
+            label='Email address'
             placeholder='you@example.com'
             type='email'
             value={testEmailAddress}
@@ -803,7 +797,7 @@ const CreateCampaign = () => {
             disabled={!testEmailAddress.trim()}
             startIcon={<i className='tabler-send' />}
           >
-            Send Test
+            Send test
           </Button>
         </DialogActions>
       </Dialog>
@@ -828,7 +822,7 @@ const CreateCampaign = () => {
             Cancel
           </Button>
           <Button onClick={handleSaveHtml} variant='contained'>
-            Save Changes
+            Save changes
           </Button>
         </DialogActions>
       </Dialog>

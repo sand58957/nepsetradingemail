@@ -11,12 +11,21 @@ import CloseIcon from '../../svg/Close'
 import RadioCircleIcon from '../../svg/RadioCircle'
 import RadioCircleMarkedIcon from '../../svg/RadioCircleMarked'
 
-type NavCollapseIconsProps = HTMLAttributes<HTMLSpanElement> & {
+type NavCollapseIconsProps = HTMLAttributes<HTMLButtonElement> & {
   closeIcon?: ReactElement
   lockedIcon?: ReactElement
   unlockedIcon?: ReactElement
   onClick?: () => void
   onClose?: () => void
+}
+
+const buttonStyle = {
+  display: 'flex',
+  padding: 6,
+  cursor: 'pointer',
+  color: 'inherit',
+  background: 'none',
+  borderRadius: 8
 }
 
 const NavCollapseIcons = (props: NavCollapseIconsProps) => {
@@ -50,29 +59,29 @@ const NavCollapseIcons = (props: NavCollapseIconsProps) => {
   return (
     <>
       {isBreakpointReached ? (
-        <span role='button' tabIndex={0} style={{ display: 'flex', cursor: 'pointer' }} onClick={handleClose} {...rest}>
+        <button type='button' aria-label='Close menu' style={buttonStyle} onClick={handleClose} {...rest}>
           {closeIcon ?? <CloseIcon />}
-        </span>
+        </button>
       ) : isCollapsed ? (
-        <span
-          role='button'
-          tabIndex={0}
-          style={{ display: 'flex', cursor: 'pointer' }}
+        <button
+          type='button'
+          aria-label='Keep menu open'
+          style={buttonStyle}
           onClick={() => handleClick('lock')}
           {...rest}
         >
           {unlockedIcon ?? <RadioCircleIcon />}
-        </span>
+        </button>
       ) : (
-        <span
-          role='button'
-          tabIndex={0}
-          style={{ display: 'flex', cursor: 'pointer' }}
+        <button
+          type='button'
+          aria-label='Collapse menu'
+          style={buttonStyle}
           onClick={() => handleClick('unlock')}
           {...rest}
         >
           {lockedIcon ?? <RadioCircleMarkedIcon />}
-        </span>
+        </button>
       )}
     </>
   )

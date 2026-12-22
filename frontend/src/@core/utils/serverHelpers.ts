@@ -6,7 +6,7 @@ import 'server-only'
 
 // Type Imports
 import type { Settings } from '@core/contexts/settingsContext'
-import type { SystemMode } from '@core/types'
+import type { Mode, SystemMode } from '@core/types'
 
 // Config Imports
 import themeConfig from '@configs/themeConfig'
@@ -19,18 +19,18 @@ export const getSettingsFromCookie = async (): Promise<Settings> => {
   return JSON.parse(cookieStore.get(cookieName)?.value || '{}')
 }
 
-export const getMode = async () => {
+export const getMode = async (defaultMode: Mode = themeConfig.mode) => {
   const settingsCookie = await getSettingsFromCookie()
 
-  // Get mode from cookie or fallback to theme config
-  const _mode = settingsCookie.mode || themeConfig.mode
+  // Get mode from cookie or fallback to the default for this part of the site
+  const _mode = settingsCookie.mode || defaultMode
 
   return _mode
 }
 
-export const getSystemMode = async (): Promise<SystemMode> => {
+export const getSystemMode = async (defaultMode?: Mode): Promise<SystemMode> => {
   const cookieStore = await cookies()
-  const mode = await getMode()
+  const mode = await getMode(defaultMode)
 
   const colorPrefCookie = (cookieStore.get('colorPref')?.value || 'light') as SystemMode
 

@@ -6,7 +6,6 @@ import { useSearchParams } from 'next/navigation'
 
 // MUI Imports
 import Grid from '@mui/material/Grid'
-import Typography from '@mui/material/Typography'
 import Snackbar from '@mui/material/Snackbar'
 import Alert from '@mui/material/Alert'
 import CircularProgress from '@mui/material/CircularProgress'
@@ -17,6 +16,7 @@ import Drawer from '@mui/material/Drawer'
 import { useTheme } from '@mui/material/styles'
 
 // Component Imports
+import PageHeader from '@components/dashboard/PageHeader'
 import FileManagerSidebar from './FileManagerSidebar'
 import FileManagerContent from './FileManagerContent'
 import ImportUrlDialog from './ImportUrlDialog'
@@ -195,9 +195,7 @@ const FileManagerPage = () => {
   if (loading && media.length === 0) {
     return (
       <div className='flex flex-col gap-4 sm:gap-6'>
-        <Typography variant='h5' sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }} className='font-bold'>
-          File manager
-        </Typography>
+        <PageHeader channel='email' title='Media' />
         <div className='flex items-center justify-center min-h-[300px] sm:min-h-[400px]'>
           <CircularProgress />
         </div>
@@ -209,9 +207,7 @@ const FileManagerPage = () => {
     <div className='flex flex-col gap-4 sm:gap-6'>
       {/* Header */}
       <div className='flex items-center justify-between'>
-        <Typography variant='h5' sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }} className='font-bold'>
-          {pickerMode ? 'Select an image' : 'File manager'}
-        </Typography>
+        <PageHeader channel={pickerMode ? undefined : 'email'} title={pickerMode ? 'Select an image' : 'Media'} />
         <div className='flex items-center gap-2'>
           {pickerMode && (
             <>

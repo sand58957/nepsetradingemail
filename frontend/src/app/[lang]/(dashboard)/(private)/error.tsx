@@ -2,8 +2,6 @@
 
 import { useEffect } from 'react'
 
-import * as Sentry from '@sentry/browser'
-
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
@@ -19,7 +17,8 @@ const ErrorPage = ({ error, reset }: ErrorPageProps) => {
 
     // Report React render crashes to GlitchTip (no-op if Sentry wasn't initialized).
     // React error boundaries don't trigger window.onerror, so capture explicitly here.
-    Sentry.captureException(error)
+    // The library loads only now: imported at the top, it shipped with every page.
+    import('@sentry/browser').then(Sentry => Sentry.captureException(error)).catch(() => {})
   }, [error])
 
   return (

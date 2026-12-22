@@ -246,7 +246,7 @@ const DomainVerificationDialog = ({ open, onClose, domainRecord, onVerificationC
 
       {hasSendGrid && domainRecord?.type === 'sending' && (
         <Alert severity='info' sx={{ mb: 3 }}>
-          <strong>SendGrid Integration Active</strong> — Your domain is set up with SendGrid for email delivery.
+          <strong>SendGrid integration active</strong> — Your domain is set up with SendGrid for email delivery.
           You&apos;ll need to add CNAME records (not TXT) for DKIM authentication.
         </Alert>
       )}
@@ -349,7 +349,7 @@ const DomainVerificationDialog = ({ open, onClose, domainRecord, onVerificationC
               rel='noopener noreferrer'
               sx={{ textTransform: 'none' }}
             >
-              Open DNS Dashboard
+              Open DNS dashboard
             </Button>
           )}
         </Box>
@@ -479,14 +479,13 @@ const DomainVerificationDialog = ({ open, onClose, domainRecord, onVerificationC
           {!allPassed && (
             <Button
               variant='contained'
-              color='success'
               onClick={handleVerify}
               disabled={verifying}
               startIcon={
                 verifying ? <CircularProgress size={18} color='inherit' /> : <i className='tabler-check text-[18px]' />
               }
             >
-              {verifying ? 'Verifying...' : verificationResults ? 'Check Again' : 'Verify Records'}
+              {verifying ? 'Verifying...' : verificationResults ? 'Check again' : 'Verify records'}
             </Button>
           )}
         </Box>

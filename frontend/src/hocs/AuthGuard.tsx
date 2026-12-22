@@ -38,8 +38,8 @@ export default async function AuthGuard({ children, locale, allowedRoles }: Prop
         redirect(getLocalizedUrl('/portal', locale))
       }
 
-      // User trying to access admin pages → redirect to 401
-      redirect(getLocalizedUrl('/pages/misc/401-not-authorized', locale))
+      // User trying to access admin pages. Not under /pages/misc/: the proxy and nginx answer 410 there.
+      redirect(getLocalizedUrl('/no-access', locale))
     }
   }
 

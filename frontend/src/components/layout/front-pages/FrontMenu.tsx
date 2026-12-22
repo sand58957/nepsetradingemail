@@ -17,15 +17,13 @@ import Box from '@mui/material/Box'
 // Third-party Imports
 import classnames from 'classnames'
 
-// Type Imports
-import type { Mode } from '@core/types'
-
 // Hook Imports
 import { useIntersection } from '@/hooks/useIntersection'
 
-type Props = {
-  mode: Mode
+// Styles Imports
+import styles from './styles.module.css'
 
+type Props = {
   /**
    * Which presentation to render. The caller decides, rather than this component
    * measuring the viewport: useMediaQuery cannot run on the server, so it
@@ -39,13 +37,15 @@ type Props = {
   setIsDrawerOpen: (open: boolean) => void
 }
 
-const menuItems = [
-  { label: 'Home', href: '/', icon: 'tabler-home', section: null },
-  { label: 'Features', href: '/#features', icon: 'tabler-sparkles', section: 'features' },
-  { label: 'Pricing', href: '/pricing', icon: 'tabler-currency-dollar', section: 'pricing-plans' },
-  { label: 'FAQ', href: '/#faq', icon: 'tabler-help-circle', section: 'faq' },
-  { label: 'Contact', href: '/#contact-us', icon: 'tabler-mail', section: 'contact-us' },
-  { label: 'Blog', href: '/blog', icon: 'tabler-article', section: null }
+type MenuItem = { label: string; href: string; section: string | null }
+
+const menuItems: MenuItem[] = [
+  { label: 'Home', href: '/', section: null },
+  { label: 'Features', href: '/#features', section: 'features' },
+  { label: 'Pricing', href: '/pricing', section: 'pricing-plans' },
+  { label: 'FAQ', href: '/#faq', section: 'faq' },
+  { label: 'Contact', href: '/#contact-us', section: 'contact-us' },
+  { label: 'Blog', href: '/blog', section: null }
 ]
 
 const FrontMenu = (props: Props) => {
@@ -64,7 +64,11 @@ const FrontMenu = (props: Props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isBelowLgScreen])
 
-  const isActive = (item: (typeof menuItems)[0]) => {
+  const isActive = (item: MenuItem) => {
+    if (item.href === '/pricing' && pathname === '/pricing') return true
+
+    if (item.label === 'Log in') return false
+
     if (item.label === 'Blog') {
       return pathname.startsWith('/blog')
     }
@@ -82,40 +86,6 @@ const FrontMenu = (props: Props) => {
     )
   }
 
-  const items = (
-    <>
-      {menuItems.map(item => (
-        <Box
-          key={item.label}
-          component={Link}
-          href={item.href}
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.75,
-            px: 2,
-            py: 0.75,
-            borderRadius: '50px',
-            textDecoration: 'none',
-            fontWeight: 500,
-            fontSize: '0.9rem',
-            color: isActive(item) ? 'primary.main' : 'text.primary',
-            backgroundColor: isActive(item) ? 'rgba(var(--mui-palette-primary-mainChannel) / 0.08)' : 'transparent',
-            transition: 'all 0.2s ease',
-            '&:hover': {
-              color: 'primary.main',
-              backgroundColor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.08)',
-              transform: 'translateY(-1px)'
-            }
-          }}
-        >
-          <i className={classnames(item.icon, 'text-[1.1rem]')} />
-          {item.label}
-        </Box>
-      ))}
-    </>
-  )
-
   if (variant === 'drawer') {
     return (
       <Drawer
@@ -123,53 +93,65 @@ const FrontMenu = (props: Props) => {
         anchor='left'
         open={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
-        // Not keepMounted: the inline nav above is already in the DOM at every
-        // width, so mounting these links again would duplicate the whole menu.
+        // Not keepMounted: the inline nav is already in the DOM at every width, so
+        // mounting these links again would duplicate the whole menu.
         ModalProps={{ keepMounted: false }}
-        sx={{ '& .MuiDrawer-paper': { width: ['100%', 300] } }}
-        className='p-5'
+        // The drawer renders outside the layout root, so it needs the colour tokens again
+        classes={{ paper: styles.root }}
+        sx={{ '& .MuiDrawer-paper': { width: ['100%', 320], p: 4, backgroundColor: 'var(--nf-bg)' } }}
       >
-        <div className='p-4 flex flex-col gap-x-3'>
-          <IconButton
-            onClick={() => setIsDrawerOpen(false)}
-            aria-label='Close navigation menu'
-            className='absolute inline-end-4 block-start-2'
-          >
-            <i className='tabler-x' />
-          </IconButton>
-          {items}
-          {/* Login lives here on mobile: the header bar gives its one button to
-              signing up, which is what a first-time visitor is there to do. */}
-          <Box
-            component={Link}
-            href='/login'
-            onClick={() => setIsDrawerOpen(false)}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 0.75,
-              px: 2,
-              py: 1.25,
-              mbs: 2,
-              borderRadius: '50px',
-              textDecoration: 'none',
-              fontWeight: 600,
-              fontSize: '0.9rem',
-              color: 'primary.main',
-              border: '1px solid',
-              borderColor: 'primary.main',
-              justifyContent: 'center'
-            }}
-          >
-            <i className='tabler-login text-[1.1rem]' />
-            Login
-          </Box>
-        </div>
+        <IconButton
+          onClick={() => setIsDrawerOpen(false)}
+          aria-label='Close navigation menu'
+          sx={{ alignSelf: 'flex-end', width: 44, height: 44, color: 'var(--nf-ink)' }}
+        >
+          <i className='tabler-x' />
+        </IconButton>
+        {/* Log in lives here on mobile: the header bar gives its one button to
+            signing up, which is what a first-time visitor is there to do. */}
+        <nav aria-label='Main'>
+          {[...menuItems, { label: 'Log in', href: '/login', section: null }].map(item => (
+            <Box
+              key={item.label}
+              component={Link}
+              href={item.href}
+              onClick={() => setIsDrawerOpen(false)}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                minHeight: 56,
+                px: 2,
+                borderBottom: '1px solid var(--nf-line)',
+                color: isActive(item) ? 'var(--nf-link)' : 'var(--nf-ink)',
+                fontSize: '1.125rem',
+                fontWeight: 500,
+                textDecoration: 'none'
+              }}
+            >
+              {item.label}
+            </Box>
+          ))}
+        </nav>
       </Drawer>
     )
   }
 
-  return <div className='flex items-center flex-wrap gap-x-1 gap-y-3'>{items}</div>
+  // The logo already links home, so the bar leaves Home to the drawer.
+  return (
+    <nav aria-label='Main' className={classnames(styles.navLinks, 'max-lg:hidden')}>
+      {menuItems
+        .filter(item => item.href !== '/')
+        .map(item => (
+          <Link
+            key={item.label}
+            href={item.href}
+            className={classnames(styles.navLink, { [styles.navLinkActive]: isActive(item) })}
+          >
+            {item.label}
+          </Link>
+        ))}
+    </nav>
+  )
 }
 
 export default FrontMenu

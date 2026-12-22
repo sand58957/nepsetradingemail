@@ -13,21 +13,21 @@ const menuItemStyles = (verticalNavOptions: VerticalNavState, theme: Theme): Men
   const { isCollapsed, isHovered, isPopoutWhenCollapsed, transitionDuration } = verticalNavOptions
 
   const popoutCollapsed = isPopoutWhenCollapsed && isCollapsed
-  const popoutExpanded = isPopoutWhenCollapsed && !isCollapsed
   const collapsedNotHovered = isCollapsed && !isHovered
 
   return {
     root: ({ level }) => ({
-      ...(!isPopoutWhenCollapsed || popoutExpanded || (popoutCollapsed && level === 0)
-        ? {
-            marginBlockStart: theme.spacing(1.5)
-          }
-        : {
-            marginBlockStart: 0
-          }),
+      marginBlockStart: level === 0 ? theme.spacing(0.5) : 1,
+
+      // The channel you are in: its name is emphasised, its pages are listed below it
       [`&.${menuClasses.subMenuRoot}.${menuClasses.open} > .${menuClasses.button}, &.${menuClasses.subMenuRoot} > .${menuClasses.button}.${menuClasses.active}`]:
         {
-          backgroundColor: 'var(--mui-palette-action-selected) !important'
+          backgroundColor: 'transparent !important',
+          color: 'var(--mui-palette-text-primary)',
+          fontWeight: 600,
+          '&:hover': {
+            backgroundColor: 'var(--mui-palette-action-hover) !important'
+          }
         },
       [`&.${menuClasses.disabled} > .${menuClasses.button}`]: {
         color: 'var(--mui-palette-text-disabled)',
@@ -35,93 +35,53 @@ const menuItemStyles = (verticalNavOptions: VerticalNavState, theme: Theme): Men
           color: 'inherit'
         }
       },
+
+      // The page you are on
       [`&:not(.${menuClasses.subMenuRoot}) > .${menuClasses.button}.${menuClasses.active}`]: {
-        ...(popoutCollapsed && level > 0
-          ? {
-              backgroundColor: 'var(--mui-palette-primary-lightOpacity)',
-              color: 'var(--mui-palette-primary-main)',
-              [`& .${menuClasses.icon}`]: {
-                color: 'var(--mui-palette-primary-main)'
-              }
-            }
-          : {
-              color: 'var(--mui-palette-primary-contrastText)',
-              background:
-                theme.direction === 'ltr'
-                  ? `linear-gradient(270deg,
-                    rgb(var(--mui-palette-primary-mainChannel) / 0.7) 0%,
-                    var(--mui-palette-primary-main) 100%) !important`
-                  : `linear-gradient(270deg,
-                     var(--mui-palette-primary-main) 100%,
-                     rgb(var(--mui-palette-primary-mainChannel) / 0.7) 100%) !important`,
-              boxShadow: 'var(--mui-customShadows-primary-sm)',
-              [`& .${menuClasses.icon}`]: {
-                color: 'inherit'
-              }
-            })
+        backgroundColor: 'var(--mui-palette-primary-lightOpacity)',
+        color: 'var(--mui-palette-primary-main)',
+        fontWeight: 600,
+        [`& .${menuClasses.icon}`]: {
+          color: 'inherit'
+        }
       }
     }),
     button: ({ level, active }) => ({
-      paddingBlock: '8px',
-      paddingInline: '12px',
-      borderRadius: 'var(--border-radius)',
-      ...(!(isCollapsed && !isHovered) && {
-        '&:has(.MuiChip-root)': {
-          paddingBlock: theme.spacing(1.75)
-        }
-      }),
+      minBlockSize: level === 0 ? 42 : 36,
+      paddingBlock: '6px',
+      paddingInline: '10px',
+      borderRadius: 'var(--mui-shape-borderRadius)',
+      color: level === 0 ? 'var(--mui-palette-text-primary)' : 'var(--mui-palette-text-secondary)',
+      fontSize: level === 0 ? '0.9375rem' : '0.875rem',
 
-      ...((!isPopoutWhenCollapsed || popoutExpanded || (popoutCollapsed && level === 0)) && {
-        borderRadius: 'var(--mui-shape-borderRadius)',
-        transition: `padding-inline-start ${transitionDuration}ms ease-in-out`
-      }),
+      // Pages line up with the channel name above them
+      ...(level > 0 &&
+        !popoutCollapsed && {
+          marginInlineStart: 38
+        }),
       ...(!active && {
         '&:hover, &:focus-visible': {
-          backgroundColor: 'var(--mui-palette-action-hover)'
-        },
-        '&[aria-expanded="true"]': {
-          backgroundColor: 'var(--mui-palette-action-selected)'
+          backgroundColor: 'var(--mui-palette-action-hover)',
+          color: 'var(--mui-palette-text-primary)'
         }
-      })
+      }),
+      [theme.breakpoints.down('lg')]: {
+        minBlockSize: 44
+      }
     }),
-    icon: ({ level }) => ({
+    icon: () => ({
+      inlineSize: '1.625rem',
+      display: 'flex',
+      justifyContent: 'center',
+      fontSize: '1.375rem',
+      marginInlineEnd: collapsedNotHovered ? 0 : theme.spacing(3),
       transition: `margin-inline-end ${transitionDuration}ms ease-in-out`,
-      ...(level === 0 && {
-        fontSize: '1.375rem'
-      }),
-      ...(level > 0 && {
-        fontSize: '0.75rem',
-        color: 'var(--mui-palette-text-secondary)'
-      }),
-      ...(level === 0 && {
-        marginInlineEnd: theme.spacing(2)
-      }),
-      ...(level > 0 && {
-        marginInlineEnd: theme.spacing(3.5)
-      }),
-      ...(level === 1 &&
-        !popoutCollapsed && {
-          marginInlineStart: theme.spacing(1.5)
-        }),
-      ...(level > 1 && {
-        marginInlineStart: theme.spacing((popoutCollapsed ? 0 : 1.5) + 2.5 * (level - 1))
-      }),
-      ...(collapsedNotHovered && {
-        marginInlineEnd: 0
-      }),
-      ...(popoutCollapsed &&
-        level > 0 && {
-          marginInlineEnd: theme.spacing(2)
-        }),
       '& > i, & > svg': {
         fontSize: 'inherit'
       }
     }),
-    prefix: {
-      marginInlineEnd: theme.spacing(2)
-    },
     label: ({ level }) => ({
-      ...((!isPopoutWhenCollapsed || popoutExpanded || (popoutCollapsed && level === 0)) && {
+      ...((!isPopoutWhenCollapsed || !isCollapsed || level === 0) && {
         transition: `opacity ${transitionDuration}ms ease-in-out`,
         ...(collapsedNotHovered && {
           opacity: 0
@@ -132,8 +92,9 @@ const menuItemStyles = (verticalNavOptions: VerticalNavState, theme: Theme): Men
       marginInlineStart: theme.spacing(2)
     },
     subMenuExpandIcon: {
-      fontSize: '1.25rem',
+      fontSize: '1.125rem',
       marginInlineStart: theme.spacing(2),
+      color: 'var(--mui-palette-text-disabled)',
       '& i, & svg': {
         fontSize: 'inherit'
       }
@@ -142,24 +103,15 @@ const menuItemStyles = (verticalNavOptions: VerticalNavState, theme: Theme): Men
       zIndex: 'calc(var(--drawer-z-index) + 1)',
       borderRadius: 'var(--border-radius)',
       backgroundColor: popoutCollapsed ? 'var(--mui-palette-background-paper)' : 'transparent',
-      ...(popoutCollapsed && {
-        '& > ul, & > div > ul': {
-          [`& > li:not(:last-child), & > li > .${menuClasses.button}:not(:last-child)`]: {
-            marginBlockEnd: `${theme.spacing(0.5)} !important`
-          }
-        },
-        ...(level === 0 && {
-          boxShadow: 'var(--mui-customShadows-sm)',
-          '[data-skin="bordered"] ~ [data-floating-ui-portal] &': {
-            boxShadow: 'none',
-            border: '1px solid var(--mui-palette-divider)'
-          },
-          [`& .${menuClasses.button}`]: {
-            paddingInline: theme.spacing(4)
-          },
+      ...(level === 0 &&
+        !popoutCollapsed && {
+          paddingBlockEnd: theme.spacing(1)
+        }),
+      ...(popoutCollapsed &&
+        level === 0 && {
+          boxShadow: 'var(--mui-customShadows-lg)',
           padding: theme.spacing(2)
         })
-      })
     })
   }
 }

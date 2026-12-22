@@ -29,9 +29,19 @@ export type VerticalNavContextProps = VerticalNavState & {
 
 const VerticalNavContext = createContext({} as VerticalNavContextProps)
 
-export const VerticalNavProvider = ({ children }: ChildrenType) => {
+type ProviderProps = ChildrenType & {
+  /** From the settings cookie, so a menu the person keeps collapsed doesn't open and close on every load */
+  defaultCollapsed?: boolean
+}
+
+export const VerticalNavProvider = ({ children, defaultCollapsed = false }: ProviderProps) => {
   // States
-  const [verticalNavState, setVerticalNavState] = useState<VerticalNavState>()
+  const [verticalNavState, setVerticalNavState] = useState<VerticalNavState>({
+    isCollapsed: defaultCollapsed,
+    width: 260,
+    collapsedWidth: 71,
+    transitionDuration: 300
+  })
 
   // Hooks
   const updateVerticalNavState = useCallback((values: Partial<VerticalNavState>) => {

@@ -1,89 +1,238 @@
+/*
+ * Colours for every public page, light first. Crimson, navy and white come from the
+ * flag of Nepal: crimson is for things you can press, navy is for text. Green only
+ * marks "included" or "delivered". All text pairs meet WCAG AA in both modes.
+ */
+.root {
+  --nf-header: 72px;
+  --nf-bg: #fff;
+  --nf-tint: #eef4fc;
+  --nf-raised: #fff;
+  --nf-ink: #0b1f4b;
+  --nf-body: #3f4d70;
+  --nf-muted: #5a6786;
+  --nf-line: #dce4f0;
+  --nf-line-strong: #b9c5da;
+  --nf-action: #c8102e;
+  --nf-action-hover: #a80c25;
+  --nf-link: #c8102e;
+  --nf-soft: #e6eefa;
+  --nf-ok: #007036;
+  --nf-sky: #d9e8fb;
+  --nf-dawn: #ffe6d8;
+  --nf-shadow: 0 1px 2px rgb(11 31 75 / 6%), 0 28px 64px -24px rgb(11 31 75 / 30%);
+
+  background-color: var(--nf-bg);
+  color: var(--nf-body);
+
+  @media (max-width: 599px) {
+    --nf-header: 64px;
+  }
+}
+
+:global([data-dark]) .root {
+  --nf-bg: #0a1024;
+  --nf-tint: #0f1731;
+  --nf-raised: #131c3b;
+  --nf-ink: #f1f4fc;
+  --nf-body: #b8c2dc;
+  --nf-muted: #96a3c3;
+  --nf-line: #243056;
+  --nf-line-strong: #405080;
+  --nf-action: #d61f3a;
+  --nf-action-hover: #e5354f;
+  --nf-link: #ff8d9c;
+  --nf-soft: #1a2549;
+  --nf-ok: #3fcb83;
+  --nf-sky: #14214a;
+  --nf-dawn: #2b2140;
+  --nf-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 28px 64px -24px rgb(0 0 0 / 70%);
+}
+
+/* Header */
 .header {
   position: sticky;
   inset-block-start: 0;
   z-index: var(--header-z-index);
+  inline-size: 100%;
+  border-block-end: 1px solid transparent;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* Clear at the top of the page, so the homepage artwork runs behind it */
+.headerScrolled {
+  background-color: var(--nf-bg);
+  border-block-end-color: var(--nf-line);
+}
+
+.navbar {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-block-size: var(--nf-header);
+}
+
+/* The logo, theme switch and signup button have to share one line on a phone */
+.brand span {
+  white-space: nowrap;
+
+  @media (max-width: 599px) {
+    font-size: 1.125rem;
+    margin-inline-start: 8px;
+  }
+}
+
+.modeSwitch {
+  @media (max-width: 359px) {
+    display: none;
+  }
+}
+
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.navLink {
+  padding-block: 0.5rem;
+  padding-inline: 0.75rem;
+  border-radius: 8px;
+  color: var(--nf-ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: var(--nf-link);
+  }
+}
+
+.navLinkActive {
+  color: var(--nf-link);
+
+  &:hover {
+    color: var(--nf-link);
+  }
+}
+
+.navCta {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  inline-size: 100%;
-  pointer-events: none;
+  min-block-size: 44px;
+  padding-inline: 1.125rem;
+  border-radius: 10px;
+  background-color: var(--nf-action);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
 
-  &:before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset-block-start: 0;
-    inset-inline: 0;
-    block-size: 100%;
-    backdrop-filter: saturate(180%) blur(16px);
+  @media (max-width: 389px) {
+    padding-inline: 0.75rem;
   }
 
-  .navbar {
-    inline-size: calc(100% - 48px);
-    padding-block: 0.5rem;
-    padding-inline: 1.5rem;
+  &:hover {
+    background-color: var(--nf-action-hover);
+  }
+}
 
-    /*
-     * On a 375px screen the pill was 277px wide -- 48px of outer inset plus 48px
-     * of inner padding -- while the hamburger, logo, theme toggle and signup
-     * button need about 290px together, so the signup button hung 28px outside
-     * it and clipped. There is 98px of unused width beside the pill; take some
-     * of it back rather than shrinking the controls further.
-     */
+/* Footer */
+/* The night sky, in both modes: it continues the closing artwork on the homepage */
+.footer {
+  background-color: #0a1024;
+  color: #b8c2dc;
+  font-size: 0.9375rem;
+}
+
+.footerGrid {
+  display: grid;
+  gap: 2.5rem 2rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block: 4rem 3rem;
+
+  @media (min-width: 900px) {
+    grid-template-columns: minmax(0, 2.2fr) repeat(3, minmax(0, 1fr));
+  }
+
+  /* The email address needs the full width on a phone */
+  > :last-child {
     @media (max-width: 599px) {
-      inline-size: calc(100% - 20px);
-      padding-inline: 0.75rem;
-    }
-    margin-inline: auto;
-    margin-block-start: 0.75rem;
-    pointer-events: auto;
-    background-color: rgb(var(--mui-palette-background-paperChannel) / 0.6);
-    border: 1px solid rgb(var(--mui-palette-background-paperChannel) / 0.5);
-    border-radius: 60px;
-    backdrop-filter: saturate(180%) blur(20px);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-
-    &.headerScrolled {
-      background-color: rgb(var(--mui-palette-background-paperChannel) / 0.85);
-      border-color: rgb(var(--mui-palette-dividerChannel) / 0.12);
-      box-shadow:
-        0 4px 30px rgba(0, 0, 0, 0.08),
-        0 1px 3px rgba(0, 0, 0, 0.05);
-    }
-
-    @media (min-width: 600px) {
-      padding-inline: 2rem;
-    }
-    @media (min-width: 900px) {
-      max-inline-size: calc(900px - 48px);
-    }
-    @media (min-width: 1200px) {
-      max-inline-size: calc(1200px - 48px);
-    }
-    @media (min-width: 1920px) {
-      max-inline-size: calc(1440px - 48px);
-    }
-
-    .navbarContent {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1.5rem;
+      grid-column: 1 / -1;
     }
   }
 }
 
-.inputBorder {
-  fieldset {
-    border-color: rgb(var(--mui-mainColorChannels-dark) / 0.22) !important;
+.footerBrand {
+  grid-column: 1 / -1;
+
+  @media (min-width: 900px) {
+    grid-column: auto;
   }
-  label,
-  input {
-    color: rgb(var(--mui-mainColorChannels-dark) / 0.9) !important;
+
+  p {
+    margin-block: 1.25rem 0;
+    max-inline-size: 36ch;
+    line-height: 1.6;
   }
 }
 
-.footerRadius {
-  border-start-start-radius: 3.75rem;
-  border-start-end-radius: 3.75rem;
+.footerHeading {
+  margin-block: 0 0.75rem;
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.footerList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: inline-block;
+    padding-block: 0.4rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+.footer a {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.footerBottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-block: 1.25rem;
+  border-block-start: 1px solid #243056;
+  font-size: 0.875rem;
+}
+
+.footerSocial {
+  display: flex;
+  gap: 0.25rem;
+
+  a {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+  }
 }

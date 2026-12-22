@@ -8,9 +8,8 @@ import type { MouseEvent } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 
 // MUI Imports
-import { styled } from '@mui/material/styles'
-import Badge from '@mui/material/Badge'
 import Avatar from '@mui/material/Avatar'
+import ButtonBase from '@mui/material/ButtonBase'
 import Popper from '@mui/material/Popper'
 import Fade from '@mui/material/Fade'
 import Paper from '@mui/material/Paper'
@@ -35,28 +34,36 @@ import { useSettings } from '@core/hooks/useSettings'
 import { getLocalizedUrl } from '@/utils/i18n'
 import { getRoleLabel, getRoleColor } from '@/utils/roles'
 
-// Styled component for badge content
-const BadgeContentSpan = styled('span')({
-  width: 8,
-  height: 8,
-  borderRadius: '50%',
-  cursor: 'pointer',
-  backgroundColor: 'var(--mui-palette-success-main)',
-  boxShadow: '0 0 0 2px var(--mui-palette-background-paper)'
-})
+// Sign-in always returns this picture, so it says nothing about the person
+const PLACEHOLDER_IMAGE = '/images/avatars/1.png'
+
+const UserAvatar = ({ name, image }: { name: string; image?: string }) => (
+  <Avatar alt='' src={image} sx={{ inlineSize: 36, blockSize: 36, fontSize: '0.8125rem', fontWeight: 600 }}>
+    {name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(word => word[0].toUpperCase())
+      .join('') || <i className='tabler-user text-xl' />}
+  </Avatar>
+)
 
 const UserDropdown = () => {
   // States
   const [open, setOpen] = useState(false)
 
   // Refs
-  const anchorRef = useRef<HTMLDivElement>(null)
+  const anchorRef = useRef<HTMLButtonElement>(null)
 
   // Hooks
   const router = useRouter()
   const { data: session } = useSession()
   const { settings } = useSettings()
   const { lang: locale } = useParams()
+
+  // Vars
+  const userName = session?.user?.name || ''
+  const userImage = session?.user?.image && session.user.image !== PLACEHOLDER_IMAGE ? session.user.image : undefined
 
   const handleDropdownOpen = () => {
     !open ? setOpen(true) : setOpen(false)
@@ -88,21 +95,16 @@ const UserDropdown = () => {
 
   return (
     <>
-      <Badge
+      <ButtonBase
         ref={anchorRef}
-        overlap='circular'
-        badgeContent={<BadgeContentSpan onClick={handleDropdownOpen} />}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        className='mis-2'
+        aria-label='Your account'
+        aria-haspopup='menu'
+        aria-expanded={open}
+        onClick={handleDropdownOpen}
+        className='rounded-full p-0.5 mis-1'
       >
-        <Avatar
-          ref={anchorRef}
-          alt={session?.user?.name || ''}
-          src={session?.user?.image || ''}
-          onClick={handleDropdownOpen}
-          className='cursor-pointer bs-[38px] is-[38px]'
-        />
-      </Badge>
+        <UserAvatar name={userName} image={userImage} />
+      </ButtonBase>
       <Popper
         open={open}
         transition
@@ -122,7 +124,7 @@ const UserDropdown = () => {
               <ClickAwayListener onClickAway={e => handleDropdownClose(e as MouseEvent | TouchEvent)}>
                 <MenuList>
                   <div className='flex items-center plb-2 pli-6 gap-2' tabIndex={-1}>
-                    <Avatar alt={session?.user?.name || ''} src={session?.user?.image || ''} />
+                    <UserAvatar name={userName} image={userImage} />
                     <div className='flex items-start flex-col'>
                       <div className='flex items-center gap-2'>
                         <Typography className='font-medium' color='text.primary'>
@@ -153,14 +155,14 @@ const UserDropdown = () => {
                   <div className='flex items-center plb-2 pli-3'>
                     <Button
                       fullWidth
-                      variant='contained'
-                      color='error'
+                      variant='outlined'
+                      color='secondary'
                       size='small'
                       endIcon={<i className='tabler-logout' />}
                       onClick={handleUserLogout}
                       sx={{ '& .MuiButton-endIcon': { marginInlineStart: 1.5 } }}
                     >
-                      Logout
+                      Log out
                     </Button>
                   </div>
                 </MenuList>
