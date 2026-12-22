@@ -6,7 +6,11 @@ import { useParams } from 'next/navigation'
 // MUI Imports
 import Grid from '@mui/material/Grid'
 
+// Third-party Imports
+import { useSession } from 'next-auth/react'
+
 // Component Imports
+import ActivityPanel from '@components/dashboard/ActivityPanel'
 import EmptyState from '@components/dashboard/EmptyState'
 import LoadError from '@components/dashboard/LoadError'
 import MeterList from '@components/dashboard/MeterList'
@@ -30,6 +34,7 @@ import type { EmailCampaign, EmailList } from '@components/dashboard/emailStats'
 import useLoad from '@/hooks/useLoad'
 
 // Util Imports
+import { isAdmin } from '@/utils/roles'
 import { formatCount } from '@components/dashboard/format'
 
 type AnalyticsData = {
@@ -77,6 +82,7 @@ const rate = (value?: number) => `${(value ?? 0).toFixed(1)}%`
 const AnalyticsDashboard = () => {
   // Hooks
   const { lang: locale } = useParams()
+  const { data: session } = useSession()
   const { data, loading, failed, reload } = useLoad(loadAnalytics)
 
   // Vars
@@ -84,6 +90,9 @@ const AnalyticsDashboard = () => {
   const campaigns = data?.campaigns ?? []
   const lists = data?.lists ?? []
   const imports = data?.imports
+
+  // Email figures cover the whole platform, so the server gives them to admins only
+  const hasActivity = isAdmin(session?.role ?? '') && Boolean(performance?.total_sent)
 
   const campaignCounts = [
     { label: 'Sent', value: campaignTotals?.sent ?? 0 },
@@ -100,7 +109,7 @@ const AnalyticsDashboard = () => {
       <StatStrip
         loading={loading}
         stats={[
-          { label: 'Emails sent', value: formatCount(performance?.total_sent), hint: 'All campaigns' },
+          { label: 'Emails sent', value: formatCount(performance?.total_sent), hint: 'By finished campaigns' },
           {
             label: 'Delivered',
             value: rate(performance?.delivery_rate),
@@ -128,6 +137,8 @@ const AnalyticsDashboard = () => {
           }
         ]}
       />
+
+      {hasActivity && <ActivityPanel channel='email' startWith='12m' />}
 
       <RecentCampaigns
         loading={loading}

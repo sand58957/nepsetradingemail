@@ -669,11 +669,13 @@ export default function BlogPostEditor() {
               <Divider sx={{ mb: 1.5 }} />
               {seoResult.checks.map(check => (
                 <Box key={check.id} display='flex' alignItems='center' gap={1} mb={0.75}>
-                  {check.passed ? (
-                    <i className='tabler-check' style={{ color: '#4caf50' }} />
-                  ) : (
-                    <i className='tabler-x' style={{ color: '#f44336' }} />
-                  )}
+                  <Box
+                    component='i'
+                    role='img'
+                    aria-label={check.passed ? 'Done' : 'To do'}
+                    className={check.passed ? 'tabler-circle-check' : 'tabler-circle'}
+                    sx={{ flexShrink: 0, fontSize: '1.125rem', color: check.passed ? 'success.main' : 'text.disabled' }}
+                  />
                   <Typography
                     variant='body2'
                     color={check.passed ? 'text.primary' : 'text.secondary'}

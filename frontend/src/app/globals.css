@@ -93,11 +93,25 @@
   --drawer-z-index: var(--mui-zIndex-drawer);
   --backdrop-color: rgb(var(--mui-mainColorChannels-light) / 0.5);
   --mui-mainColorChannels-shadow: var(--mui-mainColorChannels-lightShadow);
+
+  /* One colour per channel, in charts only. Neighbours in the menu order stay apart for colour-blind readers. */
+  --channel-email: #0e93a8;
+  --channel-sms: #f2a600;
+  --channel-whatsapp: #0c8a5b;
+  --channel-telegram: #2b78e4;
+  --channel-messenger: #e27ab0;
+  --channel-phone-sms: #6a4ce2;
 }
 
 [data-dark] {
   --backdrop-color: rgb(2 5 18 / 0.7);
   --mui-mainColorChannels-shadow: var(--mui-mainColorChannels-darkShadow);
+  --channel-email: #12a3b4;
+  --channel-sms: #ce8d0e;
+  --channel-whatsapp: #0a8a60;
+  --channel-telegram: #4590f2;
+  --channel-messenger: #e26aa5;
+  --channel-phone-sms: #846ee6;
 }
 
 @layer base {

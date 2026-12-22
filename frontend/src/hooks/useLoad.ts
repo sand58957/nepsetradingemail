@@ -4,8 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 /**
  * Loads data when the screen opens and says whether it is loading or failed.
  * A 401 is not a failure here: the API client is already sending the person to the login page.
+ * Give it a `key` to load again whenever that changes. The old data stays until the new arrives.
  */
-const useLoad = <T>(load: () => Promise<T | null | undefined>) => {
+const useLoad = <T>(load: () => Promise<T | null | undefined>, key?: string) => {
   // States
   const [data, setData] = useState<T | null>(null)
   const [loading, setLoading] = useState(true)
@@ -39,6 +40,10 @@ const useLoad = <T>(load: () => Promise<T | null | undefined>) => {
   }, [])
 
   useEffect(() => {
+    loadRef.current = load
+  })
+
+  useEffect(() => {
     const runs = latestRun
 
     reload()
@@ -46,7 +51,7 @@ const useLoad = <T>(load: () => Promise<T | null | undefined>) => {
     return () => {
       runs.current++
     }
-  }, [reload])
+  }, [reload, key])
 
   return { data, setData, loading, failed, reload }
 }

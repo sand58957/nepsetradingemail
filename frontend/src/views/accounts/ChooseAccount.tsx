@@ -96,7 +96,7 @@ const ChooseAccount = () => {
       clearTokenCache()
 
       // Navigate to dashboard
-      router.push(getLocalizedUrl('/dashboards/email-marketing', locale as Locale))
+      router.push(getLocalizedUrl('/dashboards', locale as Locale))
     } catch (_err) {
       setError('Failed to switch account. Please try again.')
     } finally {
@@ -134,7 +134,7 @@ const ChooseAccount = () => {
       setDialogOpen(false)
       setNewAccountName('')
 
-      router.push(getLocalizedUrl('/dashboards/email-marketing', locale as Locale))
+      router.push(getLocalizedUrl('/dashboards', locale as Locale))
     } catch (_err) {
       setError('Failed to create account. Please try again.')
     } finally {

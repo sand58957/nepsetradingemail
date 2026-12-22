@@ -39,12 +39,11 @@ export const channels: Channel[] = [
     id: 'email',
     name: 'Email',
     icon: 'tabler-mail',
-    home: '/dashboards/email-marketing',
+    home: '/email',
     createHref: '/campaigns/create',
     createHint: 'Newsletters and offers',
     pages: [
-      // Next.js serves this page at the shorter /dashboards
-      { label: 'Overview', href: '/dashboards/email-marketing', covers: '/dashboards' },
+      { label: 'Overview', href: '/email' },
       { label: 'Campaigns', href: '/campaigns/list', covers: '/campaigns' },
       { label: 'Subscribers', href: '/subscribers/list', covers: '/subscribers' },
       { label: 'Lists', href: '/lists' },

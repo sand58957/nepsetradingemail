@@ -22,13 +22,16 @@ export type CampaignRow = {
   status: string
   date: string
   href: string
+
+  /** Named in lists that mix channels */
+  channel?: string
   sent: number
 
   /** How many it is going to, shown while it is still sending */
   target?: number
 
-  /** The result shown as a share of what was sent */
-  reached: number
+  /** The result shown as a share of what was sent. null when the channel doesn't report it. */
+  reached: number | null
 
   /** One figure for each of `countLabels` */
   counts: number[]
@@ -41,7 +44,7 @@ type Props = {
   reachedLabel: string
   countLabels: string[]
   allHref?: string
-  createHref: string
+  createHref?: string
 }
 
 const isSending = (status: string) => status === 'sending' || status === 'running'
@@ -67,9 +70,11 @@ const RecentCampaigns = ({
         icon='tabler-send'
         title='No campaigns yet'
         action={
-          <Button component={Link} href={createHref} variant='outlined'>
-            Create a campaign
-          </Button>
+          createHref && (
+            <Button component={Link} href={createHref} variant='outlined'>
+              Create a campaign
+            </Button>
+          )
         }
       >
         Your campaigns and their results will be listed here.
@@ -96,12 +101,13 @@ const RecentCampaigns = ({
           </thead>
           <tbody>
             {rows.map(row => (
-              <tr key={row.id} data-unsent={row.sent > 0 ? undefined : ''}>
+              <tr key={row.href} data-unsent={row.sent > 0 ? undefined : ''}>
                 <td>
                   <Link href={row.href} className={styles.campaignName}>
                     {row.name}
                   </Link>
                   <span className={styles.campaignMeta}>
+                    {row.channel && `${row.channel} · `}
                     {formatDay(row.date)}
                     {isSending(row.status) && !!row.target && ` · ${formatPercent(row.sent, row.target)} sent so far`}
                   </span>
@@ -115,15 +121,19 @@ const RecentCampaigns = ({
                       {formatCount(row.sent)}
                     </td>
                     <td className={styles.rate} data-label={reachedLabel}>
-                      <div className={styles.rateRow}>
-                        <span className={styles.track} aria-hidden='true'>
-                          <span
-                            className={styles.fill}
-                            style={{ inlineSize: `${Math.min(100, (row.reached / row.sent) * 100)}%` }}
-                          />
-                        </span>
-                        <span>{formatPercent(row.reached, row.sent)}</span>
-                      </div>
+                      {row.reached === null ? (
+                        '–'
+                      ) : (
+                        <div className={styles.rateRow}>
+                          <span className={styles.track} aria-hidden='true'>
+                            <span
+                              className={styles.fill}
+                              style={{ inlineSize: `${Math.min(100, (row.reached / row.sent) * 100)}%` }}
+                            />
+                          </span>
+                          <span>{formatPercent(row.reached, row.sent)}</span>
+                        </div>
+                      )}
                     </td>
                     {countLabels.map((label, index) => (
                       <td key={label} className={styles.number} data-label={label}>

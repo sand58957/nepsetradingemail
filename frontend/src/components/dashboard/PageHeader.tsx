@@ -4,11 +4,11 @@ import type { ReactNode } from 'react'
 // Next Imports
 import Link from 'next/link'
 
-// Component Imports
-import ChannelBadge from './ChannelBadge'
-
 // Type Imports
 import type { ChannelId } from '@configs/channels'
+
+// Config Imports
+import { getChannel } from '@configs/channels'
 
 // Style Imports
 import styles from './dashboard.module.css'
@@ -35,16 +35,14 @@ const PageHeader = ({ title, description, channel, status, back, actions }: Prop
           {back.label}
         </Link>
       )}
-      <div className={styles.headerText}>
-        {channel && <ChannelBadge channel={channel} large />}
-        <div>
-          <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
-            <h1>{title}</h1>
-            {status}
-          </div>
-          {description && <div className={styles.headerNote}>{description}</div>}
-        </div>
+      <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
+        <h1>
+          {channel && <i className={getChannel(channel).icon} aria-hidden='true' />}
+          {title}
+        </h1>
+        {status}
       </div>
+      {description && <div className={styles.headerNote}>{description}</div>}
     </div>
     {actions && <div className={styles.headerActions}>{actions}</div>}
   </header>

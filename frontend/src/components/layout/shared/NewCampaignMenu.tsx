@@ -14,9 +14,6 @@ import ListItemText from '@mui/material/ListItemText'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 
-// Component Imports
-import ChannelBadge from '@components/dashboard/ChannelBadge'
-
 // Config Imports
 import { channels } from '@configs/channels'
 
@@ -59,7 +56,7 @@ const NewCampaignMenu = () => {
             onClick={() => setAnchorEl(null)}
             className='gap-3'
           >
-            <ChannelBadge channel={channel.id} />
+            <i className={`${channel.icon} text-[22px] text-textSecondary`} aria-hidden='true' />
             <ListItemText
               primary={channel.name}
               secondary={channel.createHint}

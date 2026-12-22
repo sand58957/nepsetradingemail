@@ -10,18 +10,16 @@ import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Button from '@mui/material/Button'
-import Grid from '@mui/material/Grid'
 import IconButton from '@mui/material/IconButton'
 
 // Component Imports
+import ActivityPanel from './ActivityPanel'
 import LoadError from './LoadError'
-import MeterList from './MeterList'
 import PageHeader from './PageHeader'
-import Panel from './Panel'
 import RecentCampaigns from './RecentCampaigns'
 import SetupGuide from './SetupGuide'
 import StatStrip from './StatStrip'
-import { campaignRow, deliveryMeters } from './channelStats'
+import { campaignRow } from './channelStats'
 import { descriptions, setupGuides } from './channelScreens'
 
 // Type Imports
@@ -85,7 +83,7 @@ const ChannelOverview = ({ channel: id, load, loadCredits }: Props) => {
   }
 
   const sentStat: Stat = {
-    label: 'Messages sent',
+    label: 'Sent in total',
     value: formatCount(messages?.total_sent),
     hint: `${formatCount(contacts?.total_campaigns)} campaigns`
   }
@@ -156,23 +154,17 @@ const ChannelOverview = ({ channel: id, load, loadCredits }: Props) => {
         <SetupGuide title={`Set up ${channel.name}`} storagePrefix={guide.storagePrefix} steps={guide.steps(stats)} />
       )}
 
-      <Grid container spacing={6}>
-        <Grid size={{ xs: 12, lg: 8 }}>
-          <RecentCampaigns
-            loading={loading}
-            rows={campaigns.slice(0, 5).map(campaign => campaignRow(campaign, base, [campaign.failed_count]))}
-            reachedLabel='Delivered'
-            countLabels={['Failed']}
-            allHref={`${base}/campaigns`}
-            createHref={`/${locale}${channel.createHref}`}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, lg: 4 }}>
-          <Panel title='Delivery' link={{ label: 'Analytics', href: `${base}/analytics` }}>
-            <MeterList loading={loading} meters={deliveryMeters(id, stats)} />
-          </Panel>
-        </Grid>
-      </Grid>
+      {/* Before the first campaign the setup guide stands here instead */}
+      {(loading || Boolean(messages?.total_sent)) && <ActivityPanel channel={id} />}
+
+      <RecentCampaigns
+        loading={loading}
+        rows={campaigns.slice(0, 5).map(campaign => campaignRow(campaign, base, [campaign.failed_count]))}
+        reachedLabel='Delivered'
+        countLabels={['Failed']}
+        allHref={`${base}/campaigns`}
+        createHref={`/${locale}${channel.createHref}`}
+      />
     </div>
   )
 }

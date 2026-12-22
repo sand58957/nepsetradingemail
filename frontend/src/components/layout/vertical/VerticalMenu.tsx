@@ -14,7 +14,6 @@ import type { VerticalMenuContextProps } from '@menu/components/vertical-menu/Me
 
 // Component Imports
 import { Menu, SubMenu, MenuItem, MenuSection } from '@menu/vertical-menu'
-import ChannelBadge from '@components/dashboard/ChannelBadge'
 
 // Config Imports
 import { channels } from '@configs/channels'
@@ -53,7 +52,10 @@ const adminPages = [
 const findCurrentPage = (path: string, isAdmin: boolean) => {
   const pages = [
     ...channels.flatMap(channel => channel.pages.map(({ href, covers = href }) => ({ href, covers }))),
-    ...['/pages/user-profile', '/api-keys', ...(isAdmin ? adminPages : [])].map(href => ({ href, covers: href }))
+    ...['/dashboards', '/pages/user-profile', '/api-keys', ...(isAdmin ? adminPages : [])].map(href => ({
+      href,
+      covers: href
+    }))
   ]
 
   return pages
@@ -95,10 +97,14 @@ const VerticalMenu = ({ onScroll, role }: Props) => {
         renderExpandIcon={({ open }) => <RenderExpandIcon open={open} transitionDuration={transitionDuration} />}
         menuSectionStyles={menuSectionStyles(verticalNavOptions, theme)}
       >
+        <MenuItem {...linkTo('/dashboards')} icon={<i className='tabler-home' />}>
+          Home
+        </MenuItem>
+
         {/* One row per channel. Only the open channel lists its pages, so the menu stays short. */}
         <MenuSection label='Channels'>
           {channels.map(channel => (
-            <SubMenu key={channel.id} label={channel.name} icon={<ChannelBadge channel={channel.id} />}>
+            <SubMenu key={channel.id} label={channel.name} icon={<i className={channel.icon} />}>
               {channel.pages
                 .filter(page => !page.adminOnly || isAdmin)
                 .map(page => (

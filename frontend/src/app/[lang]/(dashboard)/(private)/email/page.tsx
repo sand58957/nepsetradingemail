@@ -1,8 +1,8 @@
 // Component Imports
 import EmailDashboard from '@views/email/dashboard/EmailDashboard'
 
-const EmailMarketingDashboardPage = () => {
+const EmailPage = () => {
   return <EmailDashboard />
 }
 
-export default EmailMarketingDashboardPage
+export default EmailPage

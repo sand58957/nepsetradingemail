@@ -7,6 +7,7 @@ import { useParams } from 'next/navigation'
 import Grid from '@mui/material/Grid'
 
 // Component Imports
+import ActivityPanel from './ActivityPanel'
 import EmptyState from './EmptyState'
 import LoadError from './LoadError'
 import MeterList from './MeterList'
@@ -104,7 +105,7 @@ const ChannelAnalytics = ({ channel: id, load }: Props) => {
         loading={loading}
         stats={[
           {
-            label: 'Messages sent',
+            label: 'Sent in total',
             value: formatCount(messages?.total_sent),
             hint: `${formatCount(contacts?.total_campaigns)} campaigns`
           },
@@ -115,12 +116,14 @@ const ChannelAnalytics = ({ channel: id, load }: Props) => {
           },
           {
             label: 'Failed',
-            value: formatPercent(messages?.total_failed, messages?.total_sent),
+            value: formatPercent(messages?.total_failed, (messages?.total_sent ?? 0) + (messages?.total_failed ?? 0)),
             hint: `${formatCount(messages?.total_failed)} messages`
           },
           fourthStat[id]
         ]}
       />
+
+      {(loading || Boolean(messages?.total_sent)) && <ActivityPanel channel={id} startWith='12m' />}
 
       <Grid container spacing={6}>
         <Grid size={{ xs: 12, md: 5 }}>

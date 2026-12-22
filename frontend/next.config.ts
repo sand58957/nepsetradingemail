@@ -42,10 +42,6 @@ const nextConfig: NextConfig = {
         destination: '/front-pages/landing-page'
       },
       {
-        source: '/dashboards',
-        destination: '/en/dashboards/email-marketing'
-      },
-      {
         source: '/blog',
         destination: '/front-pages/blog'
       },
@@ -71,7 +67,8 @@ const nextConfig: NextConfig = {
       },
       // Public paths are excluded explicitly, or the catch-all sends them to the dashboard.
       {
-        source: '/:path((?!en|fr|ar|front-pages|blog|images|api|favicon.ico|_next|sitemaps|pricing|privacy|terms|help|contact|about).+)+',
+        source:
+          '/:path((?!en|fr|ar|front-pages|blog|images|api|favicon.ico|_next|sitemaps|pricing|privacy|terms|help|contact|about).+)+',
         destination: '/en/:path*'
       }
     ]
@@ -92,6 +89,7 @@ const nextConfig: NextConfig = {
       { source: '/front-pages/terms', destination: '/terms', permanent: true, locale: false },
       { source: '/front-pages/blog', destination: '/blog', permanent: true, locale: false },
       { source: '/front-pages/blog/:path*', destination: '/blog/:path*', permanent: true, locale: false },
+      // Where the dashboard opened before it had a page for all channels
       {
         source: '/dashboards/email-marketing',
         destination: '/dashboards',
@@ -99,14 +97,14 @@ const nextConfig: NextConfig = {
         locale: false
       },
       {
-        source: '/en/dashboards/email-marketing',
+        source: '/:lang(en|fr|ar)/dashboards/email-marketing',
         destination: '/dashboards',
         permanent: true,
         locale: false
       },
       {
         source: '/:lang(en|fr|ar)',
-        destination: '/:lang/dashboards/email-marketing',
+        destination: '/:lang/dashboards',
         permanent: false,
         locale: false
       }

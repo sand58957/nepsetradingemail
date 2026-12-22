@@ -103,10 +103,10 @@ const Login = ({ mode }: { mode: SystemMode }) => {
         } else if (!session?.accountId) {
           router.replace(getLocalizedUrl('/choose-account', locale as Locale))
         } else {
-          router.replace(getLocalizedUrl('/dashboards/email-marketing', locale as Locale))
+          router.replace(getLocalizedUrl('/dashboards', locale as Locale))
         }
       } catch {
-        router.replace(getLocalizedUrl('/dashboards/email-marketing', locale as Locale))
+        router.replace(getLocalizedUrl('/dashboards', locale as Locale))
       }
     }
   }, [searchParams, router, locale])

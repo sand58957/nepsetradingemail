@@ -28,7 +28,7 @@ const PortalLayout = ({ children }: ChildrenType) => {
 
   const navItems = [
     { label: 'Home', icon: 'tabler-home', path: '/portal' },
-    { label: 'Email Marketing', icon: 'tabler-mail', path: '/dashboards/email-marketing' },
+    { label: 'Email Marketing', icon: 'tabler-mail', path: '/email' },
     { label: 'Profile', icon: 'tabler-user', path: '/portal/profile' }
   ]
 

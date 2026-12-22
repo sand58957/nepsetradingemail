@@ -1,0 +1,725 @@
+/* The sending chart, and the numbers and controls around it. Channel colours are set in globals.css. */
+
+.panel {
+  container-type: inline-size;
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+.panelTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+
+  h2 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--mui-palette-text-primary);
+  }
+}
+
+/* ---------- Period ---------- */
+
+.ranges {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background-color: var(--mui-palette-customColors-trackBg);
+
+  button {
+    min-block-size: 2rem;
+    padding-inline: 0.75rem;
+    border-radius: 6px;
+    background: none;
+    color: var(--mui-palette-text-secondary);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+
+    &:hover {
+      color: var(--mui-palette-text-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--mui-palette-primary-main);
+      outline-offset: 1px;
+    }
+
+    &[aria-pressed='true'] {
+      background-color: var(--mui-palette-background-paper);
+      box-shadow: 0 1px 2px rgb(11 31 75 / 0.16);
+      color: var(--mui-palette-text-primary);
+      font-weight: 600;
+    }
+  }
+}
+
+/* ---------- Figures ---------- */
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.25rem 3rem;
+  min-inline-size: 0;
+}
+
+.figureLabel,
+.sideFigures dt {
+  font-size: 0.875rem;
+  color: var(--mui-palette-text-secondary);
+}
+
+.headline {
+  margin-block-start: 0.125rem;
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--mui-palette-text-primary);
+}
+
+.change {
+  margin-block-start: 0.25rem;
+  min-block-size: 1.375rem;
+  font-size: 0.875rem;
+  color: var(--mui-palette-text-secondary);
+
+  strong {
+    font-weight: 600;
+    color: var(--mui-palette-text-primary);
+  }
+
+  i {
+    margin-inline-end: 0.125rem;
+    font-size: 1rem;
+    vertical-align: -0.125em;
+  }
+}
+
+.sideFigures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+
+  dd {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    color: var(--mui-palette-text-primary);
+  }
+
+  .sideHint {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--mui-palette-text-secondary);
+  }
+}
+
+/* ---------- Chart ---------- */
+
+.chartBox {
+  container-type: inline-size;
+  transition: opacity 0.2s;
+
+  &[data-busy] {
+    opacity: 0.55;
+  }
+}
+
+.chart {
+  --plot-height: 15rem;
+  --gutter: 2.75rem;
+
+  position: relative;
+  padding-inline-start: var(--gutter);
+}
+
+.chartSkeleton {
+  block-size: 16.75rem !important;
+}
+
+.scale {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: var(--gutter);
+  block-size: var(--plot-height);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--mui-palette-text-secondary);
+
+  span {
+    position: absolute;
+    inset-inline-start: 0;
+    line-height: 1;
+    transform: translateY(50%);
+  }
+}
+
+.plot {
+  position: relative;
+  display: flex;
+  block-size: var(--plot-height);
+
+  /* A finger can still scroll the page from here */
+  touch-action: pan-y;
+}
+
+.line {
+  position: absolute;
+  inset-inline: 0;
+  block-size: 1px;
+  background-color: var(--mui-palette-divider);
+  pointer-events: none;
+}
+
+.column {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  justify-content: center;
+  min-inline-size: 0;
+  border-radius: 4px 4px 0 0;
+
+  &[data-active] {
+    background-color: var(--mui-palette-action-hover);
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column-reverse;
+  inline-size: min(74%, 2rem);
+  overflow: hidden;
+  border-radius: 4px 4px 0 0;
+  transform-origin: bottom;
+  animation: grow 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+
+  span {
+    flex: 1 1 0;
+    min-block-size: 3px;
+    transition: opacity 0.15s;
+
+    /* A thin gap between two channels */
+    &:not(:last-child) {
+      border-block-start: 2px solid var(--mui-palette-background-paper);
+    }
+
+    &[data-faded] {
+      opacity: 0.18;
+    }
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.nothing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--mui-palette-text-secondary);
+}
+
+.ticks {
+  display: flex;
+  margin-block-start: 0.5rem;
+  block-size: 1.125rem;
+  font-size: 0.75rem;
+  color: var(--mui-palette-text-secondary);
+
+  span {
+    position: relative;
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+
+  em {
+    position: absolute;
+    inset-inline-start: 50%;
+    font-style: normal;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  /* Under a narrow last column the name would stick out of the card */
+  &[data-narrow] span:last-child em {
+    inset-inline: auto 0;
+    transform: none;
+  }
+}
+
+.key {
+  display: inline-block;
+  flex-shrink: 0;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: 3px;
+}
+
+/* ---------- What the pointer is on ---------- */
+
+.tip {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inline-size: max-content;
+  min-inline-size: 11rem;
+  padding-block: 0.75rem;
+  padding-inline: 0.875rem;
+  border: 1px solid var(--mui-palette-divider);
+  border-radius: 8px;
+  background-color: var(--mui-palette-background-paper);
+  box-shadow: 0 8px 24px -8px rgb(11 31 75 / 0.28);
+  font-size: 0.8125rem;
+  color: var(--mui-palette-text-secondary);
+  pointer-events: none;
+
+  &[data-side='after'] {
+    inset-inline-start: calc(var(--at) * 100% + 1.25rem);
+  }
+
+  &[data-side='before'] {
+    inset-inline-end: calc((1 - var(--at)) * 100% + 1.25rem);
+  }
+
+  strong {
+    display: block;
+    margin-block-end: 0.375rem;
+    font-weight: 600;
+    color: var(--mui-palette-text-primary);
+  }
+
+  dl {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  dl > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  dt {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--mui-palette-text-primary);
+  }
+}
+
+.tipTotal {
+  margin-block-start: 0.25rem;
+  padding-block-start: 0.375rem;
+  border-block-start: 1px solid var(--mui-palette-divider);
+}
+
+/* ---------- The same numbers as a table ---------- */
+
+.numbers {
+  margin-block-start: 0.75rem;
+  font-size: 0.875rem;
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    inline-size: fit-content;
+    margin-inline-start: -0.25rem;
+    padding-block: 0.25rem;
+    color: var(--mui-palette-text-secondary);
+    font-size: 0.8125rem;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      color: var(--mui-palette-text-primary);
+    }
+
+    i {
+      font-size: 1rem;
+      transition: transform 0.15s;
+    }
+  }
+
+  &[open] summary i {
+    transform: rotate(90deg);
+  }
+
+  > div {
+    max-block-size: 20rem;
+    margin-block-start: 0.5rem;
+    overflow: auto;
+    border: 1px solid var(--mui-palette-divider);
+    border-radius: 8px;
+  }
+
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding-block: 0.5rem;
+    padding-inline: 0.875rem;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--mui-palette-text-primary);
+  }
+
+  th {
+    font-weight: 500;
+  }
+
+  th:first-child {
+    text-align: start;
+  }
+
+  thead th {
+    position: sticky;
+    inset-block-start: 0;
+    background-color: var(--mui-palette-customColors-tableHeaderBg);
+    font-size: 0.8125rem;
+    color: var(--mui-palette-text-secondary);
+  }
+
+  tbody tr {
+    border-block-start: 1px solid var(--mui-palette-divider);
+  }
+}
+
+@container (max-width: 560px) {
+  .figures {
+    inline-size: 100%;
+  }
+
+  .sideFigures {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    inline-size: 100%;
+  }
+
+  .chart {
+    --plot-height: 12rem;
+    --gutter: 2.25rem;
+  }
+
+  .ticks [data-second] em {
+    display: none;
+  }
+
+  /* Beside the finger where there is room, but never outside the card */
+  .tip {
+    inline-size: 10.5rem;
+    min-inline-size: 0;
+    padding-block: 0.625rem;
+    padding-inline: 0.75rem;
+
+    &[data-side='after'] {
+      inset-inline-start: min(calc(var(--at) * 100% + 0.75rem), calc(100% - 10.5rem));
+    }
+
+    &[data-side='before'] {
+      inset-inline-end: min(calc((1 - var(--at)) * 100% + 0.75rem), calc(100% - 10.5rem + var(--gutter)));
+    }
+  }
+}
+
+/* ---------- One row per channel, which also explains the colours ---------- */
+
+.channels {
+  container-type: inline-size;
+  margin-inline: -1.5rem;
+  margin-block-end: -1.5rem;
+  border-block-start: 1px solid var(--mui-palette-divider);
+
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding-block: 0.8125rem;
+    padding-inline: 0.75rem;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--mui-palette-text-primary);
+  }
+
+  thead th {
+    padding-block: 0.75rem 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--mui-palette-text-secondary);
+  }
+
+  th:first-child {
+    padding-inline-start: 1.5rem;
+    text-align: start;
+  }
+
+  td:last-child,
+  th:last-child {
+    padding-inline-end: 1.5rem;
+  }
+
+  tbody tr {
+    transition: background-color 0.15s;
+
+    &:not(:first-child) {
+      border-block-start: 1px solid var(--mui-palette-divider);
+    }
+
+    &:hover {
+      background-color: var(--mui-palette-action-hover);
+    }
+  }
+
+  tbody th {
+    font-weight: 600;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+
+      /* Easier to hit with a finger, without making the row taller */
+      padding-block: 0.625rem;
+      margin-block: -0.625rem;
+      color: inherit;
+
+      &:hover {
+        color: var(--mui-palette-primary-main);
+      }
+    }
+  }
+}
+
+.share {
+  inline-size: 34%;
+
+  span {
+    display: block;
+    block-size: 8px;
+    border-radius: 0 4px 4px 0;
+    min-inline-size: 3px;
+  }
+}
+
+.channels .soft {
+  color: var(--mui-palette-text-secondary);
+}
+
+.unused {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding-block: 0.875rem;
+  padding-inline: 1.5rem;
+  border-block-start: 1px solid var(--mui-palette-divider);
+  font-size: 0.875rem;
+  color: var(--mui-palette-text-secondary);
+
+  a {
+    padding-block: 0.25rem;
+    font-weight: 500;
+    color: var(--mui-palette-primary-main);
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+}
+
+@container (max-width: 760px) {
+  .channels .contacts {
+    display: none;
+  }
+
+  .share {
+    inline-size: 26%;
+  }
+}
+
+@container (max-width: 540px) {
+  .channels {
+    .share,
+    .versus {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: 599px) {
+  .panel {
+    gap: 1.25rem;
+    padding: 1rem;
+  }
+
+  .headline {
+    font-size: 2.125rem;
+  }
+
+  .ranges {
+    inline-size: 100%;
+
+    button {
+      flex: 1 1 auto;
+      min-block-size: 2.25rem;
+      padding-inline: 0.25rem;
+    }
+  }
+
+  .channels {
+    margin-inline: -1rem;
+    margin-block-end: -1rem;
+
+    th:first-child {
+      padding-inline-start: 1rem;
+    }
+
+    td:last-child,
+    th:last-child {
+      padding-inline-end: 1rem;
+    }
+  }
+
+  .unused {
+    padding-inline: 1rem;
+  }
+}
+
+/* ---------- Waiting campaigns ---------- */
+
+.waiting {
+  padding-block-end: 0.5rem;
+
+  li {
+    padding-block: 0.8125rem;
+    padding-inline: 1.5rem;
+    border-block-start: 1px solid var(--mui-palette-divider);
+    list-style: none;
+  }
+
+  a {
+    font-weight: 600;
+    color: var(--mui-palette-text-primary);
+
+    &:hover {
+      color: var(--mui-palette-primary-main);
+    }
+  }
+
+  p {
+    margin-block-start: 0.125rem;
+    font-size: 0.8125rem;
+    color: var(--mui-palette-text-secondary);
+  }
+}
+
+/* ---------- Before the first campaign ---------- */
+
+.starts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+
+  li {
+    list-style: none;
+  }
+
+  a {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+    block-size: 100%;
+    padding: 1rem;
+    border: 1px solid var(--mui-palette-divider);
+    border-radius: 10px;
+    transition:
+      border-color 0.15s,
+      background-color 0.15s;
+
+    &:hover {
+      border-color: var(--mui-palette-primary-main);
+      background-color: var(--mui-palette-action-hover);
+    }
+  }
+
+  i {
+    font-size: 1.5rem;
+    color: var(--mui-palette-primary-main);
+  }
+
+  strong {
+    display: block;
+    font-weight: 600;
+    color: var(--mui-palette-text-primary);
+  }
+
+  span {
+    font-size: 0.875rem;
+    color: var(--mui-palette-text-secondary);
+  }
+}
+
+@media (max-width: 599px) {
+  .waiting li {
+    padding-inline: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stack {
+    animation: none;
+  }
+
+  .chartBox,
+  .ranges button,
+  .stack span,
+  .numbers summary i,
+  .starts a,
+  .channels tbody tr {
+    transition: none;
+  }
+}

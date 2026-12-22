@@ -84,7 +84,7 @@ const Register = () => {
 
       if (result?.ok) {
         // Redirect to dashboard (new users get the email marketing dashboard)
-        router.push(getLocalizedUrl('/dashboards/email-marketing', locale as Locale))
+        router.push(getLocalizedUrl('/dashboards', locale as Locale))
       } else {
         // If auto-login fails, redirect to login page
         router.push(getLocalizedUrl('/login', locale as Locale))

@@ -38,7 +38,7 @@ const PortalDashboard = () => {
             variant='contained'
             size='large'
             startIcon={<i className='tabler-mail' />}
-            href='https://nepalfillings.com/en/dashboards/email-marketing'
+            href='https://nepalfillings.com/en/email'
             component='a'
           >
             Email Marketing

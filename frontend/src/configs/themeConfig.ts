@@ -56,7 +56,7 @@ export type Config = {
 
 const themeConfig: Config = {
   templateName: 'Nepal Fillings',
-  homePageUrl: '/dashboards/email-marketing',
+  homePageUrl: '/dashboards',
   settingsCookieName: 'nepal-fillings-ui', // Renamed with the 2026 redesign so saved settings from the old dark theme don't carry over
   mode: 'light', // 'system', 'light', 'dark'
   frontPagesMode: 'light', // Default for the public pages only; a visitor's own choice (cookie) still wins

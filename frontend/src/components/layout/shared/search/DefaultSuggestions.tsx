@@ -31,6 +31,7 @@ const defaultSuggestions: DefaultSuggestionsType[] = [
   {
     sectionLabel: 'Go to',
     items: [
+      { label: 'Home', href: '/dashboards', icon: 'tabler-home' },
       { label: 'Subscribers', href: '/subscribers/list', icon: 'tabler-users' },
       { label: 'Email analytics', href: '/dashboards/analytics', icon: 'tabler-chart-bar' },
       { label: 'WhatsApp templates', href: '/whatsapp/templates', icon: 'tabler-template' },

@@ -80,6 +80,7 @@ func (s *Server) RegisterRoutes() {
 
 	// Dashboard
 	protected.GET("/dashboard/stats", dashboardHandler.GetStats)
+	protected.GET("/dashboard/activity", dashboardHandler.GetActivity)
 
 	// Profile (any authenticated user)
 	protected.GET("/profile", authHandler.GetProfile)

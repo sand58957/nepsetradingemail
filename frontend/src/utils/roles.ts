@@ -22,7 +22,7 @@ export const getHomeUrl = (role: string): string => {
     case ROLES.ADMIN:
     case ROLES.USER:
     default:
-      return '/dashboards/email-marketing'
+      return '/dashboards'
   }
 }
 

@@ -8,7 +8,11 @@ import { useParams } from 'next/navigation'
 import Button from '@mui/material/Button'
 import Grid from '@mui/material/Grid'
 
+// Third-party Imports
+import { useSession } from 'next-auth/react'
+
 // Component Imports
+import ActivityPanel from '@components/dashboard/ActivityPanel'
 import EmptyState from '@components/dashboard/EmptyState'
 import LoadError from '@components/dashboard/LoadError'
 import MeterList from '@components/dashboard/MeterList'
@@ -29,6 +33,7 @@ import api from '@/services/api'
 import useLoad from '@/hooks/useLoad'
 
 // Util Imports
+import { isAdmin } from '@/utils/roles'
 import { formatCount } from '@components/dashboard/format'
 
 // Dashboard data shape from Go backend
@@ -54,11 +59,15 @@ const loadDashboard = async (): Promise<DashboardData | null> => {
 const EmailDashboard = () => {
   // Hooks
   const { lang: locale } = useParams()
+  const { data: session } = useSession()
   const { data, loading, failed, reload } = useLoad(loadDashboard)
 
   // Vars
   const campaigns = data?.recent_campaigns ?? []
   const lists = data?.list_stats ?? []
+
+  // Email figures cover the whole platform, so the server gives them to admins only
+  const hasActivity = isAdmin(session?.role ?? '') && Boolean(data?.campaigns_sent)
 
   return (
     <div className='flex flex-col gap-6'>
@@ -130,6 +139,8 @@ const EmailDashboard = () => {
           ]}
         />
       )}
+
+      {hasActivity && <ActivityPanel channel='email' />}
 
       <Grid container spacing={6}>
         <Grid size={{ xs: 12, lg: 8 }}>
