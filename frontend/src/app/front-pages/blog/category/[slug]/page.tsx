@@ -6,6 +6,8 @@ import type { Metadata } from 'next'
 import { getApiBase } from '@/utils/apiBase'
 import { BLOG_NAME, pagedPath, pageMetadata, parsePageParam, withBrand } from '@/utils/seo'
 
+import PostMeta from '../../PostMeta'
+
 const API_URL = getApiBase()
 const BASE_URL = 'https://nepalfillings.com'
 
@@ -25,9 +27,9 @@ interface BlogPost {
   featured_image_url?: string
   featured_image_alt?: string
   published_at: string
-  reading_time?: number
+  reading_time_min?: number
+  author_name?: string
   category?: { id: number; name: string; slug: string }
-  author?: { id: number; name: string; slug: string; avatar?: string }
 }
 
 interface CategoryResponse {
@@ -250,28 +252,11 @@ export default async function CategoryPage({
                   {post.excerpt}
                 </p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 13, color: 'var(--nf-muted)' }}>
-                  {post.author && (
-                    <Link
-                      href={`/blog/author/${post.author.slug}`}
-                      style={{ textDecoration: 'none', color: 'var(--nf-body)', fontWeight: 500 }}
-                    >
-                      {post.author.name}
-                    </Link>
-                  )}
-                  <span>&middot;</span>
-                  <time dateTime={post.published_at}>
-                    {new Date(post.published_at).toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric'
-                    })}
-                  </time>
-                  {post.reading_time && (
-                    <>
-                      <span>&middot;</span>
-                      <span>{post.reading_time} min read</span>
-                    </>
-                  )}
+                  <PostMeta
+                    author={post.author_name}
+                    publishedAt={post.published_at}
+                    readingMinutes={post.reading_time_min}
+                  />
                 </div>
               </div>
             </article>

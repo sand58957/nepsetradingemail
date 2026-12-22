@@ -1233,6 +1233,11 @@ func (h *BlogHandler) PublicGetPost(c echo.Context) error {
 		return response.NotFound(c, "Post not found")
 	}
 
+	post.ContentHTML = dropDeadPostLinks(post.ContentHTML, func(slugs []string) (found []string, err error) {
+		err = h.db.Select(&found, `SELECT slug FROM blog_posts WHERE slug = ANY($1) AND status = 'published'`, pq.Array(slugs))
+		return found, err
+	})
+
 	// Increment view count (fire-and-forget; don't block response)
 	postID := post.ID
 	go func() {

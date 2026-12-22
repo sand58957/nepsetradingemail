@@ -8,6 +8,8 @@ import { generateAuthorSchema } from '@/utils/blogSchema'
 import { getApiBase } from '@/utils/apiBase'
 import { BLOG_NAME, pagedPath, parsePageParam, withBrand } from '@/utils/seo'
 
+import PostMeta from '../../PostMeta'
+
 const API_URL = getApiBase()
 const BASE_URL = 'https://nepalfillings.com'
 
@@ -19,7 +21,7 @@ interface BlogPost {
   featured_image_url?: string
   featured_image_alt?: string
   published_at: string
-  reading_time?: number
+  reading_time_min?: number
   category?: { id: number; name: string; slug: string }
 }
 
@@ -370,19 +372,7 @@ export default async function AuthorPage({
                   {post.excerpt}
                 </p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 13, color: 'var(--nf-muted)' }}>
-                  <time dateTime={post.published_at}>
-                    {new Date(post.published_at).toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric'
-                    })}
-                  </time>
-                  {post.reading_time && (
-                    <>
-                      <span>&middot;</span>
-                      <span>{post.reading_time} min read</span>
-                    </>
-                  )}
+                  <PostMeta publishedAt={post.published_at} readingMinutes={post.reading_time_min} />
                 </div>
               </div>
             </article>

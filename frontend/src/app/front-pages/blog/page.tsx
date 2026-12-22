@@ -6,6 +6,8 @@ import type { Metadata } from 'next'
 import { getApiBase } from '@/utils/apiBase'
 import { pagedPath, pageMetadata, parsePageParam } from '@/utils/seo'
 
+import PostMeta from './PostMeta'
+
 const API_URL = getApiBase()
 const BASE_URL = 'https://nepalfillings.com'
 
@@ -37,17 +39,12 @@ interface BlogPost {
   featured_image_url?: string
   featured_image_alt?: string
   published_at: string
-  reading_time?: number
+  reading_time_min?: number
+  author_name?: string
   category?: {
     id: number
     name: string
     slug: string
-  }
-  author?: {
-    id: number
-    name: string
-    slug: string
-    avatar?: string
   }
 }
 
@@ -194,32 +191,11 @@ export default async function BlogListingPage({
 
                 {/* Meta Row */}
                 <div className='blog-post-meta'>
-                  {post.author && (
-                    <Link href={`/blog/author/${post.author.slug}`} className='blog-post-author'>
-                      {post.author.avatar && (
-                        <img
-                          src={post.author.avatar}
-                          alt={post.author.name}
-                          style={{ width: 24, height: 24, borderRadius: '50%', objectFit: 'cover' }}
-                        />
-                      )}
-                      {post.author.name}
-                    </Link>
-                  )}
-                  <span>&middot;</span>
-                  <time dateTime={post.published_at}>
-                    {new Date(post.published_at).toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric'
-                    })}
-                  </time>
-                  {post.reading_time && (
-                    <>
-                      <span>&middot;</span>
-                      <span>{post.reading_time} min read</span>
-                    </>
-                  )}
+                  <PostMeta
+                    author={post.author_name}
+                    publishedAt={post.published_at}
+                    readingMinutes={post.reading_time_min}
+                  />
                 </div>
               </div>
             </article>
@@ -279,8 +255,6 @@ export default async function BlogListingPage({
             .blog-post-title-link:hover { color: var(--nf-link); }
             .blog-post-excerpt { font-size: 14px; color: var(--bl-muted); line-height: 1.6; margin: 0 0 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
             .blog-post-meta { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--bl-light); }
-            .blog-post-author { display: flex; align-items: center; gap: 6px; text-decoration: none; color: var(--bl-muted); font-weight: 500; }
-            .blog-post-author:hover { color: var(--nf-link); }
             .blog-pagination { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 48px; }
             .blog-page-btn { padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; text-decoration: none; background-color: var(--bl-page-bg); color: var(--bl-page-text); border: 1px solid var(--bl-page-border); }
             .blog-page-btn:hover { background-color: var(--nf-ink); color: var(--nf-bg); border-color: var(--nf-ink); }
