@@ -6,6 +6,7 @@ import type { Metadata } from 'next'
 import type { BlogPost, BlogAuthor, BlogFAQ } from '@/utils/blogSchema'
 import { generateArticleSchema, generateBreadcrumbSchema, generateAuthorSchema } from '@/utils/blogSchema'
 import { getApiBase } from '@/utils/apiBase'
+import { balanceHtml } from '@/utils/balanceHtml'
 import { withBrand } from '@/utils/seo'
 
 const API_URL = getApiBase()
@@ -143,8 +144,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const post = postData.post
   const author = postData.author || null
   const faqs = postData.faqs || []
-  const headings = post.content_html ? extractHeadings(post.content_html) : []
-  const processedContent = post.content_html ? injectHeadingIds(post.content_html) : ''
+  const contentHtml = balanceHtml(post.content_html || '')
+  const headings = extractHeadings(contentHtml)
+  const processedContent = injectHeadingIds(contentHtml)
 
   // Does the article body already end with its own FAQ section? The composer
   // writes one for auto-published posts; most older posts have none. This decides

@@ -1995,9 +1995,9 @@ func (h *TelegramHandler) WebhookReceive(c echo.Context) error {
 		if subscriptionCode != "" && code != subscriptionCode {
 			client := tgclient.NewClient(settings.BotToken)
 			if code == "" {
-				client.SendMessage(chatID, "⛔ A subscription code is required to join.\n\nPlease send:\n/start YOUR_CODE\n\nContact the admin if you don't have a code.", "", nil)
+				client.SendMessage(chatID, "A subscription code is required to join.\n\nPlease send:\n/start YOUR_CODE\n\nContact the admin if you don't have a code.", "", nil)
 			} else {
-				client.SendMessage(chatID, "❌ Invalid subscription code. Please try again with the correct code.\n\nSend:\n/start YOUR_CODE", "", nil)
+				client.SendMessage(chatID, "Invalid subscription code. Please try again with the correct code.\n\nSend:\n/start YOUR_CODE", "", nil)
 			}
 			return c.JSON(http.StatusOK, map[string]string{"status": "ok"})
 		}
@@ -2024,7 +2024,7 @@ func (h *TelegramHandler) WebhookReceive(c echo.Context) error {
 
 		// Send welcome message
 		client := tgclient.NewClient(settings.BotToken)
-		client.SendMessage(chatID, "✅ Welcome! You have been subscribed to our updates.\n\nSend /stop to unsubscribe anytime.", "", nil)
+		client.SendMessage(chatID, "Welcome! You have been subscribed to our updates.\n\nSend /stop to unsubscribe anytime.", "", nil)
 	}
 
 	// Handle /stop command — unsubscribe

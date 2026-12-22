@@ -645,7 +645,7 @@ const WATemplateLibrary = () => {
                       {customBody}
                     </Typography>
                     <Typography variant='caption' sx={{ color: '#667781', float: 'right', mt: 0.5 }}>
-                      12:00 PM ✓✓
+                      12:00 PM <i className='tabler-checks align-middle' aria-hidden='true' />
                     </Typography>
                   </Box>
                 </Box>
