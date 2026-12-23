@@ -6,7 +6,6 @@ import AppBar from '@mui/material/AppBar'
 import Toolbar from '@mui/material/Toolbar'
 import Container from '@mui/material/Container'
 import Box from '@mui/material/Box'
-import Typography from '@mui/material/Typography'
 import BottomNavigation from '@mui/material/BottomNavigation'
 import BottomNavigationAction from '@mui/material/BottomNavigationAction'
 import Paper from '@mui/material/Paper'
@@ -45,12 +44,7 @@ const PortalLayout = ({ children }: ChildrenType) => {
       {/* Top AppBar */}
       <AppBar position='static' color='default' elevation={1}>
         <Toolbar className='flex justify-between'>
-          <Box className='flex items-center gap-2'>
-            <Logo />
-            <Typography variant='h6' className='font-semibold hidden sm:block'>
-              Nepal Fillings
-            </Typography>
-          </Box>
+          <Logo />
           <Box className='flex items-center gap-1'>
             <ModeDropdown />
             <UserDropdown />

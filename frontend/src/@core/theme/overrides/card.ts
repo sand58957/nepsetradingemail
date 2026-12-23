@@ -26,6 +26,17 @@ const card = (skin: Skin): Theme['components'] => {
       styleOverrides: {
         root: ({ theme }) => ({
           padding: theme.spacing(6),
+
+          // A row of buttons goes under the title when there is no room beside it
+          [theme.breakpoints.down('sm')]: {
+            '&:has(> .MuiCardHeader-action > .flex-wrap)': {
+              flexWrap: 'wrap',
+              rowGap: theme.spacing(3),
+              '& > .MuiCardHeader-action': {
+                flex: '0 1 auto'
+              }
+            }
+          },
           '& + .MuiCardContent-root, & + .MuiCardActions-root': {
             paddingBlockStart: 0
           },

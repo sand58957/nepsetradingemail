@@ -1,11 +1,8 @@
 // React Imports
 import type { ReactNode } from 'react'
 
-// Image Imports
-import mountainsAvif from '@assets/images/landing/hero-day-phone.avif'
-import mountainsWebp from '@assets/images/landing/hero-day-phone.webp'
-
 // Component Imports
+import RidgeLines from '@components/layout/shared/RidgeLines'
 import CardRow from './CardRow'
 
 // Data Imports
@@ -39,10 +36,9 @@ const Finder = ({ x, y }: { x: number; y: number }) => (
 const visuals: Record<ChannelId, ReactNode> = {
   email: (
     <div className={styles.letter}>
-      <picture>
-        <source type='image/avif' srcSet={mountainsAvif.src} />
-        <img src={mountainsWebp.src} alt='' loading='lazy' decoding='async' />
-      </picture>
+      <span className={styles.letterTop}>
+        <RidgeLines />
+      </span>
       <strong>Winter jackets are here</strong>
       <span>Warm enough for Mustang, light enough for the microbus.</span>
       <b>See the jackets</b>
@@ -93,7 +89,7 @@ const visuals: Record<ChannelId, ReactNode> = {
 
 const ChannelCards = () => {
   return (
-    <section className={homeStyles.section}>
+    <section id='channels' className={homeStyles.section}>
       <h2 className={homeStyles.heading}>Choose your channels</h2>
       <CardRow label='Channels' className={styles.cards}>
         {channels.map(channel => {
@@ -103,6 +99,7 @@ const ChannelCards = () => {
           return (
             <li key={channel.id} id={`channel-${channel.id}`} className={styles.card} data-channel={channel.id}>
               <div className={styles.visual} aria-hidden='true'>
+                <i className={channel.icon} />
                 {visuals[channel.id]}
               </div>
               <div className={styles.text}>

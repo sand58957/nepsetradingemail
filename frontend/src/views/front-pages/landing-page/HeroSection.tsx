@@ -1,31 +1,33 @@
 // Component Imports
-import Scenery from '@components/layout/shared/Scenery'
+import RidgeLines from '@components/layout/shared/RidgeLines'
+import Showcase from '@components/layout/auth/Showcase'
 import PlanFinder from './PlanFinder'
 
 // Styles Imports
 import styles from './hero.module.css'
 
-const promises = [
-  { icon: 'tabler-gift', text: 'Free for 500 subscribers' },
-  { icon: 'tabler-credit-card-off', text: 'No card required' },
-  { icon: 'tabler-currency-rupee-nepalese', text: 'Prices in rupees' }
-]
+const promises = ['Free for 500 subscribers', 'No card required', 'Prices in rupees']
 
 const HeroSection = () => {
   return (
     <section id='home' className={styles.hero}>
       <div className={styles.banner}>
-        <Scenery className={styles.scene} priority />
-        <h1 className={styles.title}>Reach customers all over Nepal</h1>
-        <p className={styles.lede}>Email, SMS, WhatsApp, Telegram and Messenger campaigns from one dashboard</p>
-        <ul className={styles.promises}>
-          {promises.map(promise => (
-            <li key={promise.text}>
-              <i className={promise.icon} aria-hidden='true' />
-              {promise.text}
-            </li>
-          ))}
-        </ul>
+        <RidgeLines className={styles.lines} />
+        <div>
+          <h1 className={styles.title}>Reach customers all over Nepal</h1>
+          <p className={styles.lede}>Email, SMS, WhatsApp, Telegram and Messenger campaigns from one dashboard</p>
+          <ul className={styles.promises}>
+            {promises.map(promise => (
+              <li key={promise}>
+                <i className='tabler-check' aria-hidden='true' />
+                {promise}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className={styles.showcase}>
+          <Showcase />
+        </div>
       </div>
       <PlanFinder />
     </section>

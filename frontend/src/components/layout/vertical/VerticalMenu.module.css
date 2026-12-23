@@ -1,0 +1,15 @@
+/* The scrollbar shows while the menu is in use, and rows fade out at the bottom when there are more */
+.scroller {
+  block-size: 100%;
+  padding-block-end: 1.5rem;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  mask-image: linear-gradient(to top, transparent, #000 1.75rem);
+
+  &:hover,
+  &:focus-within {
+    scrollbar-color: var(--mui-palette-divider) transparent;
+  }
+}

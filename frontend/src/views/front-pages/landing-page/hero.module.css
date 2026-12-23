@@ -1,76 +1,107 @@
-/* The banner, with the price finder laid across its lower half */
+/* The banner, with the price finder laid across its lower edge */
 .hero {
   @media (min-width: 600px) {
     max-inline-size: calc(80rem + 2 * var(--gutter));
     margin-inline: auto;
-    padding-block-start: 1.5rem;
+    padding-block-start: 1.25rem;
     padding-inline: var(--gutter);
   }
 }
 
 .banner {
+  --overlap: 7.5rem;
+
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-block: 2rem 9.5rem;
-  padding-inline: 1rem;
-  background-color: #1a56e8;
+  padding-block: 2.25rem calc(var(--overlap) + 3.5rem);
+  padding-inline: 1.25rem;
+  background: linear-gradient(165deg, #1a56e8, #1442c2 48%, #0a2784);
   color: #fff;
-  text-align: center;
 
   @media (min-width: 600px) {
-    border-radius: 16px;
+    padding-inline: 2.5rem;
+    border-radius: 24px;
   }
 
   @media (min-width: 900px) {
-    padding-block: 3.25rem 14.5rem;
+    --overlap: 5.5rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: 2.5rem;
+    padding-block: 3rem calc(var(--overlap) + 2.25rem);
+    padding-inline: 3rem;
   }
 
-  /* Blue sky for the words, clearing to show the mountains at the right */
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    background: linear-gradient(#1a56e8 10%, rgb(26 86 232 / 94%) 60%, rgb(26 86 232 / 35%));
-
-    @media (min-width: 900px) {
-      background:
-        radial-gradient(circle at 0 100%, rgb(110 165 255 / 55%), transparent 42%),
-        linear-gradient(90deg, #1a56e8 64%, rgb(26 86 232 / 88%) 84%, rgb(26 86 232 / 10%) 97%),
-        linear-gradient(rgb(26 86 232 / 72%), rgb(26 86 232 / 12%) 45%);
-    }
+  @media (min-width: 1200px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
   }
 }
 
-.scene {
+:global([data-dark]) .banner {
+  background: linear-gradient(165deg, #1f3a9c, #17276a 48%, #0c1540);
+}
+
+.lines {
   position: absolute;
   inset: 0;
-  z-index: -2;
-  object-position: 78% 60%;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 66% 55%;
+  opacity: 0.45;
+  mask-image: linear-gradient(transparent 30%, #000 60%);
 
   @media (min-width: 900px) {
-    inset-inline: 38% -12%;
-    object-position: 50% 62%;
+    object-position: 50% 30%;
+    opacity: 0.6;
+    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.12) 20%, #000 48%);
+  }
+}
+
+/* The report on its own until there is room for the messages: see Showcase */
+.showcase {
+  display: none;
+
+  @media (min-width: 900px) {
+    display: flex;
+    container-type: inline-size;
+  }
+
+  @media (min-width: 1200px) {
+    container-type: normal;
+  }
+
+  @media (max-height: 640px) {
+    display: none;
   }
 }
 
 .title {
+  max-inline-size: 9.5em;
   margin: 0;
   color: #fff;
   font-family: var(--nf-font-display), sans-serif;
-  font-size: clamp(1.75rem, 1rem + 3.2vw, 2.75rem);
+  font-size: clamp(2.25rem, 1.25rem + 2.8vw, 3.75rem);
   font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
   text-wrap: balance;
+
+  /* Two lines beside the messages */
+  @media (min-width: 1200px) and (max-width: 1599px) {
+    font-size: 3.125rem;
+  }
 }
 
 .lede {
-  margin-block: 0.625rem 0;
-  margin-inline: auto;
-  max-inline-size: 40rem;
-  font-size: clamp(0.9375rem, 0.85rem + 0.4vw, 1.0625rem);
+  margin-block: 1rem 0;
+  margin-inline: 0;
+  max-inline-size: 26rem;
+  font-size: clamp(1rem, 0.9rem + 0.4vw, 1.125rem);
   line-height: 1.5;
   text-wrap: balance;
 }
@@ -78,39 +109,27 @@
 .promises {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.375rem 2rem;
-  margin-block: 1rem 0;
+  gap: 0.375rem 1.25rem;
+  margin-block: 1.25rem 0;
   margin-inline: 0;
   padding: 0;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   list-style: none;
 
-  @media (max-width: 599px) {
-    gap: 0.375rem 1rem;
-    font-size: 0.8125rem;
+  @media (min-width: 900px) {
+    flex-direction: column;
+    gap: 0.5rem;
   }
 
   li {
-    position: relative;
     display: flex;
     align-items: center;
     gap: 0.5rem;
   }
 
-  @media (min-width: 600px) {
-    li + li::before {
-      content: '';
-      position: absolute;
-      inset-block: 0.25rem;
-      inset-inline-start: -1rem;
-      border-inline-start: 1px solid rgb(255 255 255 / 55%);
-    }
-  }
-
   i {
-    color: #ffc83d;
+    color: #8ce0ab;
     font-size: 1.25rem;
   }
 }
@@ -118,17 +137,18 @@
 /* Price finder */
 .finder {
   position: relative;
-  margin-block-start: -8.25rem;
+  margin-block-start: -7.5rem;
   margin-inline: 0.75rem;
   padding: 0.75rem;
-  border-radius: 16px;
+  border-radius: 20px;
   background-color: var(--nf-raised);
   box-shadow:
-    0 0 4px rgb(15 26 51 / 14%),
-    0 10px 36px rgb(15 26 51 / 14%);
+    0 0 0 1px rgb(11 31 75 / 6%),
+    0 2px 6px rgb(11 31 75 / 8%),
+    0 24px 48px -16px rgb(11 31 75 / 28%);
 
   @media (min-width: 900px) {
-    margin-block-start: -12.5rem;
+    margin-block-start: -5.5rem;
     margin-inline: 2rem;
     padding-block: 1.25rem 0;
     padding-inline: 1.5rem;

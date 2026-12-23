@@ -11,8 +11,9 @@ import schools from '@assets/images/landing/scenes/schools.webp'
 import shops from '@assets/images/landing/scenes/shops.webp'
 import trading from '@assets/images/landing/scenes/trading.webp'
 import travel from '@assets/images/landing/scenes/travel.webp'
-import wallpaperAvif from '@assets/images/landing/hero-day-phone.avif'
-import wallpaperWebp from '@assets/images/landing/hero-day-phone.webp'
+
+// Component Imports
+import RidgeLines from '@components/layout/shared/RidgeLines'
 
 // Data Imports
 import { businesses } from '@/data/landingIdeas'
@@ -69,10 +70,7 @@ const Ideas = () => {
         />
 
         <div className={styles.phone} role='group' aria-label='How it looks on a customer’s phone'>
-          <picture className={styles.wallpaper}>
-            <source type='image/avif' srcSet={wallpaperAvif.src} />
-            <img src={wallpaperWebp.src} alt='' loading='lazy' decoding='async' />
-          </picture>
+          <RidgeLines className={styles.wallpaper} />
           <p className={styles.clock} aria-hidden='true'>
             <span>Friday</span>
             10:24

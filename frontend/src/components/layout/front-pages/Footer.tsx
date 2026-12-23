@@ -4,6 +4,7 @@ import classnames from 'classnames'
 // Component Imports
 import Link from '@components/Link'
 import Logo from '@components/layout/shared/Logo'
+import RidgeLines from '@components/layout/shared/RidgeLines'
 
 // Util Imports
 import { frontLayoutClasses } from '@layouts/utils/layoutClasses'
@@ -52,6 +53,7 @@ const columns: { heading: string; links: FooterLink[] }[] = [
 const Footer = () => {
   return (
     <footer className={classnames(frontLayoutClasses.footer, styles.footer)}>
+      <RidgeLines className={styles.footerLines} />
       <div className={frontCommonStyles.layoutSpacing}>
         <div className={styles.footerGrid}>
           <div className={styles.footerBrand}>

@@ -7,6 +7,45 @@
   padding: 1.5rem;
 }
 
+/* The chart, with the same channels next to it over the time before */
+.beside {
+  display: grid;
+  gap: 1.5rem 2rem;
+
+  @container (min-width: 860px) {
+    --tall: 22rem;
+
+    grid-template-columns: minmax(0, 1fr) 17.5rem;
+
+    > :last-child {
+      padding-inline-start: 2rem;
+      border-inline-start: 1px solid var(--mui-palette-divider);
+    }
+  }
+}
+
+/* Home's chart, under the blue band that carries its figures */
+.hero {
+  overflow: hidden;
+  border-radius: 16px;
+
+  > :first-child {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .figures {
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 1.5rem 4rem;
+  }
+
+  .headline {
+    font-size: 3.25rem;
+    line-height: 1.1;
+  }
+}
+
 .panelTop {
   display: flex;
   flex-wrap: wrap;
@@ -142,7 +181,7 @@
 }
 
 .chart {
-  --plot-height: 15rem;
+  --plot-height: var(--tall, 15rem);
   --gutter: 2.75rem;
 
   position: relative;
@@ -439,7 +478,7 @@
     --gutter: 2.25rem;
   }
 
-  .ticks [data-second] em {
+  .ticks [data-skip='narrow'] em {
     display: none;
   }
 
@@ -532,14 +571,23 @@
   }
 }
 
-.share {
+.channels .trend {
   inline-size: 34%;
+  text-align: start;
+}
+
+.spark {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+  block-size: 1.625rem;
 
   span {
-    display: block;
-    block-size: 8px;
-    border-radius: 0 4px 4px 0;
-    min-inline-size: 3px;
+    flex: 1 1 0;
+    max-inline-size: 0.75rem;
+    min-block-size: 2px;
+    border-radius: 2px 2px 0 0;
+    background-color: var(--mui-palette-divider);
   }
 }
 
@@ -570,22 +618,51 @@
   }
 }
 
+/* Folded phones and very narrow windows */
+@container (max-width: 225px) {
+  .sideFigures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ticks [data-skip] em {
+    display: none;
+  }
+}
+
 @container (max-width: 760px) {
   .channels .contacts {
     display: none;
   }
 
-  .share {
+  .channels .trend {
     inline-size: 26%;
   }
 }
 
 @container (max-width: 540px) {
   .channels {
-    .share,
-    .versus {
+    .trend {
       display: none;
     }
+  }
+}
+
+@container (max-width: 310px) {
+  .channels {
+    th,
+    td {
+      padding-inline: 0.375rem;
+    }
+
+    tbody th a {
+      gap: 0.5rem;
+    }
+  }
+}
+
+@container (max-width: 250px) {
+  .channels .reached {
+    display: none;
   }
 }
 
@@ -597,6 +674,10 @@
 
   .headline {
     font-size: 2.125rem;
+  }
+
+  .hero .headline {
+    font-size: 2.75rem;
   }
 
   .ranges {
@@ -700,6 +781,13 @@
   span {
     font-size: 0.875rem;
     color: var(--mui-palette-text-secondary);
+  }
+}
+
+@media (max-width: 309px) {
+  .ranges {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 }
 

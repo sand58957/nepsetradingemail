@@ -9,7 +9,7 @@
 }
 
 .header {
-  h1 {
+  :is(h1, h3) {
     font-size: 1.625rem;
     font-weight: 700;
     line-height: 1.25;
@@ -154,7 +154,7 @@
 }
 
 @media (max-width: 599px) {
-  .header h1 {
+  .header :is(h1, h3) {
     font-size: 1.375rem;
   }
 
@@ -201,6 +201,11 @@
 }
 
 /* ---------- Panels ---------- */
+
+.panel {
+  block-size: 100%;
+  border-radius: 16px;
+}
 
 .panelHead {
   display: flex;

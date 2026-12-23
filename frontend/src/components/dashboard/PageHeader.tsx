@@ -24,28 +24,36 @@ type Props = {
   /** The page above this one */
   back?: { label: string; href: string }
   actions?: ReactNode
+
+  /** Inside another page, which has the h1 */
+  embedded?: boolean
 }
 
-const PageHeader = ({ title, description, channel, status, back, actions }: Props) => (
-  <header className={styles.header}>
-    <div>
-      {back && (
-        <Link href={back.href} className={styles.back}>
-          <i className='tabler-chevron-left' aria-hidden='true' />
-          {back.label}
-        </Link>
-      )}
-      <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
-        <h1>
-          {channel && <i className={getChannel(channel).icon} aria-hidden='true' />}
-          {title}
-        </h1>
-        {status}
+const PageHeader = ({ title, description, channel, status, back, actions, embedded }: Props) => {
+  // Vars
+  const Title = embedded ? 'h3' : 'h1'
+
+  return (
+    <header className={styles.header}>
+      <div>
+        {back && (
+          <Link href={back.href} className={styles.back}>
+            <i className='tabler-chevron-left' aria-hidden='true' />
+            {back.label}
+          </Link>
+        )}
+        <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
+          <Title>
+            {channel && <i className={getChannel(channel).icon} aria-hidden='true' />}
+            {title}
+          </Title>
+          {status}
+        </div>
+        {description && <div className={styles.headerNote}>{description}</div>}
       </div>
-      {description && <div className={styles.headerNote}>{description}</div>}
-    </div>
-    {actions && <div className={styles.headerActions}>{actions}</div>}
-  </header>
-)
+      {actions && <div className={styles.headerActions}>{actions}</div>}
+    </header>
+  )
+}
 
 export default PageHeader

@@ -17,7 +17,13 @@ const ScrollToTopStyled = styled('div')(({ theme }) => ({
   zIndex: 'var(--mui-zIndex-fab)',
   position: 'fixed',
   insetInlineEnd: theme.spacing(10),
-  insetBlockEnd: theme.spacing(14)
+  insetBlockEnd: theme.spacing(14),
+
+  // Clear of the bar at the bottom of a phone
+  [theme.breakpoints.down('sm')]: {
+    insetInlineEnd: theme.spacing(4),
+    insetBlockEnd: theme.spacing(26)
+  }
 }))
 
 const ScrollToTop = (props: ScrollToTopProps) => {

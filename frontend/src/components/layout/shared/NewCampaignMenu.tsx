@@ -29,15 +29,14 @@ const NewCampaignMenu = () => {
       <Button
         id='new-campaign-button'
         variant='tonal'
-        aria-label='New campaign'
         aria-haspopup='menu'
         aria-expanded={Boolean(anchorEl)}
         aria-controls={anchorEl ? 'new-campaign-menu' : undefined}
         onClick={(event: MouseEvent<HTMLElement>) => setAnchorEl(event.currentTarget)}
-        className='max-sm:min-is-0 max-sm:pli-3'
+        className='max-sm:hidden'
       >
         <i className='tabler-plus text-xl' />
-        <span className='max-sm:hidden mis-1.5'>New campaign</span>
+        <span className='mis-1.5'>New campaign</span>
       </Button>
       <Menu
         id='new-campaign-menu'

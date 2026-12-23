@@ -15,6 +15,7 @@ import IconButton from '@mui/material/IconButton'
 // Component Imports
 import ActivityPanel from './ActivityPanel'
 import LoadError from './LoadError'
+import PageBand from './PageBand'
 import PageHeader from './PageHeader'
 import RecentCampaigns from './RecentCampaigns'
 import SetupGuide from './SetupGuide'
@@ -128,26 +129,27 @@ const ChannelOverview = ({ channel: id, load, loadCredits }: Props) => {
 
   return (
     <div className='flex flex-col gap-6'>
-      <PageHeader
-        channel={id}
-        title={channel.name}
-        description={descriptions[id]}
-        actions={
-          <>
-            {extraActions}
-            <Button component={Link} href={`/${locale}${channel.createHref}`} variant='contained'>
-              New campaign
-            </Button>
-          </>
-        }
-      />
+      <PageBand>
+        <PageHeader
+          channel={id}
+          title={channel.name}
+          description={descriptions[id]}
+          actions={
+            <>
+              {extraActions}
+              <Button component={Link} href={`/${locale}${channel.createHref}`} variant='contained'>
+                New campaign
+              </Button>
+            </>
+          }
+        />
+        <StatStrip
+          loading={loading}
+          stats={[firstStat[id], contactsStat, sentStat, deliveredStat, lastStat[id]].filter(stat => !!stat)}
+        />
+      </PageBand>
 
       {failed && <LoadError onRetry={reload} />}
-
-      <StatStrip
-        loading={loading}
-        stats={[firstStat[id], contactsStat, sentStat, deliveredStat, lastStat[id]].filter(stat => !!stat)}
-      />
 
       {/* Someone who has sent a campaign is set up */}
       {stats && guide && !messages?.total_sent && (

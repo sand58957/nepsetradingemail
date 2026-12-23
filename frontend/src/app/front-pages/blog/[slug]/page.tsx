@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // search results show. The brand is added only when the title still fits.
   const title = withBrand(post.meta_title || post.title, 'Nepal Fillings Blog')
   const description = post.meta_description || post.excerpt
-  const imageUrl = post.featured_image_url || `${BASE_URL}/images/front-pages/landing-page/hero-dashboard-dark.png`
+  const imageUrl = post.featured_image_url || `${BASE_URL}/images/share.jpg`
 
   const keywords: string[] = []
 

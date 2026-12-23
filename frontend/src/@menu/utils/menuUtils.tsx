@@ -152,7 +152,8 @@ export const mapHorizontalToVerticalMenu = (children: ReactNode): ReactNode => {
 export const renderMenuIcon = (params: RenderMenuIconParams) => {
   const { icon, level, active, disabled, styles, renderExpandedMenuItemIcon, isBreakpointReached } = params
 
-  if (icon && (level === 0 || (!isBreakpointReached && level && level > 0))) {
+  // On small screens a menu can swap the icons of its inner rows for one of its own. Without one they keep theirs.
+  if (icon && (level === 0 || !isBreakpointReached || !renderExpandedMenuItemIcon)) {
     return (
       <StyledMenuIcon className={menuClasses.icon} rootStyles={styles}>
         {icon}

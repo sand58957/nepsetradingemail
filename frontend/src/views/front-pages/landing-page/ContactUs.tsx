@@ -2,7 +2,8 @@
 import { useSectionInView } from '@/hooks/useSectionInView'
 
 // Styles Imports
-import styles from './home.module.css'
+import homeStyles from './home.module.css'
+import styles from './help.module.css'
 
 const phones = [
   { label: '+977-9802348957', tel: '+9779802348957' },
@@ -20,9 +21,9 @@ const ContactUs = () => {
   const ref = useSectionInView<HTMLElement>()
 
   return (
-    <section id='contact-us' ref={ref} className={styles.section}>
-      <h2 className={styles.heading}>Talk to us</h2>
-      <p className={styles.lede}>Upgrade your plan, buy API credits, or get help setting up a channel.</p>
+    <section id='contact-us' ref={ref} className={homeStyles.section}>
+      <h2 className={homeStyles.heading}>Talk to us</h2>
+      <p className={homeStyles.lede}>Upgrade your plan, buy API credits, or get help setting up a channel.</p>
       {/* No message form: the old one posted nowhere, so every enquiry was lost
           while looking sent. Add one only when it reaches an inbox someone reads. */}
       <div className={styles.contact}>

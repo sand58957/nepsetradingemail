@@ -60,17 +60,30 @@ func newActivityPeriod(key string, now time.Time) (activityPeriod, bool) {
 	return p, true
 }
 
-// column is the index of the column a day falls in, or -1 outside the period.
-func (p activityPeriod) column(day time.Time) int {
-	if !day.Before(p.end) {
+// column is the index of the column a time falls in, or -1 outside the period.
+func (p activityPeriod) column(at time.Time) int {
+	if !at.Before(p.end) {
 		return -1
 	}
 
-	return sort.Search(len(p.columns), func(i int) bool { return p.columns[i].After(day) }) - 1
+	return sort.Search(len(p.columns), func(i int) bool { return p.columns[i].After(at) }) - 1
 }
 
-func (p activityPeriod) isPrevious(day time.Time) bool {
-	return !day.Before(p.previousStart) && day.Before(p.previousEnd)
+func (p activityPeriod) isPrevious(at time.Time) bool {
+	return !at.Before(p.previousStart) && at.Before(p.previousEnd)
+}
+
+// weekHours counts messages by weekday, from Sunday, and hour of the day in Nepal.
+type weekHours [7][24]int
+
+func (w *weekHours) add(at time.Time, count int) { w[at.Weekday()][at.Hour()] += count }
+
+// messageCounts is what became of the messages that went out in the same hour.
+type messageCounts struct {
+	Sent      int `db:"sent"`
+	Delivered int `db:"delivered"` // read ones included
+	Read      int `db:"read"`
+	Failed    int `db:"failed"`
 }
 
 type channelActivity struct {
@@ -82,28 +95,73 @@ type channelActivity struct {
 	// Within the period
 	Sent         int   `json:"sent"`
 	Delivered    *int  `json:"delivered"` // null when the channel has no delivery reports
+	Read         *int  `json:"read"`      // null when the channel has no read reports
 	Failed       int   `json:"failed"`
 	PreviousSent int   `json:"previous_sent"`
 	Series       []int `json:"series"` // sent, per column
 
+	// The same for what arrived and what was opened, null like their totals
+	PreviousDelivered int   `json:"previous_delivered"`
+	PreviousRead      int   `json:"previous_read"`
+	DeliveredSeries   []int `json:"delivered_series"`
+	ReadSeries        []int `json:"read_series"`
+
+	// How many of today's contacts there were at the end of each column. Null
+	// for email, whose subscribers are not ours to count by day.
+	ContactSeries []int `json:"contact_series"`
+
 	// Its numbers couldn't be read, so they are missing, not zero
 	Unavailable bool `json:"unavailable,omitempty"`
+
+	sentHours, readHours weekHours
 }
 
-// add counts one day's messages where they belong.
-func (a *channelActivity) add(p activityPeriod, day time.Time, sent, delivered, failed int) {
-	if i := p.column(day); i >= 0 {
-		a.Series[i] += sent
-		a.Sent += sent
-		a.Failed += failed
+// newChannelActivity prepares the lists the channel can fill.
+func newChannelActivity(id string, p activityPeriod, hasDelivery, hasRead bool) *channelActivity {
+	a := &channelActivity{ID: id, Series: make([]int, len(p.columns))}
+
+	if hasDelivery {
+		a.Delivered, a.DeliveredSeries = new(int), make([]int, len(p.columns))
+	}
+	if hasRead {
+		a.Read, a.ReadSeries = new(int), make([]int, len(p.columns))
+	}
+
+	return a
+}
+
+// add counts the messages of one hour where they belong.
+func (a *channelActivity) add(p activityPeriod, at time.Time, n messageCounts) {
+	if i := p.column(at); i >= 0 {
+		a.Series[i] += n.Sent
+		a.Sent += n.Sent
+		a.Failed += n.Failed
+		a.sentHours.add(at, n.Sent)
 
 		if a.Delivered != nil {
-			*a.Delivered += delivered
+			a.DeliveredSeries[i] += n.Delivered
+			*a.Delivered += n.Delivered
+		}
+		if a.Read != nil {
+			a.ReadSeries[i] += n.Read
+			*a.Read += n.Read
 		}
 	}
 
-	if p.isPrevious(day) {
-		a.PreviousSent += sent
+	if p.isPrevious(at) {
+		a.PreviousSent += n.Sent
+		a.PreviousDelivered += n.Delivered
+		a.PreviousRead += n.Read
+	}
+}
+
+// addContacts counts contacts that were added on one day. Those from before the
+// period are there from its first column on.
+func (a *channelActivity) addContacts(p activityPeriod, day time.Time, count int) {
+	a.Contacts += count
+
+	for i := max(p.column(day), 0); i < len(a.ContactSeries); i++ {
+		a.ContactSeries[i] += count
 	}
 }
 
@@ -122,12 +180,15 @@ type activityCampaign struct {
 
 // activityChannels maps the channels that keep a row per message to the start
 // of their table names.
-var activityChannels = []struct{ id, tables string }{
-	{"sms", "sms"},
-	{"whatsapp", "wa"},
-	{"telegram", "telegram"},
-	{"messenger", "messenger"},
-	{"phone-sms", "phone_sms"},
+var activityChannels = []struct {
+	id, tables string
+	hasRead    bool // tells when a message was opened
+}{
+	{"sms", "sms", false},
+	{"whatsapp", "wa", true},
+	{"telegram", "telegram", false},
+	{"messenger", "messenger", false},
+	{"phone-sms", "phone_sms", false},
 }
 
 const (
@@ -169,12 +230,12 @@ func (h *DashboardHandler) GetActivity(c echo.Context) error {
 		listErr  error
 	)
 
-	start := func(id string, load func(*channelActivity) error) {
+	start := func(a *channelActivity, load func(*channelActivity) error) {
+		id := a.ID
 		if only != "" && only != id {
 			return
 		}
 
-		a := &channelActivity{ID: id, Series: make([]int, len(period.columns))}
 		channels = append(channels, a)
 
 		wg.Add(1)
@@ -189,14 +250,16 @@ func (h *DashboardHandler) GetActivity(c echo.Context) error {
 	}
 
 	if withEmail {
-		start("email", func(a *channelActivity) (err error) {
+		start(newChannelActivity("email", period, false, false), func(a *channelActivity) (err error) {
 			emails, err = h.emailActivity(period, a)
 			return err
 		})
 	}
 
 	for _, ch := range activityChannels {
-		start(ch.id, func(a *channelActivity) error { return h.messageActivity(ch.tables, accountID, period, a) })
+		start(newChannelActivity(ch.id, period, true, ch.hasRead), func(a *channelActivity) error {
+			return h.messageActivity(ch.tables, accountID, period, a)
+		})
 	}
 
 	if len(channels) == 0 {
@@ -229,28 +292,50 @@ func (h *DashboardHandler) GetActivity(c echo.Context) error {
 		recent, waiting = mergeEmailCampaigns(recent, waiting, emails)
 	}
 
+	var sentHours, readHours weekHours
+	for _, a := range channels {
+		for day := range sentHours {
+			for hour := range sentHours[day] {
+				sentHours[day][hour] += a.sentHours[day][hour]
+				readHours[day][hour] += a.readHours[day][hour]
+			}
+		}
+	}
+
 	columns := make([]string, len(period.columns))
 	for i, day := range period.columns {
 		columns[i] = day.Format(time.DateOnly)
 	}
 
 	return response.Success(c, map[string]interface{}{
-		"range":    key,
-		"unit":     period.unit,
-		"columns":  columns,
-		"channels": channels,
-		"recent":   recent,
-		"waiting":  waiting,
+		"range":      key,
+		"unit":       period.unit,
+		"columns":    columns,
+		"channels":   channels,
+		"sent_hours": sentHours,
+		"read_hours": readHours,
+		"recent":     recent,
+		"waiting":    waiting,
 	})
 }
 
-// messageActivity counts the messages of one channel by the day they went out,
+// messageActivity counts the messages of one channel by the hour they went out,
 // or failed to. The table name comes from activityChannels, never from a request.
 func (h *DashboardHandler) messageActivity(tables string, accountID int, p activityPeriod, a *channelActivity) error {
-	a.Delivered = new(int)
+	a.ContactSeries = make([]int, len(p.columns))
 
-	if err := h.db.Get(&a.Contacts, fmt.Sprintf(`SELECT COUNT(*) FROM %s_contacts WHERE account_id = $1`, tables), accountID); err != nil {
+	var added []struct {
+		Day   time.Time `db:"day"`
+		Count int       `db:"count"`
+	}
+	if err := h.db.Select(&added, fmt.Sprintf(`
+		SELECT (created_at AT TIME ZONE 'Asia/Kathmandu')::date AS day, COUNT(*) AS count
+		FROM %s_contacts WHERE account_id = $1 GROUP BY 1`, tables), accountID); err != nil {
 		return err
+	}
+
+	for _, d := range added {
+		a.addContacts(p, inNepal(d.Day), d.Count)
 	}
 
 	var totals struct {
@@ -267,16 +352,15 @@ func (h *DashboardHandler) messageActivity(tables string, accountID int, p activ
 
 	// A message counts as sent under the same rule as the campaign counters:
 	// handed over, and not failed since.
-	var days []struct {
-		Day       time.Time `db:"day"`
-		Sent      int       `db:"sent"`
-		Delivered int       `db:"delivered"`
-		Failed    int       `db:"failed"`
+	var hours []struct {
+		At time.Time `db:"at"`
+		messageCounts
 	}
-	if err := h.db.Select(&days, fmt.Sprintf(`
-		SELECT (COALESCE(m.submitted_at, m.failed_at) AT TIME ZONE 'Asia/Kathmandu')::date AS day,
+	if err := h.db.Select(&hours, fmt.Sprintf(`
+		SELECT date_trunc('hour', COALESCE(m.submitted_at, m.failed_at) AT TIME ZONE 'Asia/Kathmandu') AS at,
 		       COUNT(*) FILTER (WHERE m.status <> 'failed') AS sent,
 		       COUNT(*) FILTER (WHERE m.status IN ('delivered', 'read')) AS delivered,
+		       COUNT(*) FILTER (WHERE m.status = 'read') AS read,
 		       COUNT(*) FILTER (WHERE m.status = 'failed') AS failed
 		FROM %[1]s_campaign_messages m
 		JOIN %[1]s_campaigns c ON c.id = m.campaign_id
@@ -285,12 +369,38 @@ func (h *DashboardHandler) messageActivity(tables string, accountID int, p activ
 		return err
 	}
 
-	for _, d := range days {
-		day := time.Date(d.Day.Year(), d.Day.Month(), d.Day.Day(), 0, 0, 0, 0, nepalZone)
-		a.add(p, day, d.Sent, d.Delivered, d.Failed)
+	for _, d := range hours {
+		a.add(p, inNepal(d.At), d.messageCounts)
+	}
+
+	if a.Read == nil {
+		return nil
+	}
+
+	var opened []struct {
+		At    time.Time `db:"at"`
+		Count int       `db:"count"`
+	}
+	if err := h.db.Select(&opened, fmt.Sprintf(`
+		SELECT date_trunc('hour', m.read_at AT TIME ZONE 'Asia/Kathmandu') AS at, COUNT(*) AS count
+		FROM %[1]s_campaign_messages m
+		JOIN %[1]s_campaigns c ON c.id = m.campaign_id
+		WHERE c.account_id = $1 AND m.read_at >= $2 AND m.read_at < $3
+		GROUP BY 1`, tables), accountID, p.columns[0], p.end); err != nil {
+		return err
+	}
+
+	for _, d := range opened {
+		a.readHours.add(inNepal(d.At), d.Count)
 	}
 
 	return nil
+}
+
+// inNepal puts back the zone of a day or hour the database worked out in Nepal
+// time, which arrives without one.
+func inNepal(t time.Time) time.Time {
+	return time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), 0, 0, 0, nepalZone)
 }
 
 // emailActivity reads the email campaigns. Listmonk keeps one count per
@@ -348,7 +458,7 @@ func (h *DashboardHandler) emailActivity(p activityPeriod, a *channelActivity) (
 
 		if e.Sent > 0 {
 			a.EverSent = true
-			a.add(p, phoneSMSDayStart(date), e.Sent, 0, 0)
+			a.add(p, date.In(nepalZone), messageCounts{Sent: e.Sent})
 		}
 
 		campaigns = append(campaigns, activityCampaign{

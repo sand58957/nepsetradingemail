@@ -6,8 +6,9 @@ import Link from 'next/link'
 
 // Component Imports
 import Logo from '@components/layout/shared/Logo'
-import Scenery from '@components/layout/shared/Scenery'
+import RidgeLines from '@components/layout/shared/RidgeLines'
 import KeepTyped from './KeepTyped'
+import Showcase from './Showcase'
 
 // Style Imports
 import styles from './AuthLayout.module.css'
@@ -21,8 +22,12 @@ type Props = {
 const AuthLayout = ({ title, description, children }: Props) => (
   <div className={styles.root}>
     <div className={styles.side}>
-      <Scenery className={styles.scene} />
-      <p>Reach customers all over Nepal</p>
+      <RidgeLines className={styles.lines} />
+      <div className={styles.pitch}>
+        <p className={styles.headline}>Reach customers all over Nepal</p>
+        <p className={styles.lede}>Email, SMS, WhatsApp, Telegram and Messenger campaigns from one dashboard</p>
+      </div>
+      <Showcase />
     </div>
     <main className={styles.panel}>
       <Link href='/' className='self-start' aria-label='Nepal Fillings home page'>

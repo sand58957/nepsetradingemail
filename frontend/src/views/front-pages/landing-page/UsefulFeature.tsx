@@ -1,4 +1,5 @@
 // Component Imports
+import RidgeLines from '@components/layout/shared/RidgeLines'
 import DashboardPreview from './DashboardPreview'
 
 // Hook Imports
@@ -13,6 +14,7 @@ const UsefulFeature = () => {
 
   return (
     <section id='features' ref={ref} className={styles.band}>
+      <RidgeLines className={styles.bandLines} />
       <div className={styles.bandInner}>
         <div className={styles.bandText}>
           <h2>Your all-in-one marketing dashboard</h2>

@@ -7,10 +7,10 @@ export const BLOG_NAME = 'Nepal Fillings Blog'
 export type OgImage = { url: string; width?: number; height?: number; alt: string }
 
 export const DEFAULT_OG_IMAGE: OgImage = {
-  url: '/images/front-pages/landing-page/hero-og.jpg',
+  url: '/images/share.jpg',
   width: 1200,
   height: 630,
-  alt: 'Nepal Fillings campaign dashboard'
+  alt: 'Nepal Fillings: reach customers all over Nepal'
 }
 
 export type PageSeo = {

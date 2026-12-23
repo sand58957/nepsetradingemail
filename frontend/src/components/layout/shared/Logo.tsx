@@ -33,7 +33,7 @@ const LogoText = styled.span<LogoTextProps>`
   font-size: 1.375rem;
   line-height: 1.09091;
   font-weight: 700;
-  letter-spacing: 0.25px;
+  white-space: nowrap;
   transition: ${({ transitionDuration }) =>
     // Outside the dashboard there is no vertical nav, so no duration: "undefinedms" was
     // emitted into the CSS of every public page.
@@ -42,7 +42,7 @@ const LogoText = styled.span<LogoTextProps>`
   ${({ isHovered, isCollapsed, isBreakpointReached }) =>
     !isBreakpointReached && isCollapsed && !isHovered
       ? 'opacity: 0; margin-inline-start: 0;'
-      : 'opacity: 1; margin-inline-start: 12px;'}
+      : 'opacity: 1; margin-inline-start: 10px;'}
 `
 
 const Logo = ({ color }: { color?: CSSProperties['color'] }) => {
@@ -73,7 +73,7 @@ const Logo = ({ color }: { color?: CSSProperties['color'] }) => {
 
   return (
     <div className='flex items-center'>
-      <AppLogo className='text-2xl text-primary' />
+      <AppLogo className='text-[2rem] shrink-0' />
       <LogoText
         color={color}
         ref={logoTextRef}

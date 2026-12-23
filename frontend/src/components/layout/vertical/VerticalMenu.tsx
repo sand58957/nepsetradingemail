@@ -27,6 +27,7 @@ import StyledVerticalNavExpandIcon from '@menu/styles/vertical/StyledVerticalNav
 // Style Imports
 import menuItemStyles from '@core/styles/vertical/menuItemStyles'
 import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
+import styles from './VerticalMenu.module.css'
 
 type RenderExpandIconProps = {
   open?: boolean
@@ -85,11 +86,7 @@ const VerticalMenu = ({ onScroll, role }: Props) => {
   }
 
   return (
-    <div
-      className='bs-full overflow-y-auto overflow-x-hidden overscroll-contain'
-      style={{ scrollbarWidth: 'thin', scrollbarColor: 'var(--mui-palette-divider) transparent' }}
-      onScroll={onScroll}
-    >
+    <div className={styles.scroller} onScroll={onScroll}>
       <Menu
         aria-label='Main'
         popoutMenuOffset={{ mainAxis: 23 }}
@@ -108,7 +105,7 @@ const VerticalMenu = ({ onScroll, role }: Props) => {
               {channel.pages
                 .filter(page => !page.adminOnly || isAdmin)
                 .map(page => (
-                  <MenuItem key={page.href} {...linkTo(page.href)}>
+                  <MenuItem key={page.href} {...linkTo(page.href)} icon={<i className={page.icon} />}>
                     {page.label}
                   </MenuItem>
                 ))}
@@ -128,23 +125,44 @@ const VerticalMenu = ({ onScroll, role }: Props) => {
         {isAdmin && (
           <MenuSection label='Admin'>
             <SubMenu label='Blog' icon={<i className='tabler-article' />}>
-              <MenuItem {...linkTo('/blog')}>Overview</MenuItem>
-              <MenuItem {...linkTo('/blog/posts')}>Posts</MenuItem>
-              <MenuItem {...linkTo('/blog/categories')}>Categories</MenuItem>
-              <MenuItem {...linkTo('/blog/tags')}>Tags</MenuItem>
-              <MenuItem {...linkTo('/blog/authors')}>Authors</MenuItem>
-              <MenuItem {...linkTo('/blog/analytics')}>Analytics</MenuItem>
-              <MenuItem {...linkTo('/blog/settings')}>Settings</MenuItem>
+              <MenuItem {...linkTo('/blog')} icon={<i className='tabler-layout-dashboard' />}>
+                Overview
+              </MenuItem>
+              <MenuItem {...linkTo('/blog/posts')} icon={<i className='tabler-file-text' />}>
+                Posts
+              </MenuItem>
+              <MenuItem {...linkTo('/blog/categories')} icon={<i className='tabler-folders' />}>
+                Categories
+              </MenuItem>
+              <MenuItem {...linkTo('/blog/tags')} icon={<i className='tabler-tags' />}>
+                Tags
+              </MenuItem>
+              <MenuItem {...linkTo('/blog/authors')} icon={<i className='tabler-user-edit' />}>
+                Authors
+              </MenuItem>
+              <MenuItem {...linkTo('/blog/analytics')} icon={<i className='tabler-chart-bar' />}>
+                Analytics
+              </MenuItem>
+              <MenuItem {...linkTo('/blog/settings')} icon={<i className='tabler-settings' />}>
+                Settings
+              </MenuItem>
             </SubMenu>
             {isSuperAdmin && (
               <SubMenu label='System' icon={<i className='tabler-server-cog' />}>
-                <MenuItem {...linkTo('/admin/users')}>Users</MenuItem>
-                <MenuItem {...linkTo('/admin/credits')}>API credits</MenuItem>
-                <MenuItem {...linkTo('/admin/settings')}>System settings</MenuItem>
+                <MenuItem {...linkTo('/admin/users')} icon={<i className='tabler-users' />}>
+                  Users
+                </MenuItem>
+                <MenuItem {...linkTo('/admin/credits')} icon={<i className='tabler-coin' />}>
+                  API credits
+                </MenuItem>
+                <MenuItem {...linkTo('/admin/settings')} icon={<i className='tabler-settings' />}>
+                  System settings
+                </MenuItem>
                 <MenuItem
                   href='https://errors.nepalfillings.com'
                   target='_blank'
                   rel='noopener noreferrer'
+                  icon={<i className='tabler-bug' />}
                   suffix={<i className='tabler-external-link text-base' />}
                 >
                   Error monitoring

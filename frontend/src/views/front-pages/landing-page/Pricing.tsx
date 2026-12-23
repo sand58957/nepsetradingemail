@@ -10,6 +10,9 @@ import Slider from '@mui/material/Slider'
 // Third-party Imports
 import classnames from 'classnames'
 
+// Component Imports
+import RidgeLines from '@components/layout/shared/RidgeLines'
+
 // Hook Imports
 import { useSectionInView } from '@/hooks/useSectionInView'
 
@@ -144,6 +147,13 @@ const PricingPlan = ({ pageTitle }: { pageTitle?: string }) => {
             valueLabelDisplay='off'
             sx={{
               color: 'var(--nf-action)',
+              blockSize: 8,
+              '& .MuiSlider-thumb': {
+                inlineSize: 26,
+                blockSize: 26,
+                border: '6px solid var(--nf-action)',
+                backgroundColor: '#fff'
+              },
               '& .MuiSlider-rail': { backgroundColor: 'var(--nf-line-strong)', opacity: 1 }
             }}
           />
@@ -167,6 +177,7 @@ const PricingPlan = ({ pageTitle }: { pageTitle?: string }) => {
 
           return (
             <article key={plan.title} className={classnames(styles.plan, { [styles.planHighlight]: plan.highlight })}>
+              {plan.highlight && <RidgeLines className={styles.planLines} />}
               <h3 className={styles.planName}>
                 {plan.title}
                 {plan.badge && <span className={styles.planBadge}>{plan.badge}</span>}

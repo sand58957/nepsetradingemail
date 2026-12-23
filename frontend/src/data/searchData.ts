@@ -11,22 +11,6 @@ type SearchData = {
   shortcut?: string
 }
 
-const pageIcons: Record<string, string> = {
-  Overview: 'tabler-chart-pie-2',
-  Campaigns: 'tabler-send',
-  Contacts: 'tabler-address-book',
-  Subscribers: 'tabler-users',
-  Groups: 'tabler-users-group',
-  Lists: 'tabler-list',
-  Templates: 'tabler-template',
-  'Template library': 'tabler-template',
-  Automations: 'tabler-robot',
-  Media: 'tabler-photo',
-  Inbox: 'tabler-inbox',
-  Analytics: 'tabler-chart-bar',
-  Settings: 'tabler-settings'
-}
-
 // Every page a customer can open, taken from the same list as the sidebar.
 // Admin-only pages are left out: they are one click away in an admin's own menu.
 const data: SearchData[] = [
@@ -44,7 +28,7 @@ const data: SearchData[] = [
         id: page.href,
         name: `${channel.name} ${page.label.toLowerCase()}`,
         url: page.href,
-        icon: pageIcons[page.label] ?? 'tabler-file',
+        icon: page.icon,
         section: channel.name
       }))
   ]),

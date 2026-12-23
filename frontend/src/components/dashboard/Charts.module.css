@@ -1,0 +1,619 @@
+/* The smaller charts of the dashboard. Each one reacts to the width of its own card. */
+
+.rowBox {
+  container-type: inline-size;
+}
+
+/* One, two or three in a row. A third one that would stand alone gets the whole row. */
+.row {
+  display: grid;
+  gap: 1.5rem;
+
+  @container (min-width: 37.5rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    > :last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @container (min-width: 55rem) {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+
+    > :last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+  }
+}
+
+.card {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 0.25rem;
+  block-size: 100%;
+  min-inline-size: 0;
+
+  &:not([data-plain]) {
+    padding: 1.5rem;
+    border-radius: 16px;
+  }
+
+  &[data-plain] {
+    grid-template-rows: auto auto auto 1fr;
+
+    .headline {
+      font-size: 1.25rem;
+    }
+
+    .body {
+      align-self: start;
+    }
+  }
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2rem;
+
+  h2 {
+    flex: 1 1 auto;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--mui-palette-text-secondary);
+  }
+}
+
+.toggle {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  margin-inline-end: -0.375rem;
+  border-radius: 8px;
+  background: none;
+  color: var(--mui-palette-text-secondary);
+  font-size: 1.125rem;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--mui-palette-action-hover);
+    color: var(--mui-palette-primary-main);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mui-palette-primary-main);
+  }
+}
+
+.headline {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--mui-palette-text-primary);
+  text-wrap: balance;
+}
+
+.note {
+  margin-block-start: 0.125rem;
+  font-size: 0.875rem;
+  color: var(--mui-palette-text-secondary);
+}
+
+.body {
+  container-type: inline-size;
+  align-self: end;
+  margin-block-start: 1.25rem;
+  transition: opacity 0.2s;
+
+  &[data-busy] {
+    opacity: 0.55;
+  }
+}
+
+/* The blue one, with the mountains of the page's top behind its line */
+.card[data-blue] {
+  --mui-palette-text-primary: #fff;
+  --mui-palette-text-secondary: rgb(255 255 255 / 0.88);
+  --mui-palette-text-disabled: rgb(255 255 255 / 0.6);
+  --mui-palette-divider: rgb(255 255 255 / 0.2);
+  --mui-palette-background-paper: #1442c2;
+  --mui-palette-primary-main: #fff;
+  --mui-palette-action-hover: rgb(255 255 255 / 0.14);
+  --mui-palette-customColors-tableHeaderBg: #1240b4;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: transparent;
+  background: linear-gradient(140deg, #1a56e8, #1442c2 55%, #0f35a4);
+  color: #fff;
+
+  :global(.MuiSkeleton-root) {
+    background-color: rgb(255 255 255 / 0.2);
+  }
+}
+
+:global([data-dark]) .card[data-blue] {
+  --mui-palette-background-paper: #17276a;
+  --mui-palette-customColors-tableHeaderBg: #14215e;
+
+  background: linear-gradient(140deg, #1d3388, #17276a 55%, #111d50);
+}
+
+.lines {
+  /* The highest peak, between the number and the button */
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: -1;
+  inline-size: 16rem;
+  block-size: 9.5rem;
+  object-fit: none;
+  object-position: -962px -138px;
+  opacity: 0.45;
+  mask-image: linear-gradient(90deg, transparent 15%, #000 50%), linear-gradient(0deg, transparent, #000 70%);
+  mask-composite: intersect;
+}
+
+/* ---------- One value over time ---------- */
+
+.trend {
+  --gutter: 3.125rem;
+  --plot-height: 8rem;
+
+  position: relative;
+  padding-inline-start: var(--gutter);
+}
+
+.scale {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  block-size: var(--plot-height);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--mui-palette-text-secondary);
+
+  span {
+    position: absolute;
+    inset-inline-start: 0;
+    line-height: 1;
+    transform: translateY(50%);
+  }
+}
+
+.plot {
+  position: relative;
+  block-size: var(--plot-height);
+  touch-action: pan-y;
+
+  svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+}
+
+.line {
+  position: absolute;
+  inset-inline: 0;
+  block-size: 1px;
+  background-color: var(--mui-palette-divider);
+}
+
+.stroke {
+  fill: none;
+  stroke: var(--color);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.fade {
+  stop-color: var(--color);
+  stop-opacity: 0.24;
+
+  &:last-child {
+    stop-opacity: 0.02;
+  }
+}
+
+.dot {
+  position: absolute;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--color);
+  box-shadow: 0 0 0 2px var(--mui-palette-background-paper);
+  transform: translate(-50%, 50%);
+
+  &[data-active] {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+  }
+}
+
+.cross {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 1px;
+  background-color: var(--mui-palette-text-disabled);
+}
+
+.nothing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--mui-palette-text-secondary);
+}
+
+.ticks {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  white-space: nowrap;
+  color: var(--mui-palette-text-secondary);
+
+  span:nth-child(2) {
+    position: absolute;
+    transform: translateX(-50%);
+  }
+}
+
+.tip,
+.cellTip {
+  position: absolute;
+  z-index: 1;
+  inline-size: 11rem;
+  padding-block: 0.5rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--mui-palette-divider);
+  border-radius: 8px;
+  background-color: var(--mui-palette-background-paper);
+  box-shadow: 0 8px 24px -8px rgb(11 31 75 / 0.28);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--mui-palette-text-secondary);
+  pointer-events: none;
+
+  strong {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--mui-palette-text-primary);
+  }
+}
+
+/* Above the line, so it never covers it, and always inside the card */
+.tip {
+  inset-block-end: calc(100% + 0.25rem);
+  inset-inline-start: clamp(0px - var(--gutter), var(--at) * 100% - 5.5rem, 100% - 11rem);
+}
+
+/* ---------- The week ---------- */
+
+.week {
+  --heat: #1a56e8;
+  --label: 2.75rem;
+  --cell: 1.75rem;
+  --gap: 3px;
+}
+
+.grid {
+  position: relative;
+  display: grid;
+  gap: var(--gap);
+  touch-action: pan-y;
+}
+
+.day,
+.hours {
+  display: grid;
+  grid-template-columns: var(--label) repeat(var(--count), minmax(0, 1fr));
+  gap: var(--gap);
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--mui-palette-text-secondary);
+}
+
+.cell {
+  --strength: 7%;
+
+  block-size: var(--cell);
+  border-radius: 6px;
+  background-color: color-mix(in oklab, var(--heat) var(--strength), var(--mui-palette-background-paper));
+
+  &[data-level='1'] {
+    --strength: 28%;
+  }
+
+  &[data-level='2'] {
+    --strength: 46%;
+  }
+
+  &[data-level='3'] {
+    --strength: 64%;
+  }
+
+  &[data-level='4'] {
+    --strength: 82%;
+  }
+
+  &[data-level='5'] {
+    --strength: 100%;
+  }
+
+  &[data-active] {
+    outline: 2px solid var(--mui-palette-text-primary);
+    outline-offset: 1px;
+  }
+}
+
+.hours {
+  margin-block-start: 0.375rem;
+  white-space: nowrap;
+
+  span:first-child {
+    grid-column-start: 2;
+  }
+}
+
+.cellTip {
+  --middle: calc(var(--label) + var(--at) * (100% - var(--label)));
+
+  inset-inline-start: clamp(0px, var(--middle) - 5.5rem, 100% - 11rem);
+
+  &[data-side='under'] {
+    inset-block-start: calc((var(--row) + 1) * (var(--cell) + var(--gap)) + 0.375rem);
+  }
+
+  &[data-side='over'] {
+    inset-block-end: calc((7 - var(--row)) * (var(--cell) + var(--gap)) + 0.375rem);
+  }
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-start: 1rem;
+  font-size: 0.8125rem;
+  color: var(--mui-palette-text-secondary);
+
+  > span:has(.cell) {
+    display: flex;
+    gap: 2px;
+  }
+
+  .cell {
+    inline-size: 1.125rem;
+    block-size: 0.75rem;
+    border-radius: 3px;
+  }
+}
+
+.switch {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background-color: var(--mui-palette-customColors-trackBg);
+
+  button {
+    min-block-size: 1.75rem;
+    padding-inline: 0.75rem;
+    border-radius: 6px;
+    background: none;
+    color: var(--mui-palette-text-secondary);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--mui-palette-text-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--mui-palette-primary-main);
+      outline-offset: 1px;
+    }
+
+    &[aria-pressed='true'] {
+      background-color: var(--mui-palette-background-paper);
+      box-shadow: 0 1px 2px rgb(11 31 75 / 0.16);
+      color: var(--mui-palette-text-primary);
+      font-weight: 600;
+    }
+  }
+}
+
+@container (min-width: 640px) {
+  .week {
+    --cell: 2.125rem;
+  }
+}
+
+@container (max-width: 480px) {
+  .week {
+    --label: 2.25rem;
+  }
+
+  .hours [data-odd] {
+    visibility: hidden;
+  }
+}
+
+:global([data-dark]) .week {
+  --heat: #6b9bff;
+}
+
+/* ---------- Now and before ---------- */
+
+.pairs {
+  display: grid;
+  gap: 0.9375rem;
+  padding: 0;
+
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0.375rem 0.75rem;
+    align-items: baseline;
+    list-style: none;
+    font-size: 0.875rem;
+    color: var(--mui-palette-text-primary);
+  }
+}
+
+.pairCounts {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  color: var(--mui-palette-text-secondary);
+}
+
+.pairValue {
+  min-inline-size: 2.75rem;
+  text-align: end;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pair {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 2px;
+
+  span {
+    block-size: 0.625rem;
+    min-inline-size: 2px;
+    border-radius: 0 4px 4px 0;
+  }
+
+  span:last-child {
+    block-size: 0.375rem;
+    background-color: var(--before);
+  }
+}
+
+.card {
+  --before: #a9b4c9;
+}
+
+:global([data-dark]) .card {
+  --before: #5b678a;
+}
+
+.nowKey,
+.beforeKey {
+  inline-size: 1rem;
+  block-size: 0.625rem;
+  border-radius: 2px;
+}
+
+.nowKey {
+  background: linear-gradient(
+    90deg,
+    var(--channel-sms) 33%,
+    var(--channel-whatsapp) 33% 66%,
+    var(--channel-telegram) 66%
+  );
+}
+
+.beforeKey {
+  margin-inline-start: 0.75rem;
+  background-color: var(--before);
+}
+
+.none {
+  color: var(--mui-palette-text-secondary);
+}
+
+.hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- The numbers behind a chart ---------- */
+
+.table {
+  max-block-size: 16rem;
+  margin-block-start: 1.25rem;
+  overflow: auto;
+  border: 1px solid var(--mui-palette-divider);
+  border-radius: 8px;
+  font-size: 0.875rem;
+
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding-block: 0.5rem;
+    padding-inline: 0.875rem;
+    text-align: end;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--mui-palette-text-primary);
+  }
+
+  th:first-child {
+    text-align: start;
+  }
+
+  thead th {
+    position: sticky;
+    inset-block-start: 0;
+    background-color: var(--mui-palette-customColors-tableHeaderBg);
+    font-size: 0.8125rem;
+    color: var(--mui-palette-text-secondary);
+  }
+
+  tbody tr {
+    border-block-start: 1px solid var(--mui-palette-divider);
+  }
+}
+
+@media (max-width: 599px) {
+  .row {
+    gap: 1rem;
+  }
+
+  .card:not([data-plain]) {
+    padding: 1rem;
+  }
+
+  .headline {
+    font-size: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body {
+    transition: none;
+  }
+}

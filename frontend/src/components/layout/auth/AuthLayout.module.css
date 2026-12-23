@@ -1,43 +1,94 @@
 .root {
   display: grid;
   inline-size: 100%;
+  grid-template-rows: auto 1fr;
   min-block-size: 100dvh;
   background-color: var(--mui-palette-background-paper);
 
   @media (min-width: 900px) {
-    grid-template-columns: minmax(0, 1fr) minmax(480px, 40%);
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr) minmax(440px, 38%);
   }
 }
 
-/* The homepage's mountains, so signing in feels like the same place. Phones skip the picture. */
+/* The homepage's blue, with the mountains drawn in lines. A band above the form on phones. */
 .side {
-  display: none;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  padding-block: 1.75rem;
+  padding-inline: 1.5rem;
+  background: linear-gradient(165deg, #1a56e8, #1442c2 48%, #0a2784);
+  color: #fff;
+
+  @media (min-width: 600px) {
+    padding-inline: 2.5rem;
+  }
 
   @media (min-width: 900px) {
-    position: relative;
-    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    justify-content: space-between;
+    margin-block: 1rem;
+    margin-inline: 1rem 0;
+    padding: clamp(2rem, 3.5vw, 3.5rem);
+    border-radius: 20px;
+  }
+}
+
+:global([data-dark]) .side {
+  background: linear-gradient(165deg, #1b2f7d, #131f57 48%, #0c1438);
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 72% 38%;
+  opacity: 0.4;
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.25), #000 70%);
+
+  @media (min-width: 900px) {
+    object-position: 54% 100%;
+    opacity: 0.55;
+    mask-image: none;
+  }
+
+  @media (min-width: 1200px) {
+    object-position: 74% 100%;
+  }
+}
+
+.headline {
+  max-inline-size: 11em;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+
+  @media (min-width: 900px) {
+    font-size: clamp(2.25rem, 3.6vw, 3.5rem);
+    line-height: 1.06;
+  }
+}
+
+.lede {
+  display: none;
+  max-inline-size: 26rem;
+  margin-block-start: 1rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  text-wrap: balance;
+
+  @media (min-width: 900px) {
     display: block;
-    padding: clamp(2rem, 4vw, 4rem);
   }
-
-  p {
-    max-inline-size: 9em;
-    margin: 0;
-    color: #0b1f4b;
-    font-size: clamp(2.25rem, 4vw, 3.75rem);
-    font-weight: 700;
-    line-height: 1.04;
-    letter-spacing: -0.03em;
-    text-wrap: balance;
-  }
-}
-
-:global([data-dark]) .side p {
-  color: #e2e8f8;
-}
-
-.scene {
-  object-position: 72% 100%;
 }
 
 .panel {
@@ -57,8 +108,13 @@
   gap: 1.25rem;
   inline-size: 100%;
   max-inline-size: 26rem;
-  margin: auto;
+  margin-block: 0 auto;
+  margin-inline: auto;
   padding-block: 2rem;
+
+  @media (min-width: 600px) {
+    margin-block: auto;
+  }
 
   h1 {
     font-size: 1.75rem;

@@ -16,6 +16,7 @@ import ActivityPanel from '@components/dashboard/ActivityPanel'
 import EmptyState from '@components/dashboard/EmptyState'
 import LoadError from '@components/dashboard/LoadError'
 import MeterList from '@components/dashboard/MeterList'
+import PageBand from '@components/dashboard/PageBand'
 import PageHeader from '@components/dashboard/PageHeader'
 import Panel from '@components/dashboard/Panel'
 import RecentCampaigns from '@components/dashboard/RecentCampaigns'
@@ -71,41 +72,42 @@ const EmailDashboard = () => {
 
   return (
     <div className='flex flex-col gap-6'>
-      <PageHeader
-        channel='email'
-        title='Email'
-        description='Newsletters, offers and automatic emails'
-        actions={
-          <>
-            <Button component={Link} href={`/${locale}/subscribers/import`} variant='outlined' color='secondary'>
-              Import subscribers
-            </Button>
-            <Button component={Link} href={`/${locale}/campaigns/create`} variant='contained'>
-              New campaign
-            </Button>
-          </>
-        }
-      />
+      <PageBand>
+        <PageHeader
+          channel='email'
+          title='Email'
+          description='Newsletters, offers and automatic emails'
+          actions={
+            <>
+              <Button component={Link} href={`/${locale}/subscribers/import`} variant='outlined' color='secondary'>
+                Import subscribers
+              </Button>
+              <Button component={Link} href={`/${locale}/campaigns/create`} variant='contained'>
+                New campaign
+              </Button>
+            </>
+          }
+        />
+        <StatStrip
+          loading={loading}
+          stats={[
+            {
+              label: 'Subscribers',
+              value: formatCount(data?.total_subscribers),
+              hint: `${formatCount(data?.active_subscribers)} active`
+            },
+            {
+              label: 'Campaigns',
+              value: formatCount(data?.total_campaigns),
+              hint: `${formatCount(data?.campaigns_sent)} sent`
+            },
+            { label: 'Open rate', value: `${(data?.open_rate || 0).toFixed(1)}%`, hint: 'Opens per email sent' },
+            { label: 'Click rate', value: `${(data?.click_rate || 0).toFixed(1)}%`, hint: 'Clicks per email sent' }
+          ]}
+        />
+      </PageBand>
 
       {failed && <LoadError onRetry={reload} />}
-
-      <StatStrip
-        loading={loading}
-        stats={[
-          {
-            label: 'Subscribers',
-            value: formatCount(data?.total_subscribers),
-            hint: `${formatCount(data?.active_subscribers)} active`
-          },
-          {
-            label: 'Campaigns',
-            value: formatCount(data?.total_campaigns),
-            hint: `${formatCount(data?.campaigns_sent)} sent`
-          },
-          { label: 'Open rate', value: `${(data?.open_rate || 0).toFixed(1)}%`, hint: 'Opens per email sent' },
-          { label: 'Click rate', value: `${(data?.click_rate || 0).toFixed(1)}%`, hint: 'Clicks per email sent' }
-        ]}
-      />
 
       {data && (
         <SetupGuide

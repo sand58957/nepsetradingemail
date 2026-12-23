@@ -137,7 +137,8 @@ a {
   text-decoration: none;
 }
 
-ul:not([class]) {
+/* :where() keeps this weaker than any component's own list styles, whichever file loads first */
+:where(ul:not([class])) {
   margin-block: 1rem;
   padding-inline-start: 40px;
 }

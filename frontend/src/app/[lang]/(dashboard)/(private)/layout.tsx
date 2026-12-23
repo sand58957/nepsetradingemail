@@ -14,6 +14,7 @@ import VerticalLayout from '@layouts/VerticalLayout'
 
 // Component Imports
 import Providers from '@components/Providers'
+import BottomBar from '@components/layout/vertical/BottomBar'
 import Navigation from '@components/layout/vertical/Navigation'
 import Navbar from '@components/layout/vertical/Navbar'
 import VerticalFooter from '@components/layout/vertical/Footer'
@@ -60,7 +61,12 @@ const Layout = async (props: ChildrenType & { params: Promise<{ lang: string }> 
             <VerticalLayout
               navigation={<Navigation mode={mode} role={role} />}
               navbar={<Navbar />}
-              footer={<VerticalFooter />}
+              footer={
+                <>
+                  <VerticalFooter />
+                  <BottomBar />
+                </>
+              }
             >
               {children}
             </VerticalLayout>

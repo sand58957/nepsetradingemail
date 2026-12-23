@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"slices"
 	"testing"
 	"time"
 )
@@ -81,15 +82,48 @@ func TestActivityColumns(t *testing.T) {
 
 func TestActivityAdd(t *testing.T) {
 	p, _ := newActivityPeriod("7d", activityDay(t, "2026-12-23"))
-	a := channelActivity{Series: make([]int, 7), Delivered: new(int)}
+	a := newChannelActivity("whatsapp", p, true, true)
+	email := newChannelActivity("email", p, false, false)
 
-	a.add(p, activityDay(t, "2026-12-23"), 10, 9, 1)
-	a.add(p, activityDay(t, "2026-12-20"), 5, 5, 0)
-	a.add(p, activityDay(t, "2026-12-12"), 7, 7, 2) // the week before
-	a.add(p, activityDay(t, "2026-11-01"), 99, 99, 99)
+	for _, c := range []*channelActivity{a, email} {
+		c.add(p, activityDay(t, "2026-12-23").Add(17*time.Hour), messageCounts{Sent: 10, Delivered: 9, Read: 4, Failed: 1})
+		c.add(p, activityDay(t, "2026-12-20"), messageCounts{Sent: 5, Delivered: 5, Read: 5})
+		c.add(p, activityDay(t, "2026-12-12"), messageCounts{Sent: 7, Delivered: 6, Read: 3, Failed: 2}) // the week before
+		c.add(p, activityDay(t, "2026-11-01"), messageCounts{Sent: 99, Delivered: 99, Read: 99, Failed: 99})
+	}
 
-	if a.Sent != 15 || *a.Delivered != 14 || a.Failed != 1 || a.PreviousSent != 7 || a.Series[6] != 10 || a.Series[3] != 5 {
-		t.Errorf("wrong totals: %+v, delivered %d", a, *a.Delivered)
+	if a.Sent != 15 || *a.Delivered != 14 || *a.Read != 9 || a.Failed != 1 || a.Series[6] != 10 || a.Series[3] != 5 {
+		t.Errorf("wrong totals: %+v, delivered %d, read %d", a, *a.Delivered, *a.Read)
+	}
+	if a.PreviousSent != 7 || a.PreviousDelivered != 6 || a.PreviousRead != 3 {
+		t.Errorf("wrong totals for the week before: %+v", a)
+	}
+	if a.DeliveredSeries[6] != 9 || a.DeliveredSeries[3] != 5 || a.ReadSeries[6] != 4 || a.ReadSeries[3] != 5 {
+		t.Errorf("wrong columns: delivered %v, read %v", a.DeliveredSeries, a.ReadSeries)
+	}
+
+	// 23 December 2026 is a Wednesday, the 20th a Sunday
+	if a.sentHours[time.Wednesday][17] != 10 || a.sentHours[time.Sunday][0] != 5 {
+		t.Errorf("wrong hours: %v", a.sentHours)
+	}
+
+	if email.Sent != 15 || email.Delivered != nil || email.DeliveredSeries != nil || email.Read != nil || email.ReadSeries != nil {
+		t.Errorf("email got reports it doesn't have: %+v", email)
+	}
+}
+
+func TestActivityContacts(t *testing.T) {
+	p, _ := newActivityPeriod("7d", activityDay(t, "2026-12-23"))
+	a := newChannelActivity("sms", p, true, false)
+	a.ContactSeries = make([]int, len(p.columns))
+
+	a.addContacts(p, activityDay(t, "2026-01-01"), 100)
+	a.addContacts(p, activityDay(t, "2026-12-17"), 1)
+	a.addContacts(p, activityDay(t, "2026-12-20"), 20)
+	a.addContacts(p, activityDay(t, "2026-12-23"), 3)
+
+	if want := []int{101, 101, 101, 121, 121, 121, 124}; a.Contacts != 124 || !slices.Equal(a.ContactSeries, want) {
+		t.Errorf("got %d contacts, %v, want %v", a.Contacts, a.ContactSeries, want)
 	}
 }
 

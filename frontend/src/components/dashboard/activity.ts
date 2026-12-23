@@ -58,6 +58,14 @@ export const totalOf = (channels: ChannelActivity[]) => {
   }
 }
 
+/** Adds up one list per channel, column by column. Channels without the list are left out. */
+export const sumSeries = (lists: (number[] | null | undefined)[], length: number) =>
+  Array.from({ length }, (_, index) => lists.reduce((sum, list) => sum + (list?.[index] ?? 0), 0))
+
+/** A share for each column, in percent. A column nothing was sent in has none. */
+export const shareSeries = (parts: number[], wholes: number[]) =>
+  parts.map((part, index) => (wholes[index] > 0 ? (part / wholes[index]) * 100 : null))
+
 export type Change = { direction: 'up' | 'down' | 'same'; text: string }
 
 /** How this period compares with the one before it. Nothing before means there is no percentage to give. */
@@ -88,6 +96,15 @@ export const scaleOf = (highest: number) => {
   const count = Math.max(1, Math.ceil(highest / size))
 
   return Array.from({ length: count + 1 }, (_, index) => index * size)
+}
+
+/** A scale of three marks for a small chart: zero, the middle and a round number above the highest value */
+export const smallScaleOf = (highest: number) => {
+  const magnitude = 10 ** Math.floor(Math.log10(Math.max(highest, 2)))
+  const top =
+    [1, 2, 3, 4, 5, 6, 8, 10, 20].map(size => size * magnitude).find(size => size >= highest && size >= 2) ?? 2
+
+  return [0, top / 2, top]
 }
 
 export const formatShort = (value: number) =>

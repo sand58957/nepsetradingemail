@@ -17,7 +17,7 @@ const menuItemStyles = (verticalNavOptions: VerticalNavState, theme: Theme): Men
 
   return {
     root: ({ level }) => ({
-      marginBlockStart: level === 0 ? theme.spacing(0.5) : 1,
+      marginBlockStart: level === 0 ? theme.spacing(0.5) : 2,
 
       // The channel you are in: its name is emphasised, its pages are listed below it
       [`&.${menuClasses.subMenuRoot}.${menuClasses.open} > .${menuClasses.button}, &.${menuClasses.subMenuRoot} > .${menuClasses.button}.${menuClasses.active}`]:
@@ -29,6 +29,9 @@ const menuItemStyles = (verticalNavOptions: VerticalNavState, theme: Theme): Men
             backgroundColor: 'var(--mui-palette-action-hover) !important'
           }
         },
+      [`&.${menuClasses.subMenuRoot} > .${menuClasses.button}.${menuClasses.active} .${menuClasses.icon}`]: {
+        color: 'var(--mui-palette-primary-main)'
+      },
       [`&.${menuClasses.disabled} > .${menuClasses.button}`]: {
         color: 'var(--mui-palette-text-disabled)',
         '& *': {
@@ -38,13 +41,28 @@ const menuItemStyles = (verticalNavOptions: VerticalNavState, theme: Theme): Men
 
       // The page you are on
       [`&:not(.${menuClasses.subMenuRoot}) > .${menuClasses.button}.${menuClasses.active}`]: {
-        backgroundColor: 'var(--mui-palette-primary-lightOpacity)',
+        backgroundColor: 'rgb(var(--mui-palette-primary-mainChannel) / 0.1)',
         color: 'var(--mui-palette-primary-main)',
         fontWeight: 600,
         [`& .${menuClasses.icon}`]: {
           color: 'inherit'
         }
-      }
+      },
+
+      // The same page on the line that ties the pages to their channel
+      ...(level > 0 &&
+        !popoutCollapsed && {
+          [`&.${menuClasses.active}::before`]: {
+            content: '""',
+            position: 'absolute',
+            zIndex: 1,
+            insetBlock: 8,
+            insetInlineStart: 22,
+            inlineSize: 2,
+            borderRadius: 2,
+            backgroundColor: 'var(--mui-palette-primary-main)'
+          }
+        })
     }),
     button: ({ level, active }) => ({
       minBlockSize: level === 0 ? 42 : 36,
@@ -53,29 +71,35 @@ const menuItemStyles = (verticalNavOptions: VerticalNavState, theme: Theme): Men
       borderRadius: 'var(--mui-shape-borderRadius)',
       color: level === 0 ? 'var(--mui-palette-text-primary)' : 'var(--mui-palette-text-secondary)',
       fontSize: level === 0 ? '0.9375rem' : '0.875rem',
+      fontWeight: level === 0 ? 500 : 400,
+      transition: 'background-color .15s ease, color .15s ease',
 
-      // Pages line up with the channel name above them
+      // Pages stand to the right of the line under the channel's icon
       ...(level > 0 &&
         !popoutCollapsed && {
-          marginInlineStart: 38
+          marginInlineStart: 34
         }),
       ...(!active && {
         '&:hover, &:focus-visible': {
           backgroundColor: 'var(--mui-palette-action-hover)',
-          color: 'var(--mui-palette-text-primary)'
+          color: 'var(--mui-palette-text-primary)',
+          [`& .${menuClasses.icon}`]: {
+            color: 'var(--mui-palette-primary-main)'
+          }
         }
       }),
       [theme.breakpoints.down('lg')]: {
         minBlockSize: 44
       }
     }),
-    icon: () => ({
-      inlineSize: '1.625rem',
+    icon: ({ level }) => ({
+      inlineSize: level === 0 ? '1.625rem' : '1.125rem',
       display: 'flex',
       justifyContent: 'center',
-      fontSize: '1.375rem',
-      marginInlineEnd: collapsedNotHovered ? 0 : theme.spacing(3),
-      transition: `margin-inline-end ${transitionDuration}ms ease-in-out`,
+      fontSize: level === 0 ? '1.3125rem' : '1.125rem',
+      marginInlineEnd: collapsedNotHovered ? 0 : theme.spacing(level === 0 ? 3 : 2.5),
+      color: 'var(--mui-palette-text-secondary)',
+      transition: `margin-inline-end ${transitionDuration}ms ease-in-out, color .15s ease`,
       '& > i, & > svg': {
         fontSize: 'inherit'
       }
@@ -105,7 +129,20 @@ const menuItemStyles = (verticalNavOptions: VerticalNavState, theme: Theme): Men
       backgroundColor: popoutCollapsed ? 'var(--mui-palette-background-paper)' : 'transparent',
       ...(level === 0 &&
         !popoutCollapsed && {
-          paddingBlockEnd: theme.spacing(1)
+          paddingBlockEnd: theme.spacing(1.5),
+
+          // A fine line from the channel's icon down along its pages
+          '& > ul': {
+            position: 'relative',
+            '&::before': {
+              content: '""',
+              position: 'absolute',
+              insetBlock: '4px 2px',
+              insetInlineStart: 22.5,
+              inlineSize: 1,
+              backgroundColor: 'var(--mui-palette-divider)'
+            }
+          }
         }),
       ...(popoutCollapsed &&
         level === 0 && {

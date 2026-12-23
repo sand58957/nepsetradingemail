@@ -1,3 +1,6 @@
+// Component Imports
+import RidgeLines from '@components/layout/shared/RidgeLines'
+
 // Styles Imports
 import homeStyles from './home.module.css'
 import styles from './product.module.css'
@@ -34,14 +37,16 @@ const Toolkit = () => {
       <div className={styles.tools}>
         <article id='reports' className={styles.tool}>
           <div className={styles.toolArt} data-look='report'>
+            <RidgeLines className={styles.toolLines} />
             <dl className={styles.report} aria-label='Example email report'>
               {report.map(row => (
                 <div key={row.label}>
                   <dt>{row.label}</dt>
                   <dd>
-                    <span style={{ inlineSize: `${(row.value / report[0].value) * 100}%` }} />
                     {row.value}
+                    <small>{Math.round((row.value / report[0].value) * 100)}%</small>
                   </dd>
+                  <span aria-hidden='true' style={{ blockSize: `${(row.value / report[0].value) * 100}%` }} />
                 </div>
               ))}
             </dl>

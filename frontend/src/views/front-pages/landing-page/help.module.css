@@ -1,0 +1,227 @@
+/* Questions: the title on a blue panel beside the list */
+.questions {
+  display: grid;
+  gap: 1rem;
+
+  @media (min-width: 900px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+    gap: 1.25rem;
+  }
+}
+
+.aside {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border-radius: 24px;
+  background: linear-gradient(165deg, #1a56e8, #1442c2 48%, #0a2784);
+  color: #fff;
+
+  @media (min-width: 900px) {
+    padding: 2rem;
+  }
+
+  h2 {
+    margin: 0;
+    color: #fff;
+    font-family: var(--nf-font-display), sans-serif;
+    font-size: clamp(1.75rem, 1rem + 2.2vw, 2.625rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 46px;
+    padding-inline: 1.25rem;
+    border-radius: 10px;
+    background-color: #fff;
+    color: #0f35a4;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      background-color: #e4ebfd;
+    }
+  }
+
+  a i {
+    font-size: 1.25rem;
+  }
+}
+
+.asideLines {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 71% 40%;
+  opacity: 0.55;
+  mask-image: linear-gradient(90deg, transparent 30%, #000 80%);
+
+  @media (min-width: 900px) {
+    inset-block-start: 22%;
+    block-size: 78%;
+    mask-image: none;
+  }
+}
+
+.list {
+  display: grid;
+  gap: 0.625rem;
+
+  details {
+    border-radius: 16px;
+    background-color: var(--nf-tint);
+    transition: background-color 0.2s ease;
+
+    &[open] {
+      background-color: var(--nf-raised);
+      box-shadow: var(--nf-shadow);
+    }
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.125rem;
+    padding-inline: 1.25rem;
+    border-radius: 16px;
+    color: var(--nf-ink);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      color: var(--nf-link);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--nf-link);
+      outline-offset: -2px;
+    }
+  }
+
+  summary i {
+    flex-shrink: 0;
+    color: var(--nf-link);
+    font-size: 1.375rem;
+    transition: transform 0.2s ease;
+  }
+
+  details[open] summary i {
+    transform: rotate(45deg);
+  }
+
+  p {
+    max-inline-size: 42rem;
+    margin: 0;
+    padding-block-end: 1.25rem;
+    padding-inline: 1.25rem;
+    line-height: 1.65;
+  }
+}
+
+/* Contact: one panel, the mountains faint along its floor */
+.contact {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  border-radius: 24px;
+  background-color: var(--nf-raised);
+  box-shadow: var(--nf-shadow);
+
+  @media (min-width: 900px) {
+    grid-template-columns: 1.45fr 1.1fr 1.1fr;
+  }
+
+  > div {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  > div + div {
+    border-block-start: 1px solid var(--nf-line);
+
+    @media (min-width: 900px) {
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--nf-line);
+    }
+  }
+
+  i {
+    color: var(--nf-link);
+    font-size: 2.25rem;
+  }
+
+  h3 {
+    margin: 0;
+    color: var(--nf-ink);
+    font-family: var(--nf-font-display), sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
+  ul,
+  p {
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+    list-style: none;
+  }
+
+  a {
+    display: inline-block;
+    padding-block: 0.5rem;
+    color: var(--nf-ink);
+    font-weight: 500;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      color: var(--nf-link);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .phones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    column-gap: 1rem;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list details,
+  .list summary i {
+    transition: none;
+  }
+}

@@ -14,6 +14,7 @@ import { getChannel } from '@configs/channels'
 // Util Imports
 import { columnName, columnTick, formatShort, scaleOf } from './activity'
 import { formatCount } from './format'
+import { pointerShare } from './pointer'
 
 // Style Imports
 import styles from './Activity.module.css'
@@ -47,8 +48,7 @@ const ActivityChart = ({ activity, highlight, busy, emptyText }: Props) => {
   const shown = active !== null && active < columns.length ? active : null
 
   const point = (event: PointerEvent<HTMLDivElement>) => {
-    const box = event.currentTarget.getBoundingClientRect()
-    const index = Math.floor(((event.clientX - box.left) / box.width) * columns.length)
+    const index = Math.floor(pointerShare(event) * columns.length)
 
     setActive(Math.min(columns.length - 1, Math.max(0, index)))
   }
@@ -125,12 +125,16 @@ const ActivityChart = ({ activity, highlight, busy, emptyText }: Props) => {
           )}
         </div>
         <div className={styles.ticks} data-narrow={columns.length > 12 || undefined}>
-          {columns.map((column, index) => (
+          {columns.map((column, index) => {
             // Counted from the end, so today always has its name
-            <span key={column} data-second={(columns.length - 1 - index) % 2 === 1 || undefined}>
-              {(columns.length - 1 - index) % tickEvery === 0 && <em>{columnTick(column, unit, columns.length)}</em>}
-            </span>
-          ))}
+            const back = columns.length - 1 - index
+
+            return (
+              <span key={column} data-skip={back % 2 ? 'narrow' : back % 4 ? 'narrowest' : undefined}>
+                {back % tickEvery === 0 && <em>{columnTick(column, unit, columns.length)}</em>}
+              </span>
+            )
+          })}
         </div>
       </div>
 

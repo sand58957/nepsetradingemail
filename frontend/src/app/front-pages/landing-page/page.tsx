@@ -40,8 +40,7 @@ const jsonLd = {
     '@type': 'Organization',
     name: 'Marketminds Investment Group Pvt Ltd',
     url: 'https://nepalfillings.com',
-    // No logo: the only raster brand mark is a 32px icon, below Google's minimum,
-    // and the dashboard screenshot this used to name is not a logo.
+    logo: 'https://nepalfillings.com/images/logo.png',
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'Koteshwor',

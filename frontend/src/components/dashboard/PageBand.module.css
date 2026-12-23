@@ -1,0 +1,128 @@
+.root {
+  /* What stands inside is written for a white card, so the band brings its own colours */
+  --mui-palette-text-primary: #fff;
+  --mui-palette-text-secondary: rgb(255 255 255 / 0.88);
+  --mui-palette-divider: rgb(255 255 255 / 0.2);
+  --mui-palette-action-active: #fff;
+  --mui-palette-customColors-trackBg: #0f3aae;
+  --band-strip: #1240b4;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  display: grid;
+  gap: 2rem;
+  padding-block: 1.75rem;
+  padding-inline: 1.5rem;
+  border-radius: 16px;
+  background: linear-gradient(100deg, #1a56e8, #1442c2 55%, #0f35a4);
+  color: #fff;
+
+  /* The numbers along the bottom, on a floor the mountains stand on */
+  > dl {
+    margin-block-end: -1.75rem;
+    margin-inline: -1.5rem;
+    border: 0;
+    border-radius: 0;
+    background-color: var(--band-strip);
+    box-shadow: none;
+  }
+
+  :global(.MuiButton-contained) {
+    background-color: #fff;
+    color: #1240b4;
+
+    &:hover {
+      background-color: #e4ebfd;
+    }
+  }
+
+  :global(.MuiButton-outlined) {
+    border-color: rgb(255 255 255 / 0.55);
+    background-color: #1645c6;
+    color: #fff;
+
+    &:hover {
+      border-color: #fff;
+      background-color: #1240b4;
+    }
+  }
+
+  button[aria-pressed='true'] {
+    background-color: #fff;
+    color: #0b1f4b;
+  }
+
+  :is(a, button):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  :global(.MuiSkeleton-root) {
+    background-color: rgb(255 255 255 / 0.2);
+  }
+}
+
+:global([data-dark]) .root {
+  --mui-palette-customColors-trackBg: #101c52;
+  --band-strip: #14215e;
+
+  background: linear-gradient(100deg, #1d3388, #17276a 55%, #111d50);
+
+  :global(.MuiButton-outlined) {
+    background-color: #1a2d78;
+
+    &:hover {
+      background-color: #14215e;
+    }
+  }
+}
+
+/* The highest peak stands between the words on the left and the edge */
+.lines {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 14%;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% 4%;
+  opacity: 0.5;
+  mask-image: linear-gradient(90deg, transparent 54%, #000 72%);
+}
+
+/* With only a title, or a title above a row of numbers, there is less sky, and buttons at the right */
+.root:is(:has(> dl), :not(:has(> :nth-child(3)))) .lines {
+  inset-inline: 30% 0;
+  inline-size: 70%;
+  object-position: 50% 26%;
+  mask-image: linear-gradient(270deg, transparent, #000 30%, #000 60%, transparent);
+  transform: scaleX(-1);
+}
+
+@media (max-width: 899px) {
+  .lines,
+  .root:is(:has(> dl), :not(:has(> :nth-child(3)))) .lines {
+    inset-inline: 0;
+    inline-size: 100%;
+    object-position: 74% 20%;
+    opacity: 0.2;
+    mask-image: none;
+    transform: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .root {
+    gap: 1.5rem;
+    padding-block: 1.25rem;
+    padding-inline: 1rem;
+
+    > dl {
+      margin-block-end: -1.25rem;
+      margin-inline: -1rem;
+    }
+  }
+}

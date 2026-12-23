@@ -240,7 +240,7 @@ const APIKeyManager = () => {
       <Grid size={{ xs: 12 }}>
         <Card>
           <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 3 }}>
-            <Tabs value={activeTab} onChange={(_, v) => setActiveTab(v)}>
+            <Tabs value={activeTab} onChange={(_, v) => setActiveTab(v)} variant='scrollable' scrollButtons='auto'>
               <Tab label='API keys' />
               <Tab label='Transaction history' />
               <Tab label='Documentation' />

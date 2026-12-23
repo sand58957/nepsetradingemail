@@ -51,7 +51,7 @@ export interface BlogCategory {
 
 export function generateArticleSchema(post: BlogPost, author: BlogAuthor | undefined, baseUrl: string) {
   // Fallback hero image so `image` is ALWAYS present (required for rich results).
-  const fallbackImage = `${baseUrl}/images/front-pages/landing-page/hero-dashboard-dark.png`
+  const fallbackImage = `${baseUrl}/images/share.jpg`
 
   const imageUrl = post.featured_image_url
     ? post.featured_image_url.startsWith('http')
@@ -83,7 +83,7 @@ export function generateArticleSchema(post: BlogPost, author: BlogAuthor | undef
       url: baseUrl,
       logo: {
         '@type': 'ImageObject',
-        url: `${baseUrl}/images/front-pages/landing-page/hero-dashboard-dark.png`
+        url: `${baseUrl}/images/logo.png`
       }
     },
     wordCount: post.content_html

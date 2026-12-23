@@ -26,7 +26,10 @@ const NavbarContent = () => {
       </div>
       <div className='flex items-center gap-1 sm:gap-2'>
         <NavSearch />
-        <ModeDropdown />
+        {/* No room for it on a folded phone */}
+        <div className='max-[299px]:hidden'>
+          <ModeDropdown />
+        </div>
         <NewCampaignMenu />
         <UserDropdown />
       </div>

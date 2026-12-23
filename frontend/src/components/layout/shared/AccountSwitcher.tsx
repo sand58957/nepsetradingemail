@@ -76,7 +76,10 @@ const AccountSwitcher = () => {
           px: 2,
           py: 1,
           borderRadius: 1,
-          '&:hover': { bgcolor: 'action.hover' }
+          '&:hover': { bgcolor: 'action.hover' },
+
+          // On the smallest phones the buttons beside it need the room
+          '@media (max-width: 339px)': { px: 1, '& > i': { display: 'none' } }
         }}
       >
         {session?.accountLogoUrl ? (

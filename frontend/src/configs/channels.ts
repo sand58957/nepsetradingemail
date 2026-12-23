@@ -5,6 +5,7 @@ export type ChannelId = 'email' | 'sms' | 'whatsapp' | 'telegram' | 'messenger' 
 
 export type ChannelPage = {
   label: string
+  icon: string
   href: string
 
   /** Start of the addresses this menu entry stands for, when it differs from its own address */
@@ -25,13 +26,13 @@ export type Channel = {
 }
 
 const contactChannelPages = (base: string, extra: ChannelPage[] = []): ChannelPage[] => [
-  { label: 'Overview', href: base },
-  { label: 'Campaigns', href: `${base}/campaigns` },
-  { label: 'Contacts', href: `${base}/contacts` },
-  { label: 'Groups', href: `${base}/groups` },
+  { label: 'Overview', icon: 'tabler-layout-dashboard', href: base },
+  { label: 'Campaigns', icon: 'tabler-speakerphone', href: `${base}/campaigns` },
+  { label: 'Contacts', icon: 'tabler-address-book', href: `${base}/contacts` },
+  { label: 'Groups', icon: 'tabler-users-group', href: `${base}/groups` },
   ...extra,
-  { label: 'Analytics', href: `${base}/analytics` },
-  { label: 'Settings', href: `${base}/settings` }
+  { label: 'Analytics', icon: 'tabler-chart-bar', href: `${base}/analytics` },
+  { label: 'Settings', icon: 'tabler-settings', href: `${base}/settings` }
 ]
 
 export const channels: Channel[] = [
@@ -43,15 +44,15 @@ export const channels: Channel[] = [
     createHref: '/campaigns/create',
     createHint: 'Newsletters and offers',
     pages: [
-      { label: 'Overview', href: '/email' },
-      { label: 'Campaigns', href: '/campaigns/list', covers: '/campaigns' },
-      { label: 'Subscribers', href: '/subscribers/list', covers: '/subscribers' },
-      { label: 'Lists', href: '/lists' },
-      { label: 'Templates', href: '/templates/list', covers: '/templates' },
-      { label: 'Automations', href: '/automations/list', covers: '/automations' },
-      { label: 'Media', href: '/media' },
-      { label: 'Analytics', href: '/dashboards/analytics' },
-      { label: 'Settings', href: '/settings', adminOnly: true }
+      { label: 'Overview', icon: 'tabler-layout-dashboard', href: '/email' },
+      { label: 'Campaigns', icon: 'tabler-speakerphone', href: '/campaigns/list', covers: '/campaigns' },
+      { label: 'Subscribers', icon: 'tabler-users', href: '/subscribers/list', covers: '/subscribers' },
+      { label: 'Lists', icon: 'tabler-list-details', href: '/lists' },
+      { label: 'Templates', icon: 'tabler-template', href: '/templates/list', covers: '/templates' },
+      { label: 'Automations', icon: 'tabler-sitemap', href: '/automations/list', covers: '/automations' },
+      { label: 'Media', icon: 'tabler-photo', href: '/media' },
+      { label: 'Analytics', icon: 'tabler-chart-bar', href: '/dashboards/analytics' },
+      { label: 'Settings', icon: 'tabler-settings', href: '/settings', adminOnly: true }
     ]
   },
   {
@@ -71,8 +72,8 @@ export const channels: Channel[] = [
     createHref: '/whatsapp/campaigns/create',
     createHint: 'From a message template',
     pages: contactChannelPages('/whatsapp', [
-      { label: 'Templates', href: '/whatsapp/templates' },
-      { label: 'Template library', href: '/whatsapp/templates/library' }
+      { label: 'Templates', icon: 'tabler-template', href: '/whatsapp/templates' },
+      { label: 'Template library', icon: 'tabler-books', href: '/whatsapp/templates/library' }
     ])
   },
   {
@@ -100,7 +101,7 @@ export const channels: Channel[] = [
     home: '/phone-sms',
     createHref: '/phone-sms/campaigns/create',
     createHint: 'From your own SIM',
-    pages: contactChannelPages('/phone-sms', [{ label: 'Inbox', href: '/phone-sms/inbox' }])
+    pages: contactChannelPages('/phone-sms', [{ label: 'Inbox', icon: 'tabler-inbox', href: '/phone-sms/inbox' }])
   }
 ]
 

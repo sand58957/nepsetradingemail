@@ -20,7 +20,7 @@ type Props = {
 }
 
 const Panel = ({ title, link, flush, children }: Props) => (
-  <Card component='section' className='bs-full'>
+  <Card component='section' className={styles.panel}>
     <div className={styles.panelHead}>
       <h2>{title}</h2>
       {link && (

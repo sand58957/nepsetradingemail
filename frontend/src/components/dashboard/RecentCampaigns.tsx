@@ -101,7 +101,7 @@ const RecentCampaigns = ({
           </thead>
           <tbody>
             {rows.map(row => (
-              <tr key={row.href} data-unsent={row.sent > 0 ? undefined : ''}>
+              <tr key={`${row.channel}-${row.id}`} data-unsent={row.sent > 0 ? undefined : ''}>
                 <td>
                   <Link href={row.href} className={styles.campaignName}>
                     {row.name}
