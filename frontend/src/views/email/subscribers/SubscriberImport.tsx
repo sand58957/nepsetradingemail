@@ -14,6 +14,9 @@ import StatStrip from '@components/dashboard/StatStrip'
 // Util Imports
 import { formatCount, formatPercent } from '@components/dashboard/format'
 
+// Hook Imports
+import useOwnEmailBook from '@/hooks/useOwnEmailBook'
+
 import type { ImportAnalytics } from '@/types/email'
 import importService from '@/services/import'
 
@@ -22,7 +25,8 @@ import APIImport from './import/APIImport'
 import WebhookImport from './import/WebhookImport'
 import ImportHistoryTable from './import/ImportHistoryTable'
 
-const SubscriberImport = () => {
+/** Imports into the shared lists, with their history and webhooks */
+const SharedImport = () => {
   const [activeSubTab, setActiveSubTab] = useState(0)
   const [analytics, setAnalytics] = useState<ImportAnalytics | null>(null)
   const [loading, setLoading] = useState(true)
@@ -98,6 +102,20 @@ const SubscriberImport = () => {
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+const SubscriberImport = () => {
+  const ownBook = useOwnEmailBook()
+
+  if (!ownBook) return <SharedImport />
+
+  return (
+    <Card>
+      <CardContent>
+        <CSVImportWizard ownBook />
+      </CardContent>
+    </Card>
   )
 }
 

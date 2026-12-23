@@ -5,6 +5,7 @@ import (
 	"log"
 	"strconv"
 
+	"github.com/jmoiron/sqlx"
 	"github.com/labstack/echo/v4"
 
 	"github.com/sandeep/nepsetradingemail/backend/internal/services/listmonk"
@@ -12,11 +13,12 @@ import (
 )
 
 type ListHandler struct {
-	lm *listmonk.Client
+	lm  *listmonk.Client
+	own emailBook
 }
 
-func NewListHandler(lm *listmonk.Client) *ListHandler {
-	return &ListHandler{lm: lm}
+func NewListHandler(lm *listmonk.Client, db *sqlx.DB) *ListHandler {
+	return &ListHandler{lm: lm, own: emailBook{db}}
 }
 
 // validateListID validates that the path param is a numeric ID
@@ -29,9 +31,9 @@ func validateListID(c echo.Context) (string, error) {
 }
 
 func (h *ListHandler) List(c echo.Context) error {
-	// Non-admin users get a fresh/clean view (no shared Listmonk data)
+	// Everybody but admins works with the lists of their own account
 	if !isAdmin(c) {
-		return emptyListmonkList(c)
+		return h.own.Lists(c)
 	}
 
 	params := map[string]string{}
@@ -64,13 +66,13 @@ func (h *ListHandler) List(c echo.Context) error {
 }
 
 func (h *ListHandler) Get(c echo.Context) error {
-	if !isAdmin(c) {
-		return response.NotFound(c, "List not found")
+	id, err := validateListID(c)
+	if id == "" {
+		return err
 	}
 
-	id, err := validateListID(c)
-	if err != nil {
-		return err
+	if !isAdmin(c) {
+		return h.own.GetList(c, id)
 	}
 
 	data, statusCode, err := h.lm.Get(fmt.Sprintf("/lists/%s", id), nil)
@@ -84,7 +86,7 @@ func (h *ListHandler) Get(c echo.Context) error {
 
 func (h *ListHandler) Create(c echo.Context) error {
 	if !isAdmin(c) {
-		return adminOnly(c)
+		return h.own.SaveList(c, "")
 	}
 
 	var payload map[string]interface{}
@@ -102,13 +104,13 @@ func (h *ListHandler) Create(c echo.Context) error {
 }
 
 func (h *ListHandler) Update(c echo.Context) error {
-	if !isAdmin(c) {
-		return adminOnly(c)
+	id, err := validateListID(c)
+	if id == "" {
+		return err
 	}
 
-	id, err := validateListID(c)
-	if err != nil {
-		return err
+	if !isAdmin(c) {
+		return h.own.SaveList(c, id)
 	}
 
 	var payload map[string]interface{}
@@ -126,13 +128,13 @@ func (h *ListHandler) Update(c echo.Context) error {
 }
 
 func (h *ListHandler) Delete(c echo.Context) error {
-	if !isAdmin(c) {
-		return adminOnly(c)
+	id, err := validateListID(c)
+	if id == "" {
+		return err
 	}
 
-	id, err := validateListID(c)
-	if err != nil {
-		return err
+	if !isAdmin(c) {
+		return h.own.DeleteList(c, id)
 	}
 
 	data, statusCode, err := h.lm.Delete(fmt.Sprintf("/lists/%s", id))

@@ -2,20 +2,24 @@ package handlers
 
 import (
 	"encoding/json"
+	"log"
 	"sync"
 
+	"github.com/jmoiron/sqlx"
 	"github.com/labstack/echo/v4"
 
+	"github.com/sandeep/nepsetradingemail/backend/internal/middleware"
 	"github.com/sandeep/nepsetradingemail/backend/internal/services/listmonk"
 	"github.com/sandeep/nepsetradingemail/backend/pkg/response"
 )
 
 type AnalyticsHandler struct {
 	lm *listmonk.Client
+	db *sqlx.DB
 }
 
-func NewAnalyticsHandler(lm *listmonk.Client) *AnalyticsHandler {
-	return &AnalyticsHandler{lm: lm}
+func NewAnalyticsHandler(lm *listmonk.Client, db *sqlx.DB) *AnalyticsHandler {
+	return &AnalyticsHandler{lm: lm, db: db}
 }
 
 type AnalyticsOverview struct {
@@ -59,10 +63,37 @@ type PerformanceAnalytics struct {
 	SpamRate       float64 `json:"spam_rate"`
 }
 
+// ownOverview counts the subscribers, lists and campaigns of one account. What
+// its emails did is in the dashboard's numbers: nobody tracks opens and clicks.
+func (h *AnalyticsHandler) ownOverview(c echo.Context) error {
+	accountID := middleware.GetAccountID(c)
+
+	var (
+		overview AnalyticsOverview
+		people   = &overview.Subscribers
+		sent     = &overview.Campaigns
+	)
+
+	err := h.db.QueryRow(`SELECT COUNT(*), COUNT(*) FILTER (WHERE status = 'enabled'), COUNT(*) FILTER (WHERE status = 'blocklisted'),
+		COUNT(*) FILTER (WHERE status = 'unsubscribed') FROM email_subscribers WHERE account_id = $1`, accountID).
+		Scan(&people.Total, &people.Active, &people.Blocklisted, &people.Unsubscribed)
+	if err == nil {
+		err = h.db.QueryRow(`SELECT COUNT(*), COUNT(*) FILTER (WHERE status = 'finished'), COUNT(*) FILTER (WHERE status = 'running'),
+			COUNT(*) FILTER (WHERE status = 'draft') FROM email_campaigns WHERE account_id = $1`, accountID).
+			Scan(&sent.Total, &sent.Sent, &sent.Running, &sent.Draft)
+	}
+
+	if err != nil {
+		log.Printf("[analytics] Account %d: %v", accountID, err)
+		return response.InternalError(c, "Something went wrong. Please try again.")
+	}
+
+	return response.Success(c, overview)
+}
+
 func (h *AnalyticsHandler) GetOverview(c echo.Context) error {
-	// Non-admin users get a fresh/clean analytics view
 	if !isAdmin(c) {
-		return response.Success(c, AnalyticsOverview{})
+		return h.ownOverview(c)
 	}
 
 	var (

@@ -10,7 +10,7 @@ import Link from 'next/link'
 import classnames from 'classnames'
 
 // Component Imports
-import AppLogo, { bubblePath } from '@core/svg/Logo'
+import BarMark from '@components/layout/shared/BarMark'
 import Logo from '@components/layout/shared/Logo'
 
 // Config Imports
@@ -20,7 +20,7 @@ import { channels, getChannel } from '@configs/channels'
 import { sampleShop } from '@/data/landingDashboard'
 
 // Styles Imports
-import bar from '@components/layout/vertical/BottomBar.module.css'
+import bar from '@components/layout/shared/PhoneBar.module.css'
 import styles from './preview.module.css'
 
 // The real screen and its charts are for whoever scrolls this far
@@ -166,12 +166,7 @@ const DashboardPreview = () => {
               ))}
             </ul>
             <Link href='/register' className={bar.send} aria-label='Send a campaign'>
-              <span className={bar.mark}>
-                <svg viewBox='0 0 100 100' aria-hidden='true'>
-                  <path d={bubblePath} />
-                </svg>
-                <AppLogo />
-              </span>
+              <BarMark />
               Send
             </Link>
             <ul>

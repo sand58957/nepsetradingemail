@@ -1,10 +1,14 @@
 // Component Imports
+import OwnTemplates from '@views/email/templates/OwnTemplates'
 import TemplateEditor from '@views/email/templates/TemplateEditor'
 
-const TemplateEditorPage = async (props: { params: Promise<{ id: string }> }) => {
-  const params = await props.params
+// Util Imports
+import { worksWithSharedEmail } from '@/utils/sharedEmail'
 
-  return <TemplateEditor id={params.id} />
+const TemplateEditorPage = async (props: { params: Promise<{ id: string }> }) => {
+  const { id } = await props.params
+
+  return (await worksWithSharedEmail()) ? <TemplateEditor id={id} /> : <OwnTemplates />
 }
 
 export default TemplateEditorPage

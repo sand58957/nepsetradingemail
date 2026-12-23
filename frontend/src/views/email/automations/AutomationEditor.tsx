@@ -1,703 +1,561 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+// React Imports
+import { useEffect, useRef, useState } from 'react'
 
-import { useRouter, useParams } from 'next/navigation'
+// Next Imports
+import Link from 'next/link'
+import { useParams } from 'next/navigation'
 
-import Box from '@mui/material/Box'
-import Card from '@mui/material/Card'
-import CardContent from '@mui/material/CardContent'
+// MUI Imports
+import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
-import Typography from '@mui/material/Typography'
-import TextField from '@mui/material/TextField'
-import Select from '@mui/material/Select'
-import MenuItem from '@mui/material/MenuItem'
+import Chip from '@mui/material/Chip'
+import CircularProgress from '@mui/material/CircularProgress'
 import FormControl from '@mui/material/FormControl'
 import FormControlLabel from '@mui/material/FormControlLabel'
-import InputLabel from '@mui/material/InputLabel'
+import FormLabel from '@mui/material/FormLabel'
+import IconButton from '@mui/material/IconButton'
+import MenuItem from '@mui/material/MenuItem'
 import Radio from '@mui/material/Radio'
 import RadioGroup from '@mui/material/RadioGroup'
-import IconButton from '@mui/material/IconButton'
-import CircularProgress from '@mui/material/CircularProgress'
-import Chip from '@mui/material/Chip'
-import Alert from '@mui/material/Alert'
-import Grid from '@mui/material/Grid'
+import TextField from '@mui/material/TextField'
+
+// Type Imports
+import type {
+  AutomationData,
+  AutomationOptions,
+  AutomationPayload,
+  AutomationStepConfig,
+  DelayUnit
+} from '@/services/automation'
 
 // Component Imports
+import LoadError from '@components/dashboard/LoadError'
 import PageHeader from '@components/dashboard/PageHeader'
+import Panel from '@components/dashboard/Panel'
+import AutomationLog from './AutomationLog'
+import AutomationNotices from './AutomationNotices'
+import EmailPreview from './EmailPreview'
 
+// Hook Imports
+import useLoad from '@/hooks/useLoad'
+
+// Service Imports
 import automationService from '@/services/automation'
-import type { AutomationData, CreateAutomationPayload } from '@/services/automation'
 
-interface StepFormData {
-  step_type: string
-  delay_minutes: number
-  config: {
-    subject?: string
-    template_id?: number
-    campaign_id?: number
-    delay_unit?: 'minutes' | 'hours' | 'days'
-    delay_value?: number
+// Style Imports
+import styles from './Automation.module.css'
+
+/** One email of the series, with the wait in front of it */
+type Email = {
+  key: number
+  id?: number
+  waitId?: number
+  unit: DelayUnit | 'now'
+  amount: string
+  subject: string
+  body: string
+  hasButton: boolean
+  buttonText: string
+  buttonUrl: string
+}
+
+type Form = {
+  name: string
+  description: string
+  listId: number | null
+  senderId: number | null
+  leaveWithList: boolean
+  emails: Email[]
+}
+
+const maxEmails = 20
+const minutesIn: Record<DelayUnit, number> = { minutes: 1, hours: 60, days: 1440 }
+
+let lastKey = 0
+
+const newEmail = (values: Partial<Email> = {}): Email => ({
+  key: ++lastKey,
+  unit: 'now',
+  amount: '1',
+  subject: '',
+  body: '',
+  hasButton: false,
+  buttonText: '',
+  buttonUrl: '',
+  ...values
+})
+
+const emptyForm = (): Form => ({
+  name: 'Welcome series',
+  description: '',
+  listId: null,
+  senderId: null,
+  leaveWithList: true,
+  emails: [newEmail()]
+})
+
+const readWait = (minutes: number): Pick<Email, 'unit' | 'amount'> => {
+  if (!minutes) return { unit: 'now', amount: '1' }
+
+  const unit = (['days', 'hours', 'minutes'] as const).find(name => minutes % minutesIn[name] === 0) ?? 'minutes'
+
+  return { unit, amount: String(minutes / minutesIn[unit]) }
+}
+
+const toForm = (automation: AutomationData): Form => {
+  const emails: Email[] = []
+  let wait: { id?: number; minutes: number } = { minutes: 0 }
+
+  for (const step of automation.steps ?? []) {
+    if (step.step_type === 'wait') {
+      wait = { id: step.id, minutes: wait.minutes + step.delay_minutes }
+    } else {
+      const { subject = '', body = '', button_text: buttonText = '', button_url: buttonUrl = '' } = step.config
+
+      emails.push(
+        newEmail({
+          id: step.id,
+          waitId: wait.id,
+          ...readWait(wait.minutes),
+          subject,
+          body,
+          buttonText,
+          buttonUrl,
+          hasButton: !!(buttonText || buttonUrl)
+        })
+      )
+      wait = { minutes: 0 }
+    }
+  }
+
+  return {
+    name: automation.name,
+    description: automation.description,
+    listId: automation.trigger_config.list_id ?? null,
+    senderId: automation.trigger_config.sender_id ?? null,
+    leaveWithList: automation.trigger_config.exit_criteria === 'no_longer_meets_entry',
+    emails: emails.length ? emails : [newEmail()]
   }
 }
 
-interface ListOption {
-  id: number
-  name: string
+const emailConfig = ({ subject, body, hasButton, buttonText, buttonUrl }: Email): AutomationStepConfig => ({
+  subject,
+  body,
+  ...(hasButton && { button_text: buttonText, button_url: buttonUrl.trim() })
+})
+
+const toPayload = (form: Form): AutomationPayload => ({
+  name: form.name,
+  description: form.description,
+  trigger_type: 'subscriber_added',
+  trigger_config: {
+    list_id: form.listId,
+    sender_id: form.senderId,
+    exit_criteria: form.leaveWithList ? 'no_longer_meets_entry' : 'all_emails_sent'
+  },
+  steps: form.emails.flatMap(email => {
+    const step = { id: email.id, step_type: 'send_email' as const, config: emailConfig(email), delay_minutes: 0 }
+
+    if (email.unit === 'now') return [step]
+
+    const amount = Math.max(Math.round(Number(email.amount)) || 1, 1)
+
+    return [
+      {
+        id: email.waitId,
+        step_type: 'wait' as const,
+        config: { delay_value: amount, delay_unit: email.unit },
+        delay_minutes: amount * minutesIn[email.unit]
+      },
+      step
+    ]
+  })
+})
+
+type EditorProps = {
+  saved: AutomationData | null
+  options: AutomationOptions
+  locale: string
+}
+
+const Editor = ({ saved, options, locale }: EditorProps) => {
+  // States
+  const [automation, setAutomation] = useState(saved)
+  const [form, setForm] = useState<Form>(() => (saved ? toForm(saved) : emptyForm()))
+  const [changed, setChanged] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState<{ good: boolean; text: string } | null>(null)
+  const [previewing, setPreviewing] = useState<Email | null>(null)
+
+  // Refs
+  const messageRef = useRef<HTMLDivElement>(null)
+
+  // Vars
+  const active = !!automation?.is_active
+  const list = options.lists.find(({ id }) => id === form.listId)
+  const sender = options.senders.find(({ id }) => id === form.senderId) ?? options.senders[0]
+
+  useEffect(() => {
+    if (message) messageRef.current?.scrollIntoView({ block: 'center' })
+  }, [message])
+
+  // The browser asks before it closes a page with unsaved emails
+  useEffect(() => {
+    if (!changed) return
+
+    const ask = (event: BeforeUnloadEvent) => event.preventDefault()
+
+    window.addEventListener('beforeunload', ask)
+
+    return () => window.removeEventListener('beforeunload', ask)
+  }, [changed])
+
+  const update = (values: Partial<Form>) => {
+    setForm(current => ({ ...current, ...values }))
+    setChanged(true)
+  }
+
+  const updateEmail = (key: number, values: Partial<Email>) =>
+    update({ emails: form.emails.map(email => (email.key === key ? { ...email, ...values } : email)) })
+
+  const run = async (action: () => Promise<string>) => {
+    setBusy(true)
+    setMessage(null)
+
+    try {
+      setMessage({ good: true, text: await action() })
+    } catch (error: any) {
+      setMessage({ good: false, text: error?.response?.data?.message || 'That didn’t work. Please try again.' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const store = async () => {
+    const payload = toPayload(form)
+
+    const result = automation
+      ? await automationService.update(automation.id, payload)
+      : await automationService.create(payload)
+
+    setAutomation(result)
+    setForm(toForm(result))
+    setChanged(false)
+
+    // From now on this page is the page of the new automation, also after a reload
+    if (!automation) window.history.replaceState(null, '', `/${locale}/automations/${result.id}`)
+
+    return result
+  }
+
+  const save = () =>
+    run(async () => {
+      await store()
+
+      return active ? 'Saved. Emails that haven’t gone out yet use your changes.' : 'Saved. It isn’t switched on yet.'
+    })
+
+  const switchOn = () =>
+    run(async () => {
+      const { id } = await store()
+
+      setAutomation(await automationService.toggleStatus(id))
+
+      return list
+        ? `It’s on. Everyone who joins ${list.name} from now on gets these emails.`
+        : 'It’s on. Every new subscriber gets these emails from now on.'
+    })
+
+  const switchOff = () =>
+    run(async () => {
+      if (automation) setAutomation(await automationService.toggleStatus(automation.id))
+
+      return 'It’s off. People in the middle of it carry on when you switch it on again.'
+    })
+
+  return (
+    <div className='flex flex-col gap-6'>
+      <PageHeader
+        channel='email'
+        title={automation ? automation.name : 'New automation'}
+        back={{ label: 'Automations', href: `/${locale}/automations/list` }}
+        status={
+          automation && (
+            <Chip
+              size='small'
+              variant='tonal'
+              color={active ? 'success' : 'default'}
+              label={active ? 'On' : 'Switched off'}
+            />
+          )
+        }
+        actions={
+          <>
+            <Button variant='outlined' color='secondary' disabled={busy} onClick={active ? switchOff : save}>
+              {active ? 'Switch off' : 'Save for later'}
+            </Button>
+            <Button variant='contained' disabled={busy} onClick={active ? save : switchOn}>
+              {active ? 'Save changes' : 'Save and switch on'}
+            </Button>
+          </>
+        }
+      />
+
+      <AutomationNotices options={options} locale={locale} />
+
+      <div ref={messageRef} aria-live='polite' className='empty:hidden'>
+        {message && (
+          <Alert severity={message.good ? 'success' : 'error'} onClose={() => setMessage(null)}>
+            {message.text}
+          </Alert>
+        )}
+      </div>
+
+      <div className={styles.editor}>
+        <Panel title='Settings'>
+          <div className={styles.fields}>
+            <TextField
+              label='Name'
+              required
+              value={form.name}
+              onChange={event => update({ name: event.target.value })}
+              helperText='Only you see this'
+            />
+
+            <TextField
+              select
+              label='Who gets it'
+              value={form.listId ?? 'all'}
+              onChange={event => update({ listId: event.target.value === 'all' ? null : Number(event.target.value) })}
+              helperText='Only people who join after you switch it on'
+            >
+              <MenuItem value='all'>Every new subscriber</MenuItem>
+              {options.lists.map(({ id, name }) => (
+                <MenuItem key={id} value={id}>
+                  New people on {name}
+                </MenuItem>
+              ))}
+              {form.listId && !list && (
+                <MenuItem value={form.listId} disabled>
+                  A list that was deleted
+                </MenuItem>
+              )}
+            </TextField>
+
+            {form.listId && (
+              <FormControl>
+                <FormLabel id='automation-end'>When someone leaves the list</FormLabel>
+                <RadioGroup
+                  aria-labelledby='automation-end'
+                  value={form.leaveWithList ? 'stop' : 'finish'}
+                  onChange={event => update({ leaveWithList: event.target.value === 'stop' })}
+                >
+                  <FormControlLabel value='stop' control={<Radio />} label='Stop the emails' />
+                  <FormControlLabel value='finish' control={<Radio />} label='Send the rest anyway' />
+                </RadioGroup>
+              </FormControl>
+            )}
+
+            {options.senders.length > 1 && (
+              <TextField
+                select
+                label='Sent from'
+                value={sender.id}
+                onChange={event => update({ senderId: Number(event.target.value) })}
+              >
+                {options.senders.map(({ id, from_email: address }) => (
+                  <MenuItem key={id} value={id}>
+                    {address}
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
+
+            <p className={styles.note}>
+              {options.senders.length === 1 && (
+                <>
+                  Sent from {sender.from_name}, {sender.from_email}.{' '}
+                </>
+              )}
+              Every email has an unsubscribe link at the bottom. Whoever uses it gets nothing more from you.
+              {!options.lists.length && !options.uses_shared_lists && (
+                <>
+                  {' '}
+                  You have no lists yet. <Link href={`/${locale}/lists`}>Create a list</Link>
+                </>
+              )}
+            </p>
+          </div>
+        </Panel>
+
+        <Panel title='Emails'>
+          <ol className={styles.series}>
+            <li>
+              <span className={styles.mark}>
+                <i className='tabler-user-plus' aria-hidden='true' />
+              </span>
+              <p className={styles.start}>{list ? `Someone joins ${list.name}` : 'Someone becomes a subscriber'}</p>
+            </li>
+
+            {form.emails.map((email, index) => (
+              <li key={email.key} className={styles.wide}>
+                <span className={styles.mark}>
+                  <i className='tabler-mail' aria-hidden='true' />
+                </span>
+                <div className={styles.email}>
+                  <div className={styles.emailHead}>
+                    <h3>Email {index + 1}</h3>
+                    <div className='flex'>
+                      <Button size='small' onClick={() => setPreviewing(email)}>
+                        Preview
+                      </Button>
+                      {form.emails.length > 1 && (
+                        <IconButton
+                          aria-label={`Remove email ${index + 1}`}
+                          onClick={() => update({ emails: form.emails.filter(({ key }) => key !== email.key) })}
+                        >
+                          <i className='tabler-trash' />
+                        </IconButton>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className={styles.when}>
+                    <span>Send it</span>
+                    {email.unit !== 'now' && (
+                      <TextField
+                        size='small'
+                        type='number'
+                        className={styles.amount}
+                        value={email.amount}
+                        onChange={event => updateEmail(email.key, { amount: event.target.value })}
+                        slotProps={{
+                          htmlInput: { min: 1, max: 365, 'aria-label': `How long to wait before email ${index + 1}` }
+                        }}
+                      />
+                    )}
+                    <TextField
+                      select
+                      size='small'
+                      className={styles.unit}
+                      value={email.unit}
+                      onChange={event => updateEmail(email.key, { unit: event.target.value as Email['unit'] })}
+                      slotProps={{ htmlInput: { 'aria-label': `When to send email ${index + 1}` } }}
+                    >
+                      <MenuItem value='now'>right away</MenuItem>
+                      <MenuItem value='minutes'>minutes later</MenuItem>
+                      <MenuItem value='hours'>hours later</MenuItem>
+                      <MenuItem value='days'>days later</MenuItem>
+                    </TextField>
+                  </div>
+
+                  <TextField
+                    label='Subject'
+                    value={email.subject}
+                    onChange={event => updateEmail(email.key, { subject: event.target.value })}
+                    slotProps={{ htmlInput: { maxLength: 150 } }}
+                  />
+                  <TextField
+                    label='Message'
+                    multiline
+                    minRows={5}
+                    maxRows={18}
+                    value={email.body}
+                    onChange={event => updateEmail(email.key, { body: event.target.value })}
+                    helperText='{name} becomes the person’s name. Leave an empty line to start a new paragraph.'
+                  />
+
+                  {email.hasButton ? (
+                    <div className={styles.button}>
+                      <TextField
+                        label='Button text'
+                        value={email.buttonText}
+                        onChange={event => updateEmail(email.key, { buttonText: event.target.value })}
+                        slotProps={{ htmlInput: { maxLength: 40 } }}
+                      />
+                      <TextField
+                        label='Opens this page'
+                        type='url'
+                        placeholder='https://'
+                        value={email.buttonUrl}
+                        onChange={event => updateEmail(email.key, { buttonUrl: event.target.value })}
+                      />
+                      <IconButton
+                        aria-label={`Remove the button of email ${index + 1}`}
+                        onClick={() => updateEmail(email.key, { hasButton: false })}
+                      >
+                        <i className='tabler-x' />
+                      </IconButton>
+                    </div>
+                  ) : (
+                    <Button
+                      className='justify-self-start'
+                      startIcon={<i className='tabler-plus' />}
+                      onClick={() => updateEmail(email.key, { hasButton: true })}
+                    >
+                      Add a button
+                    </Button>
+                  )}
+                </div>
+              </li>
+            ))}
+
+            <li>
+              <span className={styles.mark}>
+                <i className='tabler-plus' aria-hidden='true' />
+              </span>
+              <Button
+                size='small'
+                className={styles.add}
+                disabled={form.emails.length >= maxEmails}
+                onClick={() => update({ emails: [...form.emails, newEmail({ unit: 'days' })] })}
+              >
+                Add another email
+              </Button>
+            </li>
+          </ol>
+        </Panel>
+      </div>
+
+      {automation && <AutomationLog automationId={automation.id} />}
+
+      {previewing && (
+        <EmailPreview
+          load={() => automationService.preview(emailConfig(previewing), form.senderId)}
+          onClose={() => setPreviewing(null)}
+        />
+      )}
+    </div>
+  )
 }
 
 const AutomationEditor = ({ automationId }: { automationId?: number }) => {
-  const router = useRouter()
-  const { lang: locale } = useParams()
+  // Hooks
+  const { lang } = useParams()
+  const locale = String(lang)
 
-  const [loading, setLoading] = useState(!!automationId)
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState(false)
-
-  // Form state
-  const [name, setName] = useState('Untitled Welcome Series')
-  const [description, setDescription] = useState('')
-  const [triggerType, setTriggerType] = useState('subscriber_added')
-  const [triggerListId, setTriggerListId] = useState<number | string>('')
-  const [exitCriteria, setExitCriteria] = useState('all_emails_sent')
-
-  const [steps, setSteps] = useState<StepFormData[]>([
-    { step_type: 'send_email', delay_minutes: 0, config: { subject: '' } },
-    { step_type: 'wait', delay_minutes: 1440, config: { delay_unit: 'days', delay_value: 1 } },
-    { step_type: 'send_email', delay_minutes: 0, config: { subject: '' } }
-  ])
-
-  // Lists for trigger config
-  const [lists, setLists] = useState<ListOption[]>([])
-
-  useEffect(() => {
-    fetchLists()
-
-    if (automationId) {
-      fetchAutomation()
-    }
-    // fetchAutomation is redefined every render; depending on it would loop. Refetch per id only.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [automationId])
-
-  const fetchLists = async () => {
-    try {
-      const { default: api } = await import('@/services/api')
-      const res = await api.get('/lists')
-
-      // /lists returns { data: { results: List[], total, ... } } — read the nested results array
-      const data = res.data?.data?.results ?? res.data?.data
-
-      if (Array.isArray(data)) {
-        setLists(data.map((l: any) => ({ id: l.id, name: l.name })))
-      }
-    } catch {
-      // Lists may not be available
-    }
-  }
-
-  const fetchAutomation = async () => {
-    if (!automationId) return
-
-    try {
-      setLoading(true)
-      const res = await automationService.getById(automationId)
-      const data: AutomationData = res.data
-
-      setName(data.name)
-      setDescription(data.description || '')
-      setTriggerType(data.trigger_type || 'subscriber_added')
-
-      if (data.trigger_config?.list_id) {
-        setTriggerListId(data.trigger_config.list_id)
-      }
-
-      if (data.trigger_config?.exit_criteria) {
-        setExitCriteria(data.trigger_config.exit_criteria)
-      }
-
-      if (data.steps && data.steps.length > 0) {
-        setSteps(
-          data.steps.map(s => ({
-            step_type: s.step_type,
-            delay_minutes: s.delay_minutes,
-            config: typeof s.config === 'string' ? JSON.parse(s.config) : s.config || {}
-          }))
-        )
-      }
-    } catch (_err) {
-      setError('Failed to load automation')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const addEmailStep = () => {
-    setSteps(prev => [
-      ...prev,
-      { step_type: 'wait', delay_minutes: 1440, config: { delay_unit: 'days', delay_value: 1 } },
-      { step_type: 'send_email', delay_minutes: 0, config: { subject: '' } }
+  const { data, failed, reload } = useLoad(async () => {
+    const [options, saved] = await Promise.all([
+      automationService.getOptions(),
+      automationId ? automationService.getById(automationId) : null
     ])
-  }
 
-  const removeEmailStep = (emailIndex: number) => {
-    // Find the actual indices in the steps array for this email
-    let emailCount = 0
-    let stepIdx = -1
+    return { options, saved }
+  })
 
-    for (let i = 0; i < steps.length; i++) {
-      if (steps[i].step_type === 'send_email') {
-        emailCount++
+  if (failed) return <LoadError onRetry={reload} message='We couldn’t load this automation.' />
 
-        if (emailCount === emailIndex + 1) {
-          stepIdx = i
-          break
-        }
-      }
-    }
-
-    if (stepIdx < 0 || steps.filter(s => s.step_type === 'send_email').length <= 1) return
-
-    const newSteps = [...steps]
-
-    // Remove this email plus its adjacent wait step so no orphan 'wait' is left.
-    if (stepIdx > 0 && newSteps[stepIdx - 1].step_type === 'wait') {
-      newSteps.splice(stepIdx - 1, 2) // email preceded by a wait -> remove both
-    } else if (stepIdx === 0 && newSteps[1]?.step_type === 'wait') {
-      newSteps.splice(0, 2) // first email followed by a wait -> remove both, else the flow starts with a delay
-    } else {
-      newSteps.splice(stepIdx, 1)
-    }
-
-    setSteps(newSteps)
-  }
-
-  const updateWaitDelay = (stepIndex: number, value: number, unit: 'minutes' | 'hours' | 'days') => {
-    const newSteps = [...steps]
-    const minutes = unit === 'days' ? value * 1440 : unit === 'hours' ? value * 60 : value
-
-    newSteps[stepIndex] = {
-      ...newSteps[stepIndex],
-      delay_minutes: minutes,
-      config: { delay_unit: unit, delay_value: value }
-    }
-    setSteps(newSteps)
-  }
-
-  const updateEmailSubject = (stepIndex: number, subject: string) => {
-    const newSteps = [...steps]
-
-    newSteps[stepIndex] = {
-      ...newSteps[stepIndex],
-      config: { ...newSteps[stepIndex].config, subject }
-    }
-    setSteps(newSteps)
-  }
-
-  const handleSave = async () => {
-    if (!name.trim()) {
-      setError('Automation name is required')
-
-      return
-    }
-
-    try {
-      setSaving(true)
-      setError(null)
-
-      const payload: CreateAutomationPayload = {
-        name: name.trim(),
-        description: description.trim(),
-        trigger_type: triggerType,
-        trigger_config: {
-          list_id: triggerListId || null,
-          exit_criteria: exitCriteria
-        },
-        steps: steps.map((s, i) => ({
-          step_order: i + 1,
-          step_type: s.step_type,
-          config: s.config,
-          delay_minutes: s.delay_minutes
-        }))
-      }
-
-      if (automationId) {
-        await automationService.update(automationId, payload)
-      } else {
-        await automationService.create(payload)
-      }
-
-      setSuccess(true)
-      setTimeout(() => router.push(`/${locale}/automations/list`), 1000)
-    } catch (err: any) {
-      setError(err?.response?.data?.message || 'Failed to save automation')
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const getDelayDisplay = (step: StepFormData) => {
-    if (step.config?.delay_unit && step.config?.delay_value) {
-      return { value: step.config.delay_value, unit: step.config.delay_unit }
-    }
-
-    // No stored unit/value (e.g. a record from another client) — derive from delay_minutes
-    // instead of assuming days, which would turn a 60-minute wait into "1 day".
-    const mins = step.delay_minutes || 0
-
-    if (mins > 0 && mins % 1440 === 0) return { value: mins / 1440, unit: 'days' }
-    if (mins > 0 && mins % 60 === 0) return { value: mins / 60, unit: 'hours' }
-
-    return { value: mins || 1, unit: 'minutes' }
-  }
-
-  if (loading) {
+  if (!data) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', py: 12 }}>
-        <CircularProgress />
-      </Box>
+      <div className='flex justify-center p-16'>
+        <CircularProgress aria-label='Loading' />
+      </div>
     )
   }
 
-  // Separate email steps and wait steps for rendering
-  let emailNumber = 0
-
-  return (
-    <Box>
-      {/* Header */}
-      <div className='mbe-6'>
-        <PageHeader
-          channel='email'
-          title={automationId ? 'Edit automation' : 'New automation'}
-          back={{ label: 'Automations', href: `/${locale}/automations/list` }}
-          actions={
-            <>
-              <Button variant='outlined' color='secondary' onClick={() => router.push(`/${locale}/automations/list`)}>
-                Cancel
-              </Button>
-              <Button variant='contained' onClick={handleSave} disabled={saving}>
-                {saving ? <CircularProgress size={20} /> : 'Save'}
-              </Button>
-            </>
-          }
-        />
-      </div>
-
-      {error && (
-        <Alert severity='error' sx={{ mb: 3 }} onClose={() => setError(null)}>
-          {error}
-        </Alert>
-      )}
-      {success && (
-        <Alert severity='success' sx={{ mb: 3 }}>
-          Automation saved
-        </Alert>
-      )}
-
-      {/* Step 1: Automation Name */}
-      <Card sx={{ mb: 4 }}>
-        <CardContent>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
-            <Chip
-              label='1'
-              size='small'
-              color='primary'
-              variant='outlined'
-              sx={{ borderRadius: '50%', fontWeight: 700 }}
-            />
-            <Typography variant='subtitle1' fontWeight={700}>
-              What is the name of this automation?
-            </Typography>
-          </Box>
-          <TextField
-            fullWidth
-            label='Automation name'
-            required
-            value={name}
-            onChange={e => setName(e.target.value)}
-            sx={{ maxWidth: 500 }}
-          />
-        </CardContent>
-      </Card>
-
-      {/* Step 2: Entry Criteria */}
-      <Card sx={{ mb: 4 }}>
-        <CardContent>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
-            <Chip
-              label='2'
-              size='small'
-              color='primary'
-              variant='outlined'
-              sx={{ borderRadius: '50%', fontWeight: 700 }}
-            />
-            <Typography variant='subtitle1' fontWeight={700}>
-              When will your contacts enter the automation?
-            </Typography>
-          </Box>
-          <Typography variant='body2' color='text.secondary' sx={{ mb: 2, ml: 5 }}>
-            An automation can be triggered when someone is added to a list or segment.
-          </Typography>
-
-          <Box sx={{ ml: 5 }}>
-            <Typography variant='overline' sx={{ fontWeight: 600, color: 'text.secondary' }}>
-              Entry Criteria{' '}
-              <Typography component='span' color='error.main'>
-                *
-              </Typography>
-            </Typography>
-
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                flexWrap: 'wrap',
-                gap: 2,
-                mt: 1,
-                p: 2,
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: 1,
-                maxWidth: 500
-              }}
-            >
-              <Typography variant='body2'>The first time a contact is added to</Typography>
-              <FormControl size='small' sx={{ minWidth: 180 }}>
-                <Select value={triggerListId} onChange={e => setTriggerListId(e.target.value)} displayEmpty>
-                  <MenuItem value=''>All contacts</MenuItem>
-                  {lists.map(list => (
-                    <MenuItem key={list.id} value={list.id}>
-                      {list.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-              <IconButton size='small' aria-label='Edit'>
-                <i className='tabler-edit text-[16px]' />
-              </IconButton>
-            </Box>
-          </Box>
-        </CardContent>
-      </Card>
-
-      {/* Step 3: Exit Criteria */}
-      <Card sx={{ mb: 4 }}>
-        <CardContent>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
-            <Chip
-              label='3'
-              size='small'
-              color='primary'
-              variant='outlined'
-              sx={{ borderRadius: '50%', fontWeight: 700 }}
-            />
-            <Typography variant='subtitle1' fontWeight={700}>
-              When will your contacts leave the automation?
-            </Typography>
-          </Box>
-          <Typography variant='body2' color='text.secondary' sx={{ mb: 2, ml: 5 }}>
-            Decide whether contacts will receive all emails in your series, exit once they no longer meet the entry
-            criteria, or exit once they meet your own specified criteria.
-          </Typography>
-
-          <Box sx={{ ml: 5 }}>
-            <Typography variant='overline' sx={{ fontWeight: 600, color: 'text.secondary' }}>
-              Exit Criteria{' '}
-              <Typography component='span' color='error.main'>
-                *
-              </Typography>
-            </Typography>
-
-            <RadioGroup value={exitCriteria} onChange={e => setExitCriteria(e.target.value)} sx={{ mt: 1 }}>
-              <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1, p: 0 }}>
-                <FormControlLabel
-                  value='all_emails_sent'
-                  control={<Radio />}
-                  label='Contacts have received all emails in the automation.'
-                  sx={{ m: 0, px: 2, py: 1, width: '100%', borderBottom: '1px solid', borderColor: 'divider' }}
-                />
-                <FormControlLabel
-                  value='no_longer_meets_entry'
-                  control={<Radio />}
-                  label='Contacts no longer meet the entry criteria.'
-                  sx={{ m: 0, px: 2, py: 1, width: '100%', borderBottom: '1px solid', borderColor: 'divider' }}
-                />
-                <FormControlLabel
-                  value='custom_criteria'
-                  control={<Radio />}
-                  label='Contact meets following criteria'
-                  sx={{ m: 0, px: 2, py: 1, width: '100%' }}
-                />
-              </Box>
-            </RadioGroup>
-          </Box>
-        </CardContent>
-      </Card>
-
-      {/* Step 4: Description / Categories */}
-      <Card sx={{ mb: 4 }}>
-        <CardContent>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
-            <Chip
-              label='4'
-              size='small'
-              color='primary'
-              variant='outlined'
-              sx={{ borderRadius: '50%', fontWeight: 700 }}
-            />
-            <Typography variant='subtitle1' fontWeight={700}>
-              Automation details
-            </Typography>
-          </Box>
-          <Box sx={{ ml: 5 }}>
-            <Grid container spacing={3}>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
-                  fullWidth
-                  label='Description'
-                  value={description}
-                  onChange={e => setDescription(e.target.value)}
-                  multiline
-                  rows={2}
-                />
-              </Grid>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <FormControl fullWidth>
-                  <InputLabel>Trigger type</InputLabel>
-                  <Select value={triggerType} label='Trigger type' onChange={e => setTriggerType(e.target.value)}>
-                    <MenuItem value='subscriber_added'>Subscriber added to list</MenuItem>
-                    <MenuItem value='manual'>Manual trigger</MenuItem>
-                    <MenuItem value='campaign_open'>Campaign opened</MenuItem>
-                    <MenuItem value='campaign_click'>Campaign link clicked</MenuItem>
-                  </Select>
-                </FormControl>
-              </Grid>
-            </Grid>
-          </Box>
-        </CardContent>
-      </Card>
-
-      {/* Step 5: Email Sequence */}
-      <Card sx={{ mb: 4 }}>
-        <CardContent>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
-            <Chip
-              label='5'
-              size='small'
-              color='primary'
-              variant='outlined'
-              sx={{ borderRadius: '50%', fontWeight: 700 }}
-            />
-            <Typography variant='subtitle1' fontWeight={700}>
-              What email(s) are included in your automation?
-            </Typography>
-          </Box>
-          <Typography variant='body2' color='text.secondary' sx={{ mb: 3, ml: 5 }}>
-            You can choose to send a single message or create a series of messages to be sent at time intervals you
-            define.
-          </Typography>
-
-          {/* Visual Flow */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mt: 2 }}>
-            {steps.map((step, index) => {
-              if (step.step_type === 'send_email') {
-                emailNumber++
-                const currentEmailNum = emailNumber
-
-                return (
-                  <Box key={index} sx={{ width: '100%', maxWidth: 700 }}>
-                    {/* Connector line */}
-                    {index > 0 && (
-                      <Box sx={{ display: 'flex', justifyContent: 'center', my: 0 }}>
-                        <Box sx={{ width: 2, height: 24, bgcolor: 'divider' }} />
-                      </Box>
-                    )}
-
-                    {/* Send immediately badge (only for first email) */}
-                    {index === 0 && (
-                      <>
-                        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 0 }}>
-                          <Chip
-                            label='Send the first email instantly'
-                            variant='outlined'
-                            icon={<i className='tabler-send text-[16px]' />}
-                            sx={{ borderStyle: 'dashed' }}
-                          />
-                        </Box>
-                        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-                          <Box sx={{ width: 2, height: 24, bgcolor: 'divider' }} />
-                        </Box>
-                      </>
-                    )}
-
-                    {/* Email Card */}
-                    <Box
-                      sx={{
-                        border: '1px solid',
-                        borderColor: 'divider',
-                        borderRadius: 2,
-                        p: 2.5,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 2,
-                        position: 'relative',
-                        '&:hover': { borderColor: 'primary.main', boxShadow: 1 }
-                      }}
-                    >
-                      {/* Email label */}
-                      <Box
-                        sx={{
-                          position: 'absolute',
-                          left: -1,
-                          top: '50%',
-                          transform: 'translateY(-50%)',
-                          bgcolor: 'primary.main',
-                          color: 'primary.contrastText',
-                          px: 0.8,
-                          py: 2,
-                          borderRadius: '4px 0 0 4px',
-                          writingMode: 'vertical-rl',
-                          textOrientation: 'mixed',
-                          fontSize: '0.65rem',
-                          fontWeight: 700,
-                          letterSpacing: 1
-                        }}
-                      >
-                        EMAIL {currentEmailNum}
-                      </Box>
-
-                      {/* Email icon */}
-                      <Box
-                        sx={{
-                          width: 56,
-                          height: 56,
-                          bgcolor: 'action.hover',
-                          borderRadius: 1,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          ml: 3,
-                          flexShrink: 0
-                        }}
-                      >
-                        <i className='tabler-mail text-[28px]' style={{ color: 'var(--mui-palette-primary-main)' }} />
-                      </Box>
-
-                      {/* Subject + Sender */}
-                      <Box sx={{ flex: 1, ml: 1 }}>
-                        <TextField
-                          size='small'
-                          label='Subject'
-                          required
-                          fullWidth
-                          value={step.config?.subject || ''}
-                          onChange={e => updateEmailSubject(index, e.target.value)}
-                          placeholder={`Email ${currentEmailNum} subject line`}
-                        />
-                      </Box>
-
-                      {/* Remove button */}
-                      {steps.filter(s => s.step_type === 'send_email').length > 1 && (
-                        <IconButton
-                          size='small'
-                          color='error'
-                          aria-label='Remove email step'
-                          onClick={() => removeEmailStep(currentEmailNum - 1)}
-                          sx={{ flexShrink: 0 }}
-                        >
-                          <i className='tabler-trash text-[18px]' />
-                        </IconButton>
-                      )}
-                    </Box>
-                  </Box>
-                )
-              }
-
-              if (step.step_type === 'wait') {
-                const { value, unit } = getDelayDisplay(step)
-
-                return (
-                  <Box key={index} sx={{ width: '100%', maxWidth: 700 }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-                      <Box sx={{ width: 2, height: 24, bgcolor: 'divider' }} />
-                    </Box>
-                    <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 1.5,
-                          border: '1px dashed',
-                          borderColor: 'divider',
-                          borderRadius: 2,
-                          px: 3,
-                          py: 1.5,
-                          bgcolor: 'action.hover'
-                        }}
-                      >
-                        <i className='tabler-clock text-[18px]' style={{ color: 'var(--mui-palette-warning-main)' }} />
-                        <Typography variant='body2' fontWeight={600}>
-                          Wait
-                        </Typography>
-                        <TextField
-                          size='small'
-                          type='number'
-                          value={value}
-                          onChange={e => {
-                            const v = parseInt(e.target.value) || 1
-
-                            updateWaitDelay(index, v, unit as 'minutes' | 'hours' | 'days')
-                          }}
-                          inputProps={{ min: 1, max: 365, 'aria-label': 'How long to wait' }}
-                          sx={{ width: 70 }}
-                        />
-                        <Select
-                          size='small'
-                          value={unit}
-                          onChange={e => updateWaitDelay(index, value, e.target.value as 'minutes' | 'hours' | 'days')}
-                          sx={{ minWidth: 100 }}
-                        >
-                          <MenuItem value='minutes'>minute(s)</MenuItem>
-                          <MenuItem value='hours'>hour(s)</MenuItem>
-                          <MenuItem value='days'>day(s)</MenuItem>
-                        </Select>
-                      </Box>
-                    </Box>
-                  </Box>
-                )
-              }
-
-              return null
-            })}
-
-            {/* Add Email button */}
-            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 0 }}>
-              <Box sx={{ width: 2, height: 24, bgcolor: 'divider' }} />
-            </Box>
-            <Button
-              variant='outlined'
-              startIcon={<i className='tabler-plus' />}
-              onClick={addEmailStep}
-              sx={{ borderStyle: 'dashed' }}
-            >
-              Add another email
-            </Button>
-          </Box>
-        </CardContent>
-      </Card>
-
-      {/* Save Button at bottom */}
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mb: 4 }}>
-        <Button variant='outlined' onClick={() => router.push(`/${locale}/automations/list`)}>
-          Cancel
-        </Button>
-        <Button variant='contained' size='large' onClick={handleSave} disabled={saving}>
-          {saving ? <CircularProgress size={20} /> : automationId ? 'Update automation' : 'Save automation'}
-        </Button>
-      </Box>
-    </Box>
-  )
+  return <Editor saved={data.saved} options={data.options} locale={locale} />
 }
 
 export default AutomationEditor

@@ -44,9 +44,9 @@ func validateSubscriberID(c echo.Context) (string, error) {
 }
 
 func (h *SubscriberHandler) List(c echo.Context) error {
-	// Non-admin users get a fresh/clean view (no shared Listmonk data)
+	// Everybody but admins works with the subscribers of their own account
 	if !isAdmin(c) {
-		return emptyListmonkList(c)
+		return emailBook{h.db}.Subscribers(c)
 	}
 
 	params := map[string]string{}
@@ -78,13 +78,13 @@ func (h *SubscriberHandler) List(c echo.Context) error {
 }
 
 func (h *SubscriberHandler) Get(c echo.Context) error {
-	if !isAdmin(c) {
-		return response.NotFound(c, "Subscriber not found")
+	id, err := validateSubscriberID(c)
+	if id == "" {
+		return err
 	}
 
-	id, err := validateSubscriberID(c)
-	if err != nil {
-		return err
+	if !isAdmin(c) {
+		return emailBook{h.db}.GetSubscriber(c, id)
 	}
 
 	data, statusCode, err := h.lm.Get(fmt.Sprintf("/subscribers/%s", id), nil)
@@ -98,7 +98,7 @@ func (h *SubscriberHandler) Get(c echo.Context) error {
 
 func (h *SubscriberHandler) Create(c echo.Context) error {
 	if !isAdmin(c) {
-		return adminOnly(c)
+		return emailBook{h.db}.CreateSubscriber(c)
 	}
 
 	var payload map[string]interface{}
@@ -115,13 +115,13 @@ func (h *SubscriberHandler) Create(c echo.Context) error {
 }
 
 func (h *SubscriberHandler) Update(c echo.Context) error {
-	if !isAdmin(c) {
-		return adminOnly(c)
+	id, err := validateSubscriberID(c)
+	if id == "" {
+		return err
 	}
 
-	id, err := validateSubscriberID(c)
-	if err != nil {
-		return err
+	if !isAdmin(c) {
+		return emailBook{h.db}.UpdateSubscriber(c, id)
 	}
 
 	var payload map[string]interface{}
@@ -139,13 +139,13 @@ func (h *SubscriberHandler) Update(c echo.Context) error {
 }
 
 func (h *SubscriberHandler) Delete(c echo.Context) error {
-	if !isAdmin(c) {
-		return adminOnly(c)
+	id, err := validateSubscriberID(c)
+	if id == "" {
+		return err
 	}
 
-	id, err := validateSubscriberID(c)
-	if err != nil {
-		return err
+	if !isAdmin(c) {
+		return emailBook{h.db}.DeleteSubscriber(c, id)
 	}
 
 	data, statusCode, err := h.lm.Delete(fmt.Sprintf("/subscribers/%s", id))
@@ -159,7 +159,7 @@ func (h *SubscriberHandler) Delete(c echo.Context) error {
 
 func (h *SubscriberHandler) DeleteAll(c echo.Context) error {
 	if !isAdmin(c) {
-		return adminOnly(c)
+		return emailBook{h.db}.DeleteSubscribers(c)
 	}
 
 	// Fetch all subscriber IDs from Listmonk (paginated)

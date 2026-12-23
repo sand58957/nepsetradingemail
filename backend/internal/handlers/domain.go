@@ -6,6 +6,7 @@ import (
 	"crypto/rsa"
 	"crypto/x509"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
 	"errors"
@@ -125,27 +126,14 @@ func generateDKIMKeyPair() (privateKeyPEM string, publicKeyBase64 string, err er
 // Verification hash
 // --------------------------------------------------------------------------
 
-func domainVerificationHash(domain string) string {
-	var hash int32 = 0
-	for i := 0; i < len(domain); i++ {
-		hash = (hash << 5) - hash + int32(domain[i])
-	}
+// newDomainCode makes the code an account puts into the DNS of a domain to show
+// that it is theirs. Every account gets another one: a code that others can also
+// have would let them verify a domain as soon as its owner has set it up.
+func newDomainCode() string {
+	code := make([]byte, 16)
+	_, _ = rand.Read(code) // never fails
 
-	var abs int64
-	if hash < 0 {
-		abs = -int64(hash)
-	} else {
-		abs = int64(hash)
-	}
-
-	hex := fmt.Sprintf("%08x", abs)
-
-	runes := []rune(hex)
-	for i, j := 0, len(runes)-1; i < j; i, j = i+1, j-1 {
-		runes[i], runes[j] = runes[j], runes[i]
-	}
-
-	return hex + string(runes) + hex + "cfa4334fc1"
+	return hex.EncodeToString(code)
 }
 
 // --------------------------------------------------------------------------
@@ -260,7 +248,7 @@ func (h *DomainHandler) Create(c echo.Context) error {
 	}
 
 	// Generate verification hash
-	verifyHash := domainVerificationHash(domain)
+	verifyHash := newDomainCode()
 
 	var privKey, pubKey string
 	var sendgridDomainID int
@@ -598,7 +586,7 @@ func (h *DomainHandler) Verify(c echo.Context) error {
 
 	if allPassed {
 		_, _ = h.db.Exec(
-			`UPDATE app_domains SET status = 'verified', verified_at = $1, updated_at = $1 WHERE id = $2`,
+			`UPDATE app_domains SET status = 'verified', verified_at = COALESCE(verified_at, $1), updated_at = $1 WHERE id = $2`,
 			now, d.ID)
 	} else {
 		_, _ = h.db.Exec(
@@ -763,7 +751,7 @@ func (h *DomainHandler) verifyAllPendingDomains() {
 
 		if allPassed {
 			_, _ = h.db.Exec(
-				`UPDATE app_domains SET status = 'verified', verified_at = $1, updated_at = $1 WHERE id = $2`,
+				`UPDATE app_domains SET status = 'verified', verified_at = COALESCE(verified_at, $1), updated_at = $1 WHERE id = $2`,
 				now, d.ID)
 			log.Printf("INFO: auto-verify: domain %s (%s) VERIFIED", d.Domain, d.Type)
 		} else {
@@ -929,11 +917,12 @@ func verifyTXT(txtRecords []string, lookupErr error, hash string) DnsRecordResul
 	for _, txt := range txtRecords {
 		if strings.HasPrefix(txt, "nepsefilling-domain-verification=") {
 			found = txt
+
+			// Two accounts of the same owner each have a code of their own
 			if txt == expected {
 				status = "pass"
+				break
 			}
-
-			break
 		}
 	}
 

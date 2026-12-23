@@ -217,10 +217,6 @@ func (h *DashboardHandler) GetActivity(c echo.Context) error {
 
 	only := c.QueryParam("channel")
 
-	// Email figures cover the whole platform, so only admins get them, as in GetStats
-	role := middleware.GetUserRole(c)
-	withEmail := role == "admin" || role == "superadmin"
-
 	var (
 		wg       sync.WaitGroup
 		channels []*channelActivity
@@ -249,12 +245,17 @@ func (h *DashboardHandler) GetActivity(c echo.Context) error {
 		}()
 	}
 
-	if withEmail {
-		start(newChannelActivity("email", period, false, false), func(a *channelActivity) (err error) {
+	// Admins see the emails of the whole platform, everybody else those of their
+	// account, as in GetStats
+	start(newChannelActivity("email", period, false, false), func(a *channelActivity) (err error) {
+		if isAdmin(c) {
 			emails, err = h.emailActivity(period, a)
-			return err
-		})
-	}
+		} else {
+			emails, err = h.ownEmailActivity(accountID, period, a)
+		}
+
+		return err
+	})
 
 	for _, ch := range activityChannels {
 		start(newChannelActivity(ch.id, period, true, ch.hasRead), func(a *channelActivity) error {
@@ -468,6 +469,63 @@ func (h *DashboardHandler) emailActivity(p activityPeriod, a *channelActivity) (
 	}
 
 	return campaigns, nil
+}
+
+// ownEmailSends are the emails of one account ($1) and when each went out or failed
+const ownEmailSends = `
+	SELECT r.updated_at AS at, r.status FROM email_campaign_recipients r JOIN email_campaigns c ON c.id = r.campaign_id
+	WHERE c.account_id = $1 AND r.status IN ('sent', 'failed')
+	UNION ALL
+	SELECT g.created_at, g.status FROM app_automation_logs g JOIN app_automations t ON t.id = g.automation_id
+	WHERE t.account_id = $1 AND g.status IN ('sent', 'failed')`
+
+// ownEmailActivity counts the emails of one account: its campaigns, and what its
+// automations sent.
+func (h *DashboardHandler) ownEmailActivity(accountID int, p activityPeriod, a *channelActivity) ([]activityCampaign, error) {
+	a.ContactSeries = make([]int, len(p.columns))
+
+	var added []struct {
+		Day   time.Time `db:"day"`
+		Count int       `db:"count"`
+	}
+	if err := h.db.Select(&added, `SELECT (created_at AT TIME ZONE 'Asia/Kathmandu')::date AS day, COUNT(*) AS count
+		FROM email_subscribers WHERE account_id = $1 GROUP BY 1`, accountID); err != nil {
+		return nil, err
+	}
+
+	for _, d := range added {
+		a.addContacts(p, inNepal(d.Day), d.Count)
+	}
+
+	if err := h.db.Get(&a.EverSent, "SELECT EXISTS (SELECT 1 FROM ("+ownEmailSends+") s WHERE status = 'sent')", accountID); err != nil {
+		return nil, err
+	}
+
+	var hours []struct {
+		At time.Time `db:"at"`
+		messageCounts
+	}
+	if err := h.db.Select(&hours, `SELECT date_trunc('hour', at AT TIME ZONE 'Asia/Kathmandu') AS at,
+			COUNT(*) FILTER (WHERE status = 'sent') AS sent, COUNT(*) FILTER (WHERE status = 'failed') AS failed
+		FROM (`+ownEmailSends+`) s WHERE at >= $2 GROUP BY 1`, accountID, p.previousStart); err != nil {
+		return nil, err
+	}
+
+	for _, d := range hours {
+		a.add(p, inNepal(d.At), d.messageCounts)
+	}
+
+	campaigns := []activityCampaign{}
+	err := h.db.Select(&campaigns, `SELECT 'email' AS channel, c.id, c.name, c.status, COALESCE(c.started_at, c.created_at) AS date,
+			c.send_at AS scheduled_at, n.to_send AS target, n.sent, n.failed`+ownCampaignTables+`
+		WHERE c.account_id = $1 ORDER BY c.status IN ('scheduled', 'draft') DESC, date DESC LIMIT 50`, accountID)
+	if err != nil {
+		return nil, err
+	}
+
+	err = h.db.Get(&a.Campaigns, "SELECT COUNT(*) FROM email_campaigns WHERE account_id = $1", accountID)
+
+	return campaigns, err
 }
 
 // activityCampaigns returns the account's latest campaigns across the channels,

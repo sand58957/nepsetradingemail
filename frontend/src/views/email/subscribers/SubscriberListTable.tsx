@@ -52,6 +52,7 @@ import OptionMenu from '@core/components/option-menu'
 
 // Hook Imports
 import { useMobileBreakpoint } from '@/hooks/useMobileBreakpoint'
+import useOwnEmailBook from '@/hooks/useOwnEmailBook'
 
 // Styles Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -88,6 +89,7 @@ const SubscriberListTable = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [searchDebounce, setSearchDebounce] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('all')
+  const [listFilter, setListFilter] = useState(0)
 
   // Dialog states
   const [addDialogOpen, setAddDialogOpen] = useState(false)
@@ -116,6 +118,7 @@ const SubscriberListTable = () => {
   const [submitting, setSubmitting] = useState(false)
 
   const isMobile = useMobileBreakpoint()
+  const ownBook = useOwnEmailBook()
 
   // Debounce search input
   useEffect(() => {
@@ -137,7 +140,13 @@ const SubscriberListTable = () => {
         per_page: perPage
       }
 
-      if (searchDebounce) {
+      if (ownBook) {
+        params.search = searchDebounce
+        params.status = statusFilter === 'all' ? '' : statusFilter
+        params.list_id = listFilter
+      }
+
+      if (searchDebounce && !ownBook) {
         // Sanitize: escape SQL special chars and strip dangerous patterns
         // Escape SQL string + LIKE wildcards; strip only genuinely dangerous chars.
         // Do NOT strip backslashes (they ARE the wildcard escaping) or hyphens (valid in
@@ -154,7 +163,7 @@ const SubscriberListTable = () => {
         params.query = `subscribers.name ILIKE '%${sanitized}%' OR subscribers.email ILIKE '%${sanitized}%'`
       }
 
-      if (statusFilter !== 'all') {
+      if (statusFilter !== 'all' && !ownBook) {
         const allowed = ['enabled', 'disabled', 'blocklisted', 'unconfirmed', 'unsubscribed']
 
         if (allowed.includes(statusFilter)) {
@@ -176,7 +185,7 @@ const SubscriberListTable = () => {
     } finally {
       setLoading(false)
     }
-  }, [page, perPage, searchDebounce, statusFilter])
+  }, [page, perPage, searchDebounce, statusFilter, listFilter, ownBook])
 
   // Fetch on mount and when params change
   useEffect(() => {
@@ -211,14 +220,18 @@ const SubscriberListTable = () => {
     setSubmitting(true)
 
     try {
-      await subscriberService.create({
+      const { data: added } = await subscriberService.create({
         name: newSubscriber.name,
         email: newSubscriber.email,
         status: newSubscriber.status,
         lists: newSubscriber.lists
       })
 
-      setSnackbar({ open: true, message: 'Subscriber added successfully', severity: 'success' })
+      setSnackbar(
+        added?.status === 'unsubscribed'
+          ? { open: true, message: 'Added, but this person unsubscribed before and gets no emails', severity: 'error' }
+          : { open: true, message: 'Subscriber added successfully', severity: 'success' }
+      )
       setAddDialogOpen(false)
       setNewSubscriber({ name: '', email: '', status: 'enabled', lists: [] })
       fetchSubscribers()
@@ -398,11 +411,32 @@ const SubscriberListTable = () => {
               <MenuItem value='enabled'>Enabled</MenuItem>
               <MenuItem value='disabled'>Disabled</MenuItem>
               <MenuItem value='blocklisted'>Blocklisted</MenuItem>
+              {ownBook && <MenuItem value='unsubscribed'>Unsubscribed</MenuItem>}
               {/* Uncomment below if using Listmonk v4+ which supports these statuses */}
               {/* <MenuItem value='unconfirmed'>Unconfirmed</MenuItem> */}
               {/* <MenuItem value='unsubscribed'>Unsubscribed</MenuItem> */}
             </Select>
           </FormControl>
+          {ownBook && availableLists.length > 0 && (
+            <FormControl size='small' className='min-is-[150px] max-sm:is-full'>
+              <InputLabel>List</InputLabel>
+              <Select
+                value={listFilter}
+                label='List'
+                onChange={e => {
+                  setListFilter(Number(e.target.value))
+                  setPage(0)
+                }}
+              >
+                <MenuItem value={0}>All</MenuItem>
+                {availableLists.map(list => (
+                  <MenuItem key={list.id} value={list.id}>
+                    {list.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          )}
           <div className='flex items-center gap-2 mis-auto'>
             <Button variant='contained' onClick={() => setAddDialogOpen(true)}>
               Add subscriber
@@ -558,8 +592,9 @@ const SubscriberListTable = () => {
                 value={availableLists.filter(l => newSubscriber.lists.includes(l.id))}
                 onChange={(_, selected) => setNewSubscriber({ ...newSubscriber, lists: selected.map(l => l.id) })}
                 disableCloseOnSelect
-                renderOption={(props, option, { selected }) => (
-                  <li {...props} key={option.id}>
+                getOptionKey={option => option.id}
+                renderOption={({ key, ...props }, option, { selected }) => (
+                  <li key={key} {...props}>
                     <Checkbox checked={selected} className='mr-2' />
                     {option.name}
                   </li>

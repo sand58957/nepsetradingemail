@@ -23,13 +23,13 @@ import (
 	"github.com/sandeep/nepsetradingemail/backend/internal/config"
 )
 
-// waTestDB builds the WhatsApp and SMS tables from the real migrations, in a
-// schema of their own inside the database WA_TEST_DSN points at, and drops that
-// schema when the test ends. Point it only at a disposable database, for example:
+// emptyTestDB makes an empty schema of its own inside the database WA_TEST_DSN
+// points at, and drops that schema when the test ends. Point it only at a
+// disposable database, for example:
 //
 //	docker run -d --rm --name wa-test-pg -e POSTGRES_PASSWORD=test -p 127.0.0.1:55439:5432 postgres:17-alpine
 //	WA_TEST_DSN='postgres://postgres:test@127.0.0.1:55439/postgres?sslmode=disable' go test ./internal/handlers/
-func waTestDB(t *testing.T) *sqlx.DB {
+func emptyTestDB(t *testing.T) *sqlx.DB {
 	t.Helper()
 
 	dsn := os.Getenv("WA_TEST_DSN")
@@ -70,6 +70,16 @@ func waTestDB(t *testing.T) *sqlx.DB {
 	if err := db.Get(&current, "SELECT current_schema()"); err != nil || current != schema {
 		t.Fatalf("tests must run in schema %s, got %q (%v)", schema, current, err)
 	}
+
+	return db
+}
+
+// waTestDB builds the WhatsApp and SMS tables from the real migrations, in an
+// empty test schema.
+func waTestDB(t *testing.T) *sqlx.DB {
+	t.Helper()
+
+	db := emptyTestDB(t)
 
 	// Tables the WhatsApp migrations reference but do not create.
 	db.MustExec(`CREATE TABLE app_accounts (id SERIAL PRIMARY KEY);

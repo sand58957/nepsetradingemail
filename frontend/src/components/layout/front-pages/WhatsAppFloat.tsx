@@ -64,12 +64,13 @@ const WhatsAppFloat = () => {
       {/* Tooltip */}
       {showTooltip && (
         <div
+          className='nf-chat-tip'
           onClick={() => setShowTooltip(false)}
           style={{
             position: 'fixed',
             // At 375px this button covered all of the scroll-to-top control and
             // half the footer Subscribe button, which clipped to "Subs".
-            bottom: 150,
+            bottom: 'var(--tip-bottom, 150px)',
             [isRight ? 'right' : 'left']: 24,
             backgroundColor: '#fff',
             color: '#1a1a2e',
@@ -102,13 +103,14 @@ const WhatsAppFloat = () => {
 
       {/* WhatsApp Button */}
       <a
+        className='nf-chat'
         href={whatsappUrl}
         target='_blank'
         rel='noopener noreferrer'
         aria-label='Chat on WhatsApp'
         style={{
           position: 'fixed',
-          bottom: 24,
+          bottom: 'var(--chat-bottom, 24px)',
           [isRight ? 'right' : 'left']: 24,
           width: 56,
           height: 56,
@@ -140,6 +142,12 @@ const WhatsAppFloat = () => {
       <style
         dangerouslySetInnerHTML={{
           __html: `
+        /* Clear of the bar at the bottom of a phone, with "back to top" above it */
+        @media (max-width: 599px) {
+          .nf-chat { --chat-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); }
+          .nf-chat-tip { --tip-bottom: calc(10.75rem + env(safe-area-inset-bottom, 0px)); }
+          body:has(.nf-chat) .nf-to-top { inset-block-end: calc(11rem + env(safe-area-inset-bottom, 0px)); inset-inline-end: 32px; }
+        }
         @keyframes waFloatIn {
           from { opacity: 0; transform: translateY(20px) scale(0.8); }
           to { opacity: 1; transform: translateY(0) scale(1); }

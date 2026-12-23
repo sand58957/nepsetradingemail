@@ -27,42 +27,11 @@ import PageHeader from '@components/dashboard/PageHeader'
 
 // Util Imports
 import { formatDay } from '@components/dashboard/format'
+import readEmailFile, { NoEmailInZip } from '@/utils/readEmailFile'
 
 import type { Template, Campaign } from '@/types/email'
 import templateService from '@/services/templates'
 import campaignService from '@/services/campaigns'
-
-const UPLOAD_CONCURRENCY = 3
-
-const EXT_TO_MIME: Record<string, string> = {
-  png: 'image/png',
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  gif: 'image/gif',
-  svg: 'image/svg+xml',
-  webp: 'image/webp',
-  ico: 'image/x-icon'
-}
-
-const MIME_TO_EXT: Record<string, string> = {
-  'image/png': 'png',
-  'image/jpeg': 'jpg',
-  'image/gif': 'gif',
-  'image/webp': 'webp',
-  'image/svg+xml': 'svg'
-}
-
-const base64ToFile = (base64: string, mime: string, name: string): File => {
-  const bytes = atob(base64)
-  const buffer = new ArrayBuffer(bytes.length)
-  const view = new Uint8Array(buffer)
-
-  for (let i = 0; i < bytes.length; i++) {
-    view[i] = bytes.charCodeAt(i)
-  }
-
-  return new File([new Blob([buffer], { type: mime })], name, { type: mime })
-}
 
 const getDisplayName = (name: string): string => name.replace(/^\[[^\]]+\]\s*/, '')
 
@@ -184,131 +153,21 @@ const TemplateGallery = ({ campaignType }: TemplateGalleryProps) => {
     // Reset input so same file can be re-uploaded
     e.target.value = ''
 
-    const fileName = file.name.toLowerCase()
-
     setUploading(true)
     setUploadProgress('Processing template...')
 
     try {
-      let html = ''
-
-      if (fileName.endsWith('.zip')) {
-        const JSZip = (await import('jszip')).default
-        const zip = await JSZip.loadAsync(file)
-        const files = Object.keys(zip.files)
-
-        const htmlFile = files.find(f => f.toLowerCase().endsWith('.html') || f.toLowerCase().endsWith('.htm'))
-
-        if (!htmlFile) {
-          setErrorMsg('No HTML file found in the ZIP archive. Please include an .html or .htm file.')
-
-          return
-        }
-
-        html = await zip.files[htmlFile].async('string')
-
-        const imageFiles = files.filter(f => {
-          const ext = f.toLowerCase()
-
-          return (
-            ext.endsWith('.png') ||
-            ext.endsWith('.jpg') ||
-            ext.endsWith('.jpeg') ||
-            ext.endsWith('.gif') ||
-            ext.endsWith('.svg') ||
-            ext.endsWith('.webp') ||
-            ext.endsWith('.ico')
-          )
-        })
-
-        for (let i = 0; i < imageFiles.length; i += UPLOAD_CONCURRENCY) {
-          const chunk = imageFiles.slice(i, i + UPLOAD_CONCURRENCY)
-
-          setUploadProgress(
-            `Uploading images ${i + 1}-${Math.min(i + UPLOAD_CONCURRENCY, imageFiles.length)} of ${imageFiles.length}...`
-          )
-
-          const results = await Promise.allSettled(
-            chunk.map(async imgPath => {
-              const imgData = await zip.files[imgPath].async('blob')
-              const ext = imgPath.split('.').pop()?.toLowerCase() || 'png'
-              const mime = EXT_TO_MIME[ext] || 'image/png'
-              const imgFileName = imgPath.split('/').pop() || imgPath
-              const imageFile = new File([imgData], imgFileName, { type: mime })
-
-              const result = await templateService.uploadMedia(imageFile)
-
-              return { imgPath, imgFileName, url: result.data.url }
-            })
-          )
-
-          for (const result of results) {
-            if (result.status === 'fulfilled') {
-              const { imgPath, imgFileName, url } = result.value
-              const escapedPath = imgPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-              const escapedName = imgFileName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
-              html = html.replace(new RegExp(escapedPath, 'g'), url)
-
-              // Capture the surrounding quotes in groups instead of a lookbehind/lookahead —
-              // lookbehind throws a SyntaxError on Safari/iOS < 16.4, failing the whole upload.
-              html = html.replace(new RegExp(`(["'])([^"']*/)?${escapedName}(["'])`, 'g'), `$1${url}$3`)
-            } else {
-              console.error('Failed to upload image:', result.reason)
-            }
-          }
-        }
-      } else {
-        html = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader()
-
-          reader.onload = event => {
-            const content = event.target?.result as string
-
-            if (content) resolve(content)
-            else reject(new Error('Empty file'))
-          }
-
-          reader.onerror = reject
-          reader.readAsText(file)
-        })
-
-        const base64Regex = /data:(image\/[a-z+]+);base64,([A-Za-z0-9+/=]+)/g
-        const matches = [...html.matchAll(base64Regex)]
-
-        for (let i = 0; i < matches.length; i += UPLOAD_CONCURRENCY) {
-          const chunk = matches.slice(i, i + UPLOAD_CONCURRENCY)
-
-          setUploadProgress(
-            `Uploading images ${i + 1}-${Math.min(i + UPLOAD_CONCURRENCY, matches.length)} of ${matches.length}...`
-          )
-
-          const results = await Promise.allSettled(
-            chunk.map(async ([fullMatch, mime, base64Data], idx) => {
-              const ext = MIME_TO_EXT[mime] || 'png'
-              const imageFile = base64ToFile(base64Data, mime, `image-${i + idx}.${ext}`)
-              const result = await templateService.uploadMedia(imageFile)
-
-              return { fullMatch, url: result.data.url }
-            })
-          )
-
-          for (const result of results) {
-            if (result.status === 'fulfilled') {
-              html = html.replace(result.value.fullMatch, result.value.url)
-            } else {
-              // Keep original base64 if upload fails
-              console.error('Failed to upload embedded image:', result.reason)
-            }
-          }
-        }
-      }
+      const html = await readEmailFile(file, templateService.uploadMedia, setUploadProgress)
 
       sessionStorage.setItem('campaign_email_html_upload', html)
       router.push(`/${locale}/campaigns/create?type=${campaignType}&template=scratch&from_upload=true`)
     } catch (err) {
       console.error('Failed to process template file:', err)
-      setErrorMsg('Failed to process the template file. Please try again.')
+      setErrorMsg(
+        err instanceof NoEmailInZip
+          ? 'No HTML file found in the ZIP archive. Please include an .html or .htm file.'
+          : 'Failed to process the template file. Please try again.'
+      )
     } finally {
       setUploading(false)
       setUploadProgress('')

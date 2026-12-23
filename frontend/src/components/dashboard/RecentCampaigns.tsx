@@ -41,7 +41,9 @@ type Props = {
   title?: string
   rows: CampaignRow[]
   loading?: boolean
-  reachedLabel: string
+
+  /** Leave out when no campaign in the list reports it */
+  reachedLabel?: string
   countLabels: string[]
   allHref?: string
   createHref?: string
@@ -89,9 +91,11 @@ const RecentCampaigns = ({
               <th scope='col' className={styles.number}>
                 Sent
               </th>
-              <th scope='col' className={styles.rate}>
-                {reachedLabel}
-              </th>
+              {reachedLabel && (
+                <th scope='col' className={styles.rate}>
+                  {reachedLabel}
+                </th>
+              )}
               {countLabels.map(label => (
                 <th key={label} scope='col' className={styles.number}>
                   {label}
@@ -120,21 +124,23 @@ const RecentCampaigns = ({
                     <td className={styles.number} data-label='Sent'>
                       {formatCount(row.sent)}
                     </td>
-                    <td className={styles.rate} data-label={reachedLabel}>
-                      {row.reached === null ? (
-                        '–'
-                      ) : (
-                        <div className={styles.rateRow}>
-                          <span className={styles.track} aria-hidden='true'>
-                            <span
-                              className={styles.fill}
-                              style={{ inlineSize: `${Math.min(100, (row.reached / row.sent) * 100)}%` }}
-                            />
-                          </span>
-                          <span>{formatPercent(row.reached, row.sent)}</span>
-                        </div>
-                      )}
-                    </td>
+                    {reachedLabel && (
+                      <td className={styles.rate} data-label={reachedLabel}>
+                        {row.reached === null ? (
+                          '–'
+                        ) : (
+                          <div className={styles.rateRow}>
+                            <span className={styles.track} aria-hidden='true'>
+                              <span
+                                className={styles.fill}
+                                style={{ inlineSize: `${Math.min(100, (row.reached / row.sent) * 100)}%` }}
+                              />
+                            </span>
+                            <span>{formatPercent(row.reached, row.sent)}</span>
+                          </div>
+                        )}
+                      </td>
+                    )}
                     {countLabels.map((label, index) => (
                       <td key={label} className={styles.number} data-label={label}>
                         {formatCount(row.counts[index])}
@@ -142,7 +148,11 @@ const RecentCampaigns = ({
                     ))}
                   </>
                 ) : (
-                  <td colSpan={2 + countLabels.length} className={styles.none} data-label='Results'>
+                  <td
+                    colSpan={(reachedLabel ? 2 : 1) + countLabels.length}
+                    className={styles.none}
+                    data-label='Results'
+                  >
                     Not sent yet
                   </td>
                 )}

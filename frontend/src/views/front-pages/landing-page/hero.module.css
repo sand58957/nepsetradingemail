@@ -1,5 +1,12 @@
-/* The banner, with the price finder laid across its lower edge */
+/* The banner, with the price finder laid across its lower edge. On a phone the two are one
+   card, like the first card of the dashboard. */
 .hero {
+  @media (max-width: 599px) {
+    padding-block: 0.75rem 2rem;
+    padding-inline: var(--gutter);
+    background-color: var(--nf-page);
+  }
+
   @media (min-width: 600px) {
     max-inline-size: calc(80rem + 2 * var(--gutter));
     margin-inline: auto;
@@ -18,6 +25,12 @@
   padding-inline: 1.25rem;
   background: linear-gradient(165deg, #1a56e8, #1442c2 48%, #0a2784);
   color: #fff;
+
+  @media (max-width: 599px) {
+    padding-block: 1.75rem;
+    border-start-start-radius: 20px;
+    border-start-end-radius: 20px;
+  }
 
   @media (min-width: 600px) {
     padding-inline: 2.5rem;
@@ -146,6 +159,14 @@
     0 0 0 1px rgb(11 31 75 / 6%),
     0 2px 6px rgb(11 31 75 / 8%),
     0 24px 48px -16px rgb(11 31 75 / 28%);
+
+  @media (max-width: 599px) {
+    margin: 0;
+    padding: 0.75rem;
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+    box-shadow: 0 0 0 1px var(--nf-line);
+  }
 
   @media (min-width: 900px) {
     margin-block-start: -5.5rem;

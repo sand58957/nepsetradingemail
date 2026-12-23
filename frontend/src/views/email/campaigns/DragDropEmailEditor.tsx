@@ -29,10 +29,14 @@ import { useColorScheme } from '@mui/material/styles'
 import type { EditorRef } from 'react-email-editor'
 
 import { useMobileBreakpoint } from '@/hooks/useMobileBreakpoint'
+import type { EmailDesign } from '@/services/ownCampaigns'
+import type { MediaItem } from '@/types/email'
 import campaignService from '@/services/campaigns'
 import subscriberService from '@/services/subscribers'
 import listService from '@/services/lists'
 import templateService from '@/services/templates'
+
+import OwnPictures from '@views/email/media/OwnPictures'
 
 import { blockCategories, BlockMiniPreview, blockRowTemplates } from './emailBlockData'
 
@@ -41,13 +45,22 @@ const EmailEditor = dynamic(() => import('react-email-editor'), { ssr: false })
 
 const DRAWER_WIDTH = 300
 
+/** Shown by the editor where a picture is still to be chosen */
+const SAMPLE_PICTURE = 'https://cdn.tools.unlayer.com/image/placeholder'
+
 // ─── Main Editor Component ───
-interface DragDropEmailEditorProps {
-  campaignType: string
-  onDone?: (html: string, json: object) => void
+export type OwnEmail = {
+  design?: EmailDesign
+  html: string
 }
 
-const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
+type DragDropEmailEditorProps =
+  | { campaignType: string; own?: undefined }
+
+  /** An email of a customer. The page that has it opens the editor over itself, and gets the result back. */
+  | { campaignType?: undefined; own: OwnEmail & { onDone: (email: OwnEmail) => void; onClose: () => void } }
+
+const DragDropEmailEditor = ({ campaignType, own }: DragDropEmailEditorProps) => {
   const router = useRouter()
   const { lang } = useParams()
   const searchParams = useSearchParams()
@@ -56,7 +69,7 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
   const unlayerRef = useRef<EditorRef | null>(null)
   const [activeCategory, setActiveCategory] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
-  const [drawerOpen, setDrawerOpen] = useState(true)
+  const [drawerOpen, setDrawerOpen] = useState(() => !own || window.innerWidth >= 1200)
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null)
   const [previewMenuAnchor, setPreviewMenuAnchor] = useState<null | HTMLElement>(null)
   const [actionsMenuAnchor, setActionsMenuAnchor] = useState<null | HTMLElement>(null)
@@ -65,6 +78,10 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
   const [testEmailSending, setTestEmailSending] = useState(false)
   const [previewHtml, setPreviewHtml] = useState<string | null>(null)
   const isMobile = useMobileBreakpoint()
+  const ownRef = useRef(own)
+  const changedRef = useRef(false)
+
+  const [pickingPicture, setPickingPicture] = useState(false)
   const { mode } = useColorScheme()
   const isDark = mode === 'dark'
   const [loadingTemplate, setLoadingTemplate] = useState(false)
@@ -81,6 +98,19 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
   const onReady = useCallback(
     (unlayer: EditorRef) => {
       unlayerRef.current = unlayer
+
+      if (ownRef.current) {
+        const { design, html } = ownRef.current
+
+        ;(unlayer as any).addEventListener('design:updated', () => {
+          changedRef.current = true
+        })
+
+        if (design) (unlayer as any).loadDesign(design)
+        else if (html) (unlayer as any).loadDesign({ html, classic: true })
+
+        return
+      }
 
       // Register custom image picker — opens media library instead of default file upload
       ;(unlayer as any).registerCallback('selectImage', (data: any, done: (result: { url: string }) => void) => {
@@ -201,6 +231,12 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
   )
 
   const handleGoBack = () => {
+    if (own) {
+      if (!changedRef.current || window.confirm('Leave the designer without your changes?')) own.onClose()
+
+      return
+    }
+
     router.push(`/${locale}/campaigns/create?type=${campaignType}`)
   }
 
@@ -210,6 +246,8 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
     if (unlayer) {
       ;(unlayer as any).exportHtml((data: { design: object; html: string }) => {
         const { html } = data
+
+        if (own) return own.onDone({ html, design: data.design as EmailDesign })
 
         sessionStorage.setItem('campaign_email_html', html)
         sessionStorage.setItem('campaign_email_design', JSON.stringify(data.design))
@@ -353,7 +391,8 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
         await templateService.create({
           name: saveTemplateName.trim(),
           type: 'html',
-          body: data.html
+          body: data.html,
+          ...(own && { design: data.design as EmailDesign })
         })
 
         setFeedbackMsg('Template saved successfully!')
@@ -367,6 +406,39 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
       } finally {
         setSavingTemplate(false)
       }
+    })
+  }
+
+  // The editor's own picture library is only for paying customers of Unlayer. So we put the picture
+  // into the design ourselves: into the first empty place for one, else below everything.
+  const handleAddPicture = ({ url, meta, filename }: MediaItem) => {
+    const unlayer = unlayerRef.current as any
+
+    setPickingPicture(false)
+    if (!unlayer) return
+
+    unlayer.saveDesign((design: any) => {
+      const src = { url, width: meta?.width, height: meta?.height }
+      const rows: any[] = design.body?.rows ?? []
+
+      const empty = rows
+        .flatMap(row => row.columns ?? [])
+        .flatMap(column => column.contents ?? [])
+        .find(({ type, values }) => type === 'image' && (!values.src?.url || values.src.url.startsWith(SAMPLE_PICTURE)))
+
+      if (empty) {
+        empty.values.src = { ...empty.values.src, ...src }
+      } else {
+        const values = { src, altText: filename.replace(/\.\w+$/, ''), textAlign: 'center', containerPadding: '10px' }
+
+        rows.push({ cells: [1], columns: [{ contents: [{ type: 'image', values }] }] })
+      }
+
+      unlayer.loadDesign({ ...design, body: { ...design.body, rows } })
+      changedRef.current = true
+      setFeedbackMsg(
+        empty ? 'Picture put into the empty place' : 'Picture added at the end. Drag it where you want it.'
+      )
     })
   }
 
@@ -384,6 +456,7 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
 
       updatedDesign.body.rows = [...updatedDesign.body.rows, JSON.parse(JSON.stringify(rowTemplate))]
       ;(unlayer as any).loadDesign(updatedDesign)
+      changedRef.current = true
 
       const name =
         blockName || blockCategories.flatMap(c => c.blocks).find(b => b.previewKey === previewKey)?.name || 'Block'
@@ -398,7 +471,13 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
     activeCat?.blocks.filter(b => (searchQuery ? b.name.toLowerCase().includes(searchQuery.toLowerCase()) : true)) || []
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 80px)', mx: -6, mt: -6 }}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        ...(own ? { height: '100dvh' } : { height: 'calc(100vh - 80px)', mx: -6, mt: -6 })
+      }}
+    >
       {/* Top Toolbar */}
       <Box
         sx={{
@@ -421,7 +500,10 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
             variant='outlined'
             size='small'
             onClick={handleGoBack}
+            aria-label='Go back'
             sx={{
+              minWidth: 40,
+              '& .MuiButton-startIcon': { mr: { xs: 0, sm: 2 } },
               color: '#fff',
               borderColor: 'rgba(255,255,255,0.3)',
               '&:hover': { borderColor: '#fff', bgcolor: 'rgba(255,255,255,0.08)' },
@@ -430,12 +512,36 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
             }}
             startIcon={<i className='tabler-arrow-left text-[16px]' />}
           >
-            Go back
+            <Box component='span' sx={{ display: { xs: 'none', sm: 'inline' } }}>
+              Go back
+            </Box>
           </Button>
         </Box>
 
         {/* Right: Action buttons */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          {own && (
+            <Button
+              size='small'
+              aria-label='My pictures'
+              onClick={() => setPickingPicture(true)}
+              sx={{
+                color: '#fff',
+                bgcolor: 'rgba(255,255,255,0.1)',
+                '&:hover': { bgcolor: 'rgba(255,255,255,0.2)' },
+                textTransform: 'none',
+                fontSize: '0.8rem',
+                px: { xs: 0, sm: 2 },
+                minWidth: 40
+              }}
+            >
+              <i className='tabler-photo text-[16px]' />
+              <Box component='span' sx={{ display: { xs: 'none', sm: 'inline' }, marginInlineStart: 2 }}>
+                My pictures
+              </Box>
+            </Button>
+          )}
+
           {/* Actions dropdown */}
           <Button
             size='small'
@@ -509,17 +615,19 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
               </ListItemIcon>
               <ListItemText>Preview mode</ListItemText>
             </MenuItem>
-            <MenuItem
-              onClick={() => {
-                setPreviewMenuAnchor(null)
-                setTestEmailOpen(true)
-              }}
-            >
-              <ListItemIcon>
-                <i className='tabler-send text-[18px]' />
-              </ListItemIcon>
-              <ListItemText>Send a test email</ListItemText>
-            </MenuItem>
+            {!own && (
+              <MenuItem
+                onClick={() => {
+                  setPreviewMenuAnchor(null)
+                  setTestEmailOpen(true)
+                }}
+              >
+                <ListItemIcon>
+                  <i className='tabler-send text-[18px]' />
+                </ListItemIcon>
+                <ListItemText>Send a test email</ListItemText>
+              </MenuItem>
+            )}
           </Menu>
 
           {/* Done editing */}
@@ -528,9 +636,12 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
             size='small'
             onClick={handleDoneEditing}
             startIcon={<i className='tabler-device-floppy text-[16px]' />}
-            sx={{ textTransform: 'none', fontWeight: 600, px: 2.5 }}
+            sx={{ textTransform: 'none', fontWeight: 600, px: { xs: 2, sm: 2.5 } }}
           >
-            Done editing
+            Done
+            <Box component='span' sx={{ display: { xs: 'none', sm: 'inline' }, whiteSpace: 'pre' }}>
+              {' editing'}
+            </Box>
           </Button>
         </Box>
       </Box>
@@ -599,13 +710,19 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
                   timer: { enabled: true },
                   video: { enabled: true }
                 },
-                mergeTags: [
-                  { name: 'Subscriber Name', value: '{{ .Subscriber.Name }}' },
-                  { name: 'Subscriber Email', value: '{{ .Subscriber.Email }}' },
-                  { name: 'Campaign Subject', value: '{{ .Campaign.Subject }}' },
-                  { name: 'Unsubscribe URL', value: '{{ UnsubscribeURL . }}' },
-                  { name: 'Message URL', value: '{{ MessageURL . }}' }
-                ]
+                mergeTags: own
+                  ? [
+                      { name: 'Name', value: '{name}', sample: 'Asha' },
+                      { name: 'Email address', value: '{email}', sample: 'asha@example.com' },
+                      { name: 'Unsubscribe link', value: '{unsubscribe}' }
+                    ]
+                  : [
+                      { name: 'Subscriber Name', value: '{{ .Subscriber.Name }}' },
+                      { name: 'Subscriber Email', value: '{{ .Subscriber.Email }}' },
+                      { name: 'Campaign Subject', value: '{{ .Campaign.Subject }}' },
+                      { name: 'Unsubscribe URL', value: '{{ UnsubscribeURL . }}' },
+                      { name: 'Message URL', value: '{{ MessageURL . }}' }
+                    ]
               } as any
             }
           />
@@ -805,6 +922,7 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
                 {/* Category items */}
                 <Box sx={{ overflowY: 'auto', flex: 1 }}>
                   {blockCategories
+                    .filter(cat => !own || cat.blocks.length > 0)
                     .filter(
                       cat =>
                         !searchQuery ||
@@ -960,6 +1078,26 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
         </DialogContent>
       </Dialog>
 
+      {/* The customer's own pictures */}
+      <Dialog
+        open={pickingPicture}
+        onClose={() => setPickingPicture(false)}
+        maxWidth='md'
+        fullWidth
+        fullScreen={isMobile}
+        aria-labelledby='pick-picture'
+      >
+        <DialogTitle id='pick-picture' className='flex items-center justify-between gap-4'>
+          Choose a picture
+          <IconButton aria-label='Close' onClick={() => setPickingPicture(false)}>
+            <i className='tabler-x' />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent>
+          <OwnPictures onPick={handleAddPicture} />
+        </DialogContent>
+      </Dialog>
+
       {/* Save as Template dialog */}
       <Dialog
         open={saveTemplateOpen}
@@ -974,8 +1112,9 @@ const DragDropEmailEditor = ({ campaignType }: DragDropEmailEditorProps) => {
         </DialogTitle>
         <DialogContent>
           <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>
-            Save this email design as a reusable template. You can find it under &ldquo;My templates&rdquo; in the
-            Template gallery.
+            {own
+              ? 'Keep this design to start other emails from. You find it under Templates.'
+              : 'Save this email design as a reusable template. You can find it under “My templates” in the Template gallery.'}
           </Typography>
           <TextField
             autoFocus

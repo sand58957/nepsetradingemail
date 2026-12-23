@@ -2,6 +2,7 @@ package sendgrid
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"strings"
@@ -16,6 +17,20 @@ type MailRequest struct {
 	HTML     string
 	Text     string
 	ReplyTo  string
+	Headers  map[string]string
+}
+
+// ErrNoKey says no SendGrid key is set up, so nothing can be sent.
+var ErrNoKey = errors.New("SendGrid API key is not configured")
+
+// MailError is SendGrid's refusal of an email. Nothing was sent.
+type MailError struct {
+	StatusCode int
+	Body       string
+}
+
+func (e *MailError) Error() string {
+	return fmt.Sprintf("SendGrid mail error (%d): %s", e.StatusCode, e.Body)
 }
 
 // MailResponse represents the send result.
@@ -57,6 +72,10 @@ func (c *Client) SendMail(req MailRequest) (*MailResponse, error) {
 		payload["reply_to"] = map[string]string{"email": req.ReplyTo}
 	}
 
+	if len(req.Headers) > 0 {
+		payload["headers"] = req.Headers
+	}
+
 	body, err := json.Marshal(payload)
 	if err != nil {
 		return nil, fmt.Errorf("marshal mail payload: %w", err)
@@ -65,7 +84,7 @@ func (c *Client) SendMail(req MailRequest) (*MailResponse, error) {
 	// Log API key status for debugging
 	if c.apiKey == "" {
 		log.Println("ERROR: SendGrid API key is empty")
-		return nil, fmt.Errorf("SendGrid API key is not configured")
+		return nil, ErrNoKey
 	}
 	// No part of the key is logged, and the recipient is masked: this line used to
 	// write the first 20 characters of the key and every recipient's full address
@@ -80,7 +99,7 @@ func (c *Client) SendMail(req MailRequest) (*MailResponse, error) {
 
 	if statusCode >= 400 {
 		log.Printf("ERROR: SendGrid API returned %d: %s", statusCode, string(respBody))
-		return nil, fmt.Errorf("SendGrid mail error (%d): %s", statusCode, string(respBody))
+		return nil, &MailError{StatusCode: statusCode, Body: string(respBody)}
 	}
 
 	log.Printf("SendGrid: email sent successfully (status %d)", statusCode)

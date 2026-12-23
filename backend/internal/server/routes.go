@@ -17,16 +17,16 @@ func (s *Server) RegisterRoutes() {
 	authHandler := handlers.NewAuthHandler(s.DB, s.Config)
 	dashboardHandler := handlers.NewDashboardHandler(s.LM, s.DB)
 	subscriberHandler := handlers.NewSubscriberHandler(s.LM, s.DB)
-	campaignHandler := handlers.NewCampaignHandler(s.LM)
-	listHandler := handlers.NewListHandler(s.LM)
+	campaignHandler := handlers.NewCampaignHandler(s.LM, s.DB, s.Config.SendGridAPIKey, s.Config.FrontendURL)
+	listHandler := handlers.NewListHandler(s.LM, s.DB)
 	templateHandler := handlers.NewTemplateHandler(s.LM, s.Config, s.DB)
-	mediaHandler := handlers.NewMediaHandler(s.LM)
+	mediaHandler := handlers.NewMediaHandler(s.LM, s.DB, s.Config.FrontendURL)
 	settingsHandler := handlers.NewSettingsHandler(s.LM)
 	automationHandler := handlers.NewAutomationHandler(s.DB)
 	formHandler := handlers.NewFormHandler(s.DB, s.LM)
 	importHandler := handlers.NewImportHandler(s.DB, s.LM)
 	titleBankHandler := handlers.NewTitleBankHandler(s.DB, s.Config)
-	analyticsHandler := handlers.NewAnalyticsHandler(s.LM)
+	analyticsHandler := handlers.NewAnalyticsHandler(s.LM, s.DB)
 	accountSettingsHandler := handlers.NewAccountSettingsHandler(s.DB, s.LM)
 	mediaFolderHandler := handlers.NewMediaFolderHandler(s.DB, s.LM)
 	accountHandler := handlers.NewAccountHandler(s.DB, s.Config)
@@ -59,6 +59,15 @@ func (s *Server) RegisterRoutes() {
 	formGroup := api.Group("")
 	formGroup.Use(formLimiter.Middleware())
 	formGroup.POST("/forms/:id/submit", formHandler.Submit)
+
+	// The unsubscribe link in automation and campaign emails: a page with a button, and the button
+	unsubscribeHandler := handlers.NewUnsubscribeHandler(s.DB)
+	formGroup.GET("/unsubscribe/:token", unsubscribeHandler.Ask)
+	formGroup.POST("/unsubscribe/:token", unsubscribeHandler.Confirm)
+
+	// Pictures in customers' emails. Mail programs load them from a few addresses
+	// for everybody, so there is no limit per address.
+	api.GET("/pictures/:file", handlers.NewPictureHandler(s.DB).Show)
 
 	// Public webhook import endpoint (rate-limited: 10 requests/second, burst of 20)
 	webhookLimiter := middleware.NewRateLimiter(10, 20)
@@ -154,6 +163,9 @@ func (s *Server) RegisterRoutes() {
 	campaigns := staff.Group("/campaigns")
 	campaigns.GET("", campaignHandler.List)
 	campaigns.GET("/running/stats", campaignHandler.GetRunning)
+	campaigns.GET("/audience", campaignHandler.Audience)
+	campaigns.POST("/preview", campaignHandler.PreviewDraft)
+	campaigns.GET("/:id/recipients", campaignHandler.Recipients)
 	campaigns.GET("/:id", campaignHandler.Get)
 	campaigns.POST("", campaignHandler.Create)
 	campaigns.PUT("/:id", campaignHandler.Update)
@@ -795,9 +807,19 @@ func (s *Server) RegisterRoutes() {
 	domains.POST("/:id/verify", domainHandler.Verify)
 	domains.PUT("/:id/sender", domainHandler.UpdateFromEmail)
 
-	// Automations
-	automations := admin.Group("/automations")
+	// Automations: each account has its own, and the runner sends them
+	automationRunner := handlers.NewAutomationRunner(s.DB, s.Config.SendGridAPIKey, s.Config.FrontendURL)
+	go automationRunner.Run(20 * time.Second)
+	s.onShutdown = append(s.onShutdown, automationRunner.Shutdown)
+
+	campaignRunner := handlers.NewCampaignRunner(s.DB, s.Config.SendGridAPIKey, s.Config.FrontendURL)
+	go campaignRunner.Run(5 * time.Second)
+	s.onShutdown = append(s.onShutdown, campaignRunner.Shutdown)
+
+	automations := staff.Group("/automations")
 	automations.GET("", automationHandler.List)
+	automations.GET("/options", automationHandler.Options)
+	automations.POST("/preview", automationHandler.Preview)
 	automations.GET("/:id", automationHandler.Get)
 	automations.POST("", automationHandler.Create)
 	automations.PUT("/:id", automationHandler.Update)

@@ -68,7 +68,7 @@ const Layout = async ({ children }: ChildrenType) => {
               <FrontLayout>
                 {children}
                 <WhatsAppFloat />
-                <ScrollToTop className='mui-fixed'>
+                <ScrollToTop className='mui-fixed nf-to-top'>
                   <Button
                     variant='contained'
                     aria-label='Scroll to top'

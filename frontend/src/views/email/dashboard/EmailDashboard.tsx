@@ -22,10 +22,10 @@ import Panel from '@components/dashboard/Panel'
 import RecentCampaigns from '@components/dashboard/RecentCampaigns'
 import SetupGuide from '@components/dashboard/SetupGuide'
 import StatStrip from '@components/dashboard/StatStrip'
-import { emailCampaignRow, listMeters } from '@components/dashboard/emailStats'
+import { emailCampaignRow, listMeters, ownEmailCampaignRow, ownEmailTotals } from '@components/dashboard/emailStats'
 
 // Type Imports
-import type { EmailCampaign, EmailList } from '@components/dashboard/emailStats'
+import type { EmailCampaign, EmailList, OwnEmailTotals } from '@components/dashboard/emailStats'
 
 // Service Imports
 import api from '@/services/api'
@@ -38,7 +38,7 @@ import { isAdmin } from '@/utils/roles'
 import { formatCount } from '@components/dashboard/format'
 
 // Dashboard data shape from Go backend
-interface DashboardData {
+interface DashboardData extends OwnEmailTotals {
   total_subscribers: number
   active_subscribers: number
   total_lists: number
@@ -60,15 +60,16 @@ const loadDashboard = async (): Promise<DashboardData | null> => {
 const EmailDashboard = () => {
   // Hooks
   const { lang: locale } = useParams()
-  const { data: session } = useSession()
+  const { data: session, status } = useSession()
   const { data, loading, failed, reload } = useLoad(loadDashboard)
 
   // Vars
   const campaigns = data?.recent_campaigns ?? []
   const lists = data?.list_stats ?? []
 
-  // Email figures cover the whole platform, so the server gives them to admins only
-  const hasActivity = isAdmin(session?.role ?? '') && Boolean(data?.campaigns_sent)
+  // Admins see the shared campaigns, which count opens and clicks. Customers see their own.
+  const shared = isAdmin(session?.role ?? '')
+  const hasActivity = Boolean(shared ? data?.campaigns_sent : data?.emails_sent)
 
   return (
     <div className='flex flex-col gap-6'>
@@ -89,20 +90,28 @@ const EmailDashboard = () => {
           }
         />
         <StatStrip
-          loading={loading}
+          loading={loading || status === 'loading'}
           stats={[
             {
               label: 'Subscribers',
               value: formatCount(data?.total_subscribers),
               hint: `${formatCount(data?.active_subscribers)} active`
             },
-            {
-              label: 'Campaigns',
-              value: formatCount(data?.total_campaigns),
-              hint: `${formatCount(data?.campaigns_sent)} sent`
-            },
-            { label: 'Open rate', value: `${(data?.open_rate || 0).toFixed(1)}%`, hint: 'Opens per email sent' },
-            { label: 'Click rate', value: `${(data?.click_rate || 0).toFixed(1)}%`, hint: 'Clicks per email sent' }
+            ...(shared
+              ? [
+                  {
+                    label: 'Campaigns',
+                    value: formatCount(data?.total_campaigns),
+                    hint: `${formatCount(data?.campaigns_sent)} sent`
+                  },
+                  { label: 'Open rate', value: `${(data?.open_rate || 0).toFixed(1)}%`, hint: 'Opens per email sent' },
+                  {
+                    label: 'Click rate',
+                    value: `${(data?.click_rate || 0).toFixed(1)}%`,
+                    hint: 'Clicks per email sent'
+                  }
+                ]
+              : ownEmailTotals(data))
           ]}
         />
       </PageBand>
@@ -135,7 +144,7 @@ const EmailDashboard = () => {
               title: 'Connect your domain',
               description: 'Send from your own address so emails reach the inbox.',
               action: 'Connect domain',
-              href: '/settings',
+              href: '/settings?tab=domains',
               done: Boolean(data.verified_domains)
             }
           ]}
@@ -148,9 +157,11 @@ const EmailDashboard = () => {
         <Grid size={{ xs: 12, lg: 8 }}>
           <RecentCampaigns
             loading={loading}
-            rows={campaigns.slice(0, 5).map(campaign => emailCampaignRow(campaign, `/${locale}`))}
-            reachedLabel='Opened'
-            countLabels={['Clicks']}
+            rows={campaigns
+              .slice(0, 5)
+              .map(campaign => (shared ? emailCampaignRow : ownEmailCampaignRow)(campaign, `/${locale}`))}
+            reachedLabel={shared ? 'Opened' : undefined}
+            countLabels={[shared ? 'Clicks' : 'Not delivered']}
             allHref={`/${locale}/campaigns/list`}
             createHref={`/${locale}/campaigns/create`}
           />

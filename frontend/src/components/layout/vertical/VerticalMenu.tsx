@@ -102,13 +102,11 @@ const VerticalMenu = ({ onScroll, role }: Props) => {
         <MenuSection label='Channels'>
           {channels.map(channel => (
             <SubMenu key={channel.id} label={channel.name} icon={<i className={channel.icon} />}>
-              {channel.pages
-                .filter(page => !page.adminOnly || isAdmin)
-                .map(page => (
-                  <MenuItem key={page.href} {...linkTo(page.href)} icon={<i className={page.icon} />}>
-                    {page.label}
-                  </MenuItem>
-                ))}
+              {channel.pages.map(page => (
+                <MenuItem key={page.href} {...linkTo(page.href)} icon={<i className={page.icon} />}>
+                  {page.label}
+                </MenuItem>
+              ))}
             </SubMenu>
           ))}
         </MenuSection>

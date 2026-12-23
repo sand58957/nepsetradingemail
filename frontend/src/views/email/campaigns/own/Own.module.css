@@ -1,0 +1,234 @@
+/* ---------- An email made smaller, to recognise it by ---------- */
+
+.thumb {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  overflow: hidden;
+  background-color: #f3f4f3;
+  block-size: 15rem;
+
+  iframe {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    inline-size: 640px;
+    block-size: 960px;
+    margin-inline-start: -320px;
+    border: 0;
+    transform: scale(0.42);
+    transform-origin: top center;
+    pointer-events: none;
+  }
+}
+
+.designed {
+  display: grid;
+  gap: 1rem;
+
+  .thumb {
+    border: 1px solid var(--mui-palette-divider);
+    border-radius: 12px;
+    block-size: 24rem;
+
+    container-type: inline-size;
+
+    iframe {
+      block-size: 1200px;
+      transform: scale(0.6);
+
+      @container (inline-size < 24rem) {
+        transform: scale(0.47);
+      }
+
+      @container (inline-size < 18.75rem) {
+        transform: scale(0.36);
+      }
+    }
+  }
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* ---------- Ways to start a design ---------- */
+
+.starts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: 0.75rem;
+
+  button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    padding: 1.125rem;
+    font: inherit;
+    color: var(--mui-palette-text-secondary);
+    text-align: start;
+    cursor: pointer;
+    background: none;
+    border: 1px solid var(--mui-palette-divider);
+    border-radius: 12px;
+    transition:
+      border-color 0.15s,
+      background-color 0.15s;
+
+    i {
+      margin-block-end: 0.5rem;
+      font-size: 1.5rem;
+      color: var(--mui-palette-primary-main);
+    }
+
+    strong {
+      font-weight: 600;
+      color: var(--mui-palette-text-primary);
+    }
+
+    span {
+      font-size: 0.875rem;
+    }
+
+    &:hover:not(:disabled) {
+      background-color: var(--mui-palette-action-hover);
+      border-color: var(--mui-palette-primary-main);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--mui-palette-primary-main);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.6;
+    }
+  }
+}
+
+/* ---------- Templates ---------- */
+
+.templates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: 1.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.template {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+
+  > button {
+    padding: 0;
+    cursor: pointer;
+    background: none;
+    border: 0;
+
+    &:focus-visible {
+      outline: 2px solid var(--mui-palette-primary-main);
+      outline-offset: -2px;
+    }
+  }
+}
+
+.templateAbout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-block-start: 1px solid var(--mui-palette-divider);
+
+  > div:first-child {
+    flex: 1 1 100%;
+    min-inline-size: 0;
+  }
+
+  h2,
+  h3 {
+    overflow: hidden;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--mui-palette-text-primary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  p {
+    font-size: 0.8125rem;
+    color: var(--mui-palette-text-secondary);
+  }
+}
+
+/* ---------- Report ---------- */
+
+.progress {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 1.25rem;
+  padding-inline: 1.5rem;
+
+  p {
+    font-weight: 500;
+    color: var(--mui-palette-text-primary);
+  }
+}
+
+.report {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  padding-block: 1.25rem;
+  padding-inline: 1.5rem;
+}
+
+@container (max-width: 540px) {
+  /* Name and status on the first line, then the two figures and the menu */
+  table.list tbody tr {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  }
+
+  table.people tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+
+    td:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+@media (max-width: 1199px) {
+  .report {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 599px) {
+  .search {
+    padding: 1rem;
+
+    > * {
+      inline-size: 100%;
+    }
+  }
+
+  .progress {
+    padding: 1rem;
+  }
+}

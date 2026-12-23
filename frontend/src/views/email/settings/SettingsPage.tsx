@@ -2,8 +2,12 @@
 
 import { useState, useEffect } from 'react'
 
+// Next Imports
+import { useSearchParams } from 'next/navigation'
+
 // Third-party Imports
 import { isAxiosError } from 'axios'
+import { useSession } from 'next-auth/react'
 
 // MUI Imports
 import Tab from '@mui/material/Tab'
@@ -33,11 +37,16 @@ import WhatsAppWidgetTab from './WhatsAppWidgetTab'
 // Services
 import accountSettingsService from '@/services/accountSettings'
 
+// Utils
+import { isAdmin } from '@/utils/roles'
+
 // Types
 import type { AccountSettings } from '@/types/email'
 
-const SettingsPage = () => {
-  const [activeTab, setActiveTab] = useState(0)
+const domainsTab = 2
+
+const AdminSettings = () => {
+  const [activeTab, setActiveTab] = useState(useSearchParams().get('tab') === 'domains' ? domainsTab : 0)
   const [loading, setLoading] = useState(true)
   const [settings, setSettings] = useState<AccountSettings | null>(null)
   const [notAllowed, setNotAllowed] = useState(false)
@@ -151,7 +160,7 @@ const SettingsPage = () => {
           onSaveError={handleSaveError}
         />
       )}
-      {activeTab === 2 && <DomainsTab onSaveSuccess={handleSaveSuccess} onSaveError={handleSaveError} />}
+      {activeTab === domainsTab && <DomainsTab onSaveSuccess={handleSaveSuccess} onSaveError={handleSaveError} />}
       {activeTab === 3 && settings && (
         <EcommerceTab data={settings.ecommerce} onSaveSuccess={handleSaveSuccess} onSaveError={handleSaveError} />
       )}
@@ -174,6 +183,41 @@ const SettingsPage = () => {
       </Snackbar>
     </div>
   )
+}
+
+/** Customers set the domains their emails come from. Everything else here is for admins. */
+const CustomerSettings = () => {
+  const [message, setMessage] = useState<{ text: string; severity: 'success' | 'error' } | null>(null)
+
+  return (
+    <div className='flex flex-col gap-6'>
+      <PageHeader channel='email' title='Email settings' description='The domains your emails come from' />
+      {message && (
+        <Alert severity={message.severity} onClose={() => setMessage(null)}>
+          {message.text}
+        </Alert>
+      )}
+      <DomainsTab
+        sendingOnly
+        onSaveSuccess={text => setMessage({ text, severity: 'success' })}
+        onSaveError={text => setMessage({ text, severity: 'error' })}
+      />
+    </div>
+  )
+}
+
+const SettingsPage = () => {
+  const { data, status } = useSession()
+
+  if (status === 'loading') {
+    return (
+      <div className='flex items-center justify-center min-h-[400px]'>
+        <CircularProgress />
+      </div>
+    )
+  }
+
+  return isAdmin(data?.role ?? '') ? <AdminSettings /> : <CustomerSettings />
 }
 
 export default SettingsPage

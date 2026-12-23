@@ -4,7 +4,6 @@
 import { useEffect } from 'react'
 
 // Next Imports
-import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 
 // MUI Imports
@@ -17,8 +16,8 @@ import Box from '@mui/material/Box'
 // Third-party Imports
 import classnames from 'classnames'
 
-// Hook Imports
-import { useIntersection } from '@/hooks/useIntersection'
+// Data Imports
+import { menuItems, useIsCurrent } from './menuItems'
 
 // Styles Imports
 import styles from './styles.module.css'
@@ -37,25 +36,13 @@ type Props = {
   setIsDrawerOpen: (open: boolean) => void
 }
 
-type MenuItem = { label: string; href: string; section: string | null }
-
-const menuItems: MenuItem[] = [
-  { label: 'Home', href: '/', section: null },
-  { label: 'Features', href: '/#features', section: 'features' },
-  { label: 'Pricing', href: '/pricing', section: 'pricing-plans' },
-  { label: 'FAQ', href: '/#faq', section: 'faq' },
-  { label: 'Contact', href: '/#contact-us', section: 'contact-us' },
-  { label: 'Blog', href: '/blog', section: null }
-]
-
 const FrontMenu = (props: Props) => {
   // Props
   const { variant, isDrawerOpen, setIsDrawerOpen } = props
 
   // Hooks
-  const pathname = usePathname()
+  const isCurrent = useIsCurrent()
   const isBelowLgScreen = useMediaQuery((theme: Theme) => theme.breakpoints.down('lg'))
-  const { intersections } = useIntersection()
 
   useEffect(() => {
     if (!isBelowLgScreen && isDrawerOpen) {
@@ -63,28 +50,6 @@ const FrontMenu = (props: Props) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isBelowLgScreen])
-
-  const isActive = (item: MenuItem) => {
-    if (item.href === '/pricing' && pathname === '/pricing') return true
-
-    if (item.label === 'Log in') return false
-
-    if (item.label === 'Blog') {
-      return pathname.startsWith('/blog')
-    }
-
-    if (item.section) {
-      return intersections[item.section]
-    }
-
-    return (
-      !intersections.features &&
-      !intersections['pricing-plans'] &&
-      !intersections.faq &&
-      !intersections['contact-us'] &&
-      pathname === '/'
-    )
-  }
 
   if (variant === 'drawer') {
     return (
@@ -107,10 +72,8 @@ const FrontMenu = (props: Props) => {
         >
           <i className='tabler-x' />
         </IconButton>
-        {/* Log in lives here on mobile: the header bar gives its one button to
-            signing up, which is what a first-time visitor is there to do. */}
         <nav aria-label='Main'>
-          {[...menuItems, { label: 'Log in', href: '/login', section: null }].map(item => (
+          {menuItems.map(item => (
             <Box
               key={item.label}
               component={Link}
@@ -122,15 +85,20 @@ const FrontMenu = (props: Props) => {
                 minHeight: 56,
                 px: 2,
                 borderBottom: '1px solid var(--nf-line)',
-                color: isActive(item) ? 'var(--nf-link)' : 'var(--nf-ink)',
+                gap: 3,
+                color: isCurrent(item) ? 'var(--nf-link)' : 'var(--nf-ink)',
                 fontSize: '1.125rem',
                 fontWeight: 500,
                 textDecoration: 'none'
               }}
             >
+              <i className={item.icon} aria-hidden='true' />
               {item.label}
             </Box>
           ))}
+          <Link href='/login' className={styles.drawerLogin} onClick={() => setIsDrawerOpen(false)}>
+            Log in
+          </Link>
         </nav>
       </Drawer>
     )
@@ -145,7 +113,7 @@ const FrontMenu = (props: Props) => {
           <Link
             key={item.label}
             href={item.href}
-            className={classnames(styles.navLink, { [styles.navLinkActive]: isActive(item) })}
+            className={classnames(styles.navLink, { [styles.navLinkActive]: isCurrent(item) })}
           >
             {item.label}
           </Link>

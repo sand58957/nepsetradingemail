@@ -2,6 +2,7 @@ package sendgrid
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -9,13 +10,15 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 	"time"
 )
 
-// apiBase is where requests go. Tests point it at a local server with
-// OverrideAPIBaseForTest.
-var apiBase = "https://api.sendgrid.com/v3"
+// apiBase is where requests go. SENDGRID_API_BASE changes it, for an account in
+// SendGrid's EU region or a stand-in on a developer's computer. Tests point it at
+// a local server with OverrideAPIBaseForTest.
+var apiBase = cmp.Or(strings.TrimRight(os.Getenv("SENDGRID_API_BASE"), "/"), "https://api.sendgrid.com/v3")
 
 // OverrideAPIBaseForTest sends this package's requests to url until the returned
 // function is called. For tests only.

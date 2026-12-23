@@ -39,6 +39,18 @@ import { parseCSV as parseCSVText } from '@/utils/csv'
 
 interface CSVImportWizardProps {
   onImportComplete?: () => void
+
+  /** Imports into the account's own lists: name and email only, done in one go */
+  ownBook?: boolean
+}
+
+type ImportResult = {
+  total?: number
+  imported?: number
+  failed?: number
+
+  /** Didn't fit in the plan */
+  overLimit?: number
 }
 
 const steps = ['Upload File', 'Field Mapping', 'Configure', 'Import']
@@ -53,7 +65,9 @@ const listmonkFields = [
   { value: '', label: '— skip this column —' }
 ]
 
-const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
+const countPeople = (count: number) => (count === 1 ? '1 person' : `${count.toLocaleString('en')} people`)
+
+const CSVImportWizard = ({ onImportComplete, ownBook }: CSVImportWizardProps) => {
   const [activeStep, setActiveStep] = useState(0)
   const [file, setFile] = useState<File | null>(null)
   const [previewRows, setPreviewRows] = useState<string[][]>([])
@@ -71,7 +85,7 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
   const [importProgress, setImportProgress] = useState(0)
   const [importStatus, setImportStatus] = useState<string>('')
   const [importComplete, setImportComplete] = useState(false)
-  const [importResult, setImportResult] = useState<any>(null)
+  const [importResult, setImportResult] = useState<ImportResult | null>(null)
   const [importLogs, setImportLogs] = useState<string>('')
   const [error, setError] = useState('')
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' as 'success' | 'error' })
@@ -191,8 +205,43 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
     multiple: false
   })
 
+  const importOwn = async () => {
+    const columns = Object.entries(fieldMapping)
+    const emailColumn = Number(columns.find(([, field]) => field === 'email')?.[0])
+    const nameColumn = Number(columns.find(([, field]) => field === 'name')?.[0] ?? -1)
+
+    setImporting(true)
+    setImportProgress(50)
+    setImportStatus('Adding people...')
+    setError('')
+
+    try {
+      const { data } = await importService.importJSON({
+        subscribers: parseCSV(fileText)
+          .slice(1)
+          .filter(row => row.some(Boolean))
+          .map(row => ({ email: row[emailColumn] ?? '', name: row[nameColumn] ?? '' })),
+        list_ids: selectedLists.map(list => list.id),
+        overwrite
+      })
+
+      setImportResult({
+        total: data.total,
+        imported: data.successful,
+        failed: data.failed,
+        overLimit: data.over_limit
+      })
+      setImportComplete(true)
+    } catch (err: any) {
+      setError(err?.response?.data?.message || 'Import failed')
+    } finally {
+      setImporting(false)
+    }
+  }
+
   const handleStartImport = async () => {
     if (!file) return
+    if (ownBook) return importOwn()
 
     setImporting(true)
     setImportStatus('Uploading...')
@@ -245,8 +294,7 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
 
               setImportResult({
                 total: data.total,
-                imported: data.imported,
-                status: data.status
+                imported: data.imported
               })
 
               // Update import history with completion status
@@ -343,7 +391,7 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
       }
 
       case 2:
-        return selectedLists.length > 0 || mode === 'blocklist'
+        return selectedLists.length > 0 || mode === 'blocklist' || !!ownBook
       default:
         return true
     }
@@ -457,11 +505,13 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
                       value={fieldMapping[idx] ?? ''}
                       onChange={e => setFieldMapping(prev => ({ ...prev, [idx]: e.target.value as string }))}
                     >
-                      {listmonkFields.map(f => (
-                        <MenuItem key={f.value} value={f.value}>
-                          {f.label}
-                        </MenuItem>
-                      ))}
+                      {(ownBook ? listmonkFields.filter(f => !f.value.startsWith('attribs.')) : listmonkFields).map(
+                        f => (
+                          <MenuItem key={f.value} value={f.value}>
+                            {f.label}
+                          </MenuItem>
+                        )
+                      )}
                     </Select>
                   </FormControl>
                 </TableCell>
@@ -482,19 +532,28 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
   const renderConfiguration = () => (
     <Box className='flex flex-col gap-4'>
       <Grid container spacing={3}>
-        <Grid size={{ xs: 12, md: 6 }}>
-          <FormControl fullWidth>
-            <InputLabel>Import mode</InputLabel>
-            <Select
-              value={mode}
-              label='Import mode'
-              onChange={e => setMode(e.target.value as 'subscribe' | 'blocklist')}
-            >
-              <MenuItem value='subscribe'>Subscribe — Add to lists</MenuItem>
-              <MenuItem value='blocklist'>Blocklist — Block these emails</MenuItem>
-            </Select>
-          </FormControl>
-        </Grid>
+        {ownBook ? (
+          <Grid size={{ xs: 12 }}>
+            <Alert severity='info'>
+              Only add people who agreed to get your emails. If a switched-on automation starts from the list you
+              choose, everyone new on it gets its emails.
+            </Alert>
+          </Grid>
+        ) : (
+          <Grid size={{ xs: 12, md: 6 }}>
+            <FormControl fullWidth>
+              <InputLabel>Import mode</InputLabel>
+              <Select
+                value={mode}
+                label='Import mode'
+                onChange={e => setMode(e.target.value as 'subscribe' | 'blocklist')}
+              >
+                <MenuItem value='subscribe'>Subscribe — Add to lists</MenuItem>
+                <MenuItem value='blocklist'>Blocklist — Block these emails</MenuItem>
+              </Select>
+            </FormControl>
+          </Grid>
+        )}
         <Grid size={{ xs: 12 }}>
           <Autocomplete
             multiple
@@ -511,7 +570,13 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
                 {...params}
                 label='Assign to lists'
                 placeholder='Select lists...'
-                helperText={mode === 'blocklist' ? 'Not required for blocklist mode' : 'Select one or more lists'}
+                helperText={
+                  ownBook
+                    ? 'You can leave this empty'
+                    : mode === 'blocklist'
+                      ? 'Not required for blocklist mode'
+                      : 'Select one or more lists'
+                }
               />
             )}
           />
@@ -519,7 +584,11 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
         <Grid size={{ xs: 12 }}>
           <FormControlLabel
             control={<Switch checked={overwrite} onChange={e => setOverwrite(e.target.checked)} />}
-            label='Overwrite existing subscribers (update name and attributes if email exists)'
+            label={
+              ownBook
+                ? 'Update the name of people who are already subscribers'
+                : 'Overwrite existing subscribers (update name and attributes if email exists)'
+            }
           />
         </Grid>
       </Grid>
@@ -541,14 +610,16 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
                 {file?.name}
               </Typography>
             </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <Typography variant='body2' color='text.secondary'>
-                Mode
-              </Typography>
-              <Typography variant='body1' className='font-medium'>
-                {mode === 'subscribe' ? 'Subscribe' : 'Blocklist'}
-              </Typography>
-            </Grid>
+            {!ownBook && (
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <Typography variant='body2' color='text.secondary'>
+                  Mode
+                </Typography>
+                <Typography variant='body1' className='font-medium'>
+                  {mode === 'subscribe' ? 'Subscribe' : 'Blocklist'}
+                </Typography>
+              </Grid>
+            )}
             <Grid size={{ xs: 12, sm: 6 }}>
               <Typography variant='body2' color='text.secondary'>
                 Lists
@@ -563,7 +634,7 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <Typography variant='body2' color='text.secondary'>
-                Overwrite
+                {ownBook ? 'Update names' : 'Overwrite'}
               </Typography>
               <Typography variant='body1' className='font-medium'>
                 {overwrite ? 'Yes' : 'No'}
@@ -603,9 +674,16 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
           <Typography variant='body2' color='text.secondary'>
             {importProgress}% complete
           </Typography>
-          <Button variant='outlined' color='error' onClick={handleCancelImport} startIcon={<i className='tabler-x' />}>
-            Cancel import
-          </Button>
+          {!ownBook && (
+            <Button
+              variant='outlined'
+              color='error'
+              onClick={handleCancelImport}
+              startIcon={<i className='tabler-x' />}
+            >
+              Cancel import
+            </Button>
+          )}
         </Box>
       )}
 
@@ -614,8 +692,19 @@ const CSVImportWizard = ({ onImportComplete }: CSVImportWizardProps) => {
       {importComplete && importResult && (
         <Box className='flex flex-col gap-4'>
           <Alert severity='success'>
-            Import completed! {importResult.imported ?? importResult.total} subscribers processed.
+            Import completed! {countPeople(importResult.imported ?? importResult.total ?? 0)} added or already there.
           </Alert>
+          {!!importResult.overLimit && (
+            <Alert severity='warning'>
+              No room in your plan for {countPeople(importResult.overLimit)}. They were left out.
+            </Alert>
+          )}
+          {!!importResult.failed && (
+            <Alert severity='warning'>
+              {importResult.failed === 1 ? '1 row has' : `${importResult.failed} rows have`} no valid email address and
+              {importResult.failed === 1 ? ' was' : ' were'} left out.
+            </Alert>
+          )}
           <Grid container spacing={2}>
             <Grid size={{ xs: 6, sm: 3 }}>
               <Box className='text-center p-4 rounded-lg' sx={{ bgcolor: 'action.hover' }}>

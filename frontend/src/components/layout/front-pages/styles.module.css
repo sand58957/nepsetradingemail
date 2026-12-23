@@ -19,6 +19,9 @@
   --nf-ok: #007036;
   --nf-shadow: 0 0 3px rgb(15 26 51 / 12%), 0 6px 24px rgb(15 26 51 / 9%);
 
+  /* What the first screen of a phone sits on: the dashboard's own page colour */
+  --nf-page: var(--mui-palette-background-default);
+
   background-color: var(--nf-bg);
   color: var(--nf-body);
 }
@@ -48,6 +51,12 @@
   inline-size: 100%;
   border-block-end: 1px solid var(--nf-line);
   background-color: var(--nf-bg);
+
+  /* As in the dashboard: no line, on the page's own colour */
+  @media (max-width: 599px) {
+    border-block-end: 0;
+    background-color: var(--nf-page);
+  }
 }
 
 .navbar {
@@ -156,6 +165,28 @@
   &:hover {
     background-color: var(--nf-action-hover);
   }
+}
+
+.navLogin,
+.drawerLogin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  padding-inline: 1.125rem;
+  border-radius: 999px;
+  background-color: var(--nf-soft);
+  color: var(--nf-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.drawerLogin {
+  inline-size: 100%;
+  min-block-size: 52px;
+  margin-block-start: 1.5rem;
 }
 
 /* Footer: navy in both modes, with the mountains along the top */
@@ -274,6 +305,11 @@
   padding-block: 1.25rem;
   border-block-start: 1px solid var(--nf-line);
   font-size: 0.875rem;
+
+  /* Room to scroll past the bar at the bottom of a phone */
+  @media (max-width: 599px) {
+    padding-block-end: calc(6.75rem + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .footerSocial {

@@ -12,7 +12,6 @@ type SearchData = {
 }
 
 // Every page a customer can open, taken from the same list as the sidebar.
-// Admin-only pages are left out: they are one click away in an admin's own menu.
 const data: SearchData[] = [
   ...channels.flatMap(channel => [
     {
@@ -22,15 +21,13 @@ const data: SearchData[] = [
       icon: 'tabler-plus',
       section: channel.name
     },
-    ...channel.pages
-      .filter(page => !page.adminOnly)
-      .map(page => ({
-        id: page.href,
-        name: `${channel.name} ${page.label.toLowerCase()}`,
-        url: page.href,
-        icon: page.icon,
-        section: channel.name
-      }))
+    ...channel.pages.map(page => ({
+      id: page.href,
+      name: `${channel.name} ${page.label.toLowerCase()}`,
+      url: page.href,
+      icon: page.icon,
+      section: channel.name
+    }))
   ]),
   {
     id: 'import-subscribers',

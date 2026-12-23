@@ -190,10 +190,6 @@ func (h *ImportHandler) CancelImport(c echo.Context) error {
 // ============================================================
 
 func (h *ImportHandler) ImportJSON(c echo.Context) error {
-	if !isAdmin(c) {
-		return adminOnly(c)
-	}
-
 	var req models.APIImportRequest
 	if err := c.Bind(&req); err != nil {
 		return response.BadRequest(c, "Invalid request body")
@@ -201,6 +197,10 @@ func (h *ImportHandler) ImportJSON(c echo.Context) error {
 
 	if len(req.Subscribers) == 0 {
 		return response.BadRequest(c, "No subscribers provided")
+	}
+
+	if !isAdmin(c) {
+		return emailBook{h.db}.Import(c, req)
 	}
 
 	listIDs, _ := json.Marshal(req.ListIDs)

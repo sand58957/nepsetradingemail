@@ -55,6 +55,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 // Hook Imports
 import { useMobileBreakpoint } from '@/hooks/useMobileBreakpoint'
+import useOwnEmailBook from '@/hooks/useOwnEmailBook'
 
 // Service Imports
 import listService from '@/services/lists'
@@ -92,6 +93,7 @@ const ListTable = () => {
   })
 
   const isMobile = useMobileBreakpoint()
+  const ownBook = useOwnEmailBook()
 
   const fetchLists = useCallback(async () => {
     try {
@@ -290,12 +292,46 @@ const ListTable = () => {
   const table = useReactTable({
     data: filteredLists,
     columns,
+
+    // Only the shared lists that admins see have these two settings
+    state: { columnVisibility: { type: !ownBook, optin: !ownBook } },
     filterFns: {
       fuzzy: () => true
     },
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel()
   })
+
+  const sharedListFields = (
+    <>
+      <Grid size={{ xs: 12, sm: 6 }}>
+        <FormControl fullWidth>
+          <InputLabel>Type</InputLabel>
+          <Select
+            value={newList.type}
+            label='Type'
+            onChange={e => setNewList({ ...newList, type: e.target.value as 'public' | 'private' })}
+          >
+            <MenuItem value='public'>Public</MenuItem>
+            <MenuItem value='private'>Private</MenuItem>
+          </Select>
+        </FormControl>
+      </Grid>
+      <Grid size={{ xs: 12, sm: 6 }}>
+        <FormControl fullWidth>
+          <InputLabel>Opt-in</InputLabel>
+          <Select
+            value={newList.optin}
+            label='Opt-in'
+            onChange={e => setNewList({ ...newList, optin: e.target.value as 'single' | 'double' })}
+          >
+            <MenuItem value='single'>Single</MenuItem>
+            <MenuItem value='double'>Double</MenuItem>
+          </Select>
+        </FormControl>
+      </Grid>
+    </>
+  )
 
   return (
     <>
@@ -428,32 +464,7 @@ const ListTable = () => {
                 onKeyDown={e => e.key === 'Enter' && handleCreate()}
               />
             </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <FormControl fullWidth>
-                <InputLabel>Type</InputLabel>
-                <Select
-                  value={newList.type}
-                  label='Type'
-                  onChange={e => setNewList({ ...newList, type: e.target.value as 'public' | 'private' })}
-                >
-                  <MenuItem value='public'>Public</MenuItem>
-                  <MenuItem value='private'>Private</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <FormControl fullWidth>
-                <InputLabel>Opt-in</InputLabel>
-                <Select
-                  value={newList.optin}
-                  label='Opt-in'
-                  onChange={e => setNewList({ ...newList, optin: e.target.value as 'single' | 'double' })}
-                >
-                  <MenuItem value='single'>Single</MenuItem>
-                  <MenuItem value='double'>Double</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
+            {!ownBook && sharedListFields}
             <Grid size={{ xs: 12 }}>
               <TextField
                 fullWidth
@@ -496,32 +507,7 @@ const ListTable = () => {
                 onChange={e => setNewList({ ...newList, name: e.target.value })}
               />
             </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <FormControl fullWidth>
-                <InputLabel>Type</InputLabel>
-                <Select
-                  value={newList.type}
-                  label='Type'
-                  onChange={e => setNewList({ ...newList, type: e.target.value as 'public' | 'private' })}
-                >
-                  <MenuItem value='public'>Public</MenuItem>
-                  <MenuItem value='private'>Private</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <FormControl fullWidth>
-                <InputLabel>Opt-in</InputLabel>
-                <Select
-                  value={newList.optin}
-                  label='Opt-in'
-                  onChange={e => setNewList({ ...newList, optin: e.target.value as 'single' | 'double' })}
-                >
-                  <MenuItem value='single'>Single</MenuItem>
-                  <MenuItem value='double'>Double</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
+            {!ownBook && sharedListFields}
             <Grid size={{ xs: 12 }}>
               <TextField
                 fullWidth

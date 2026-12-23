@@ -1,0 +1,12 @@
+DROP INDEX IF EXISTS idx_app_automation_logs_once;
+ALTER TABLE app_automation_logs DROP COLUMN IF EXISTS run_id;
+DROP TABLE IF EXISTS app_automation_runs;
+ALTER TABLE app_automations DROP COLUMN IF EXISTS activated_at;
+ALTER TABLE app_automations DROP COLUMN IF EXISTS leave_with_list;
+ALTER TABLE app_automations DROP COLUMN IF EXISTS sender_id;
+ALTER TABLE app_automations DROP COLUMN IF EXISTS list_id;
+ALTER TABLE app_automations DROP COLUMN IF EXISTS account_id;
+DROP TABLE IF EXISTS email_unsubscribes;
+DROP TABLE IF EXISTS email_list_members;
+DROP TABLE IF EXISTS email_subscribers;
+DROP TABLE IF EXISTS email_lists;

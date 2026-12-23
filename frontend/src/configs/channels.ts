@@ -10,9 +10,6 @@ export type ChannelPage = {
 
   /** Start of the addresses this menu entry stands for, when it differs from its own address */
   covers?: string
-
-  /** Global settings: admins only, like the API behind them. */
-  adminOnly?: boolean
 }
 
 export type Channel = {
@@ -52,7 +49,7 @@ export const channels: Channel[] = [
       { label: 'Automations', icon: 'tabler-sitemap', href: '/automations/list', covers: '/automations' },
       { label: 'Media', icon: 'tabler-photo', href: '/media' },
       { label: 'Analytics', icon: 'tabler-chart-bar', href: '/dashboards/analytics' },
-      { label: 'Settings', icon: 'tabler-settings', href: '/settings', adminOnly: true }
+      { label: 'Settings', icon: 'tabler-settings', href: '/settings' }
     ]
   },
   {

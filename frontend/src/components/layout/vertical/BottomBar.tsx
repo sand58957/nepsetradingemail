@@ -12,7 +12,7 @@ import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
 
 // Component Imports
-import AppLogo, { bubblePath } from '@core/svg/Logo'
+import BarMark from '@components/layout/shared/BarMark'
 
 // Config Imports
 import { channels, getChannel } from '@configs/channels'
@@ -22,6 +22,7 @@ import type { ChannelId } from '@configs/channels'
 import useVerticalNav from '@menu/hooks/useVerticalNav'
 
 // Style Imports
+import bar from '@components/layout/shared/PhoneBar.module.css'
 import styles from './BottomBar.module.css'
 
 type Item = { label: string; icon: string; href: string; covers: string[] }
@@ -67,22 +68,17 @@ const BottomBar = () => {
 
   return (
     <>
-      <nav className={styles.bar} aria-label='Quick links'>
+      <nav className={bar.bar} aria-label='Quick links'>
         <ul>{before.map(link)}</ul>
         <button
           type='button'
-          className={styles.send}
+          className={bar.send}
           aria-label='Send a campaign'
           aria-haspopup='dialog'
           aria-expanded={sending}
           onClick={() => setSending(true)}
         >
-          <span className={styles.mark}>
-            <svg viewBox='0 0 100 100' aria-hidden='true'>
-              <path d={bubblePath} />
-            </svg>
-            <AppLogo />
-          </span>
+          <BarMark />
           Send
         </button>
         <ul>

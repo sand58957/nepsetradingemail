@@ -42,9 +42,12 @@ import { useMobileBreakpoint } from '@/hooks/useMobileBreakpoint'
 interface Props {
   onSaveSuccess: (message: string) => void
   onSaveError: (message: string) => void
+
+  /** Only the domains that emails come from, in plain words */
+  sendingOnly?: boolean
 }
 
-const DomainsTab = ({ onSaveSuccess, onSaveError }: Props) => {
+const DomainsTab = ({ onSaveSuccess, onSaveError, sendingOnly }: Props) => {
   const [sendingDomains, setSendingDomains] = useState<DomainRecord[]>([])
   const [siteDomains, setSiteDomains] = useState<DomainRecord[]>([])
   const [loading, setLoading] = useState(true)
@@ -219,19 +222,28 @@ const DomainsTab = ({ onSaveSuccess, onSaveError }: Props) => {
             </Button>
           </Box>
 
-          <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>
-            Manage your sending domains. Each domain gets automatic DKIM authentication via SendGrid and
-            auto-verification.{' '}
-            <Link href='#' underline='hover' color='primary'>
-              Learn more
-            </Link>
-            .
-          </Typography>
+          {sendingOnly ? (
+            <Typography color='text.secondary' sx={{ mb: 3 }}>
+              Your emails come from your own domain, such as hello@yourshop.com. Add it here, then copy the records we
+              show you to the company where you bought the domain. You can send as soon as they are checked.
+            </Typography>
+          ) : (
+            <>
+              <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>
+                Manage your sending domains. Each domain gets automatic DKIM authentication via SendGrid and
+                auto-verification.{' '}
+                <Link href='#' underline='hover' color='primary'>
+                  Learn more
+                </Link>
+                .
+              </Typography>
 
-          <Alert severity='info' sx={{ mb: 3 }} icon={<i className='tabler-mail-forward text-[20px]' />}>
-            Domains are authenticated via <strong>SendGrid</strong> for optimal email deliverability. CNAME records are
-            used for DKIM signing (not TXT records).
-          </Alert>
+              <Alert severity='info' sx={{ mb: 3 }} icon={<i className='tabler-mail-forward text-[20px]' />}>
+                Domains are authenticated via <strong>SendGrid</strong> for optimal email deliverability. CNAME records
+                are used for DKIM signing (not TXT records).
+              </Alert>
+            </>
+          )}
 
           <TableContainer>
             <Table>
@@ -317,141 +329,143 @@ const DomainsTab = ({ onSaveSuccess, onSaveError }: Props) => {
       </Card>
 
       {/* Sites */}
-      <Card>
-        <CardContent sx={{ p: { xs: 4, sm: 6 } }}>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              border: '1px solid',
-              borderColor: 'divider',
-              borderRadius: 1,
-              px: 3,
-              py: 2,
-              mb: 4
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <i className='tabler-star text-[20px]' style={{ opacity: 0.6 }} />
-              <Typography variant='body2' color='text.secondary'>
-                Custom domains are included in Paid plans.
-              </Typography>
-            </Box>
-            <Button variant='outlined' size='small'>
-              Upgrade
-            </Button>
-          </Box>
-
-          <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', mb: 2 }}>
-            <Typography variant='h5' fontWeight={700}>
-              Sites
-            </Typography>
-            <Button
-              variant='contained'
-              startIcon={<i className='tabler-plus' />}
-              onClick={() => {
-                setNewDomain('')
-                setAddSiteOpen(true)
+      {!sendingOnly && (
+        <Card>
+          <CardContent sx={{ p: { xs: 4, sm: 6 } }}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                border: '1px solid',
+                borderColor: 'divider',
+                borderRadius: 1,
+                px: 3,
+                py: 2,
+                mb: 4
               }}
-              disabled={saving}
             >
-              Add domain
-            </Button>
-          </Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                <i className='tabler-star text-[20px]' style={{ opacity: 0.6 }} />
+                <Typography variant='body2' color='text.secondary'>
+                  Custom domains are included in Paid plans.
+                </Typography>
+              </Box>
+              <Button variant='outlined' size='small'>
+                Upgrade
+              </Button>
+            </Box>
 
-          <Typography variant='body2' color='text.secondary' sx={{ mb: 4 }}>
-            Create websites or landing pages using your own domain. Learn{' '}
-            <Link href='#' underline='hover' color='primary'>
-              how to add custom domains
-            </Link>
-            .
-          </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', mb: 2 }}>
+              <Typography variant='h5' fontWeight={700}>
+                Sites
+              </Typography>
+              <Button
+                variant='contained'
+                startIcon={<i className='tabler-plus' />}
+                onClick={() => {
+                  setNewDomain('')
+                  setAddSiteOpen(true)
+                }}
+                disabled={saving}
+              >
+                Add domain
+              </Button>
+            </Box>
 
-          <TableContainer>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Domain</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                      SSL
-                      <Tooltip title='SSL certificates are automatically provisioned for verified domains'>
-                        <i className='tabler-help-circle text-[16px]' style={{ opacity: 0.5, cursor: 'help' }} />
-                      </Tooltip>
-                    </Box>
-                  </TableCell>
-                  <TableCell>Site</TableCell>
-                  {siteDomains.length > 0 && <TableCell align='right'>Actions</TableCell>}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {siteDomains.length > 0 ? (
-                  siteDomains.map(domain => (
-                    <TableRow key={domain.id} hover>
-                      <TableCell>
-                        <Typography fontWeight={500}>{domain.domain}</Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Chip
-                          label={domain.status.charAt(0).toUpperCase() + domain.status.slice(1)}
-                          color={getStatusColor(domain.status) as any}
-                          size='small'
-                          variant='tonal'
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <Chip
-                          label={domain.ssl ? 'Active' : 'Inactive'}
-                          color={domain.ssl ? 'success' : 'default'}
-                          size='small'
-                          variant='tonal'
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <Typography variant='body2' color='text.secondary'>
-                          {domain.site || '-'}
-                        </Typography>
-                      </TableCell>
-                      <TableCell align='right'>
-                        <div className='flex items-center justify-end gap-1'>
-                          {domain.status !== 'verified' && (
-                            <Tooltip title='Verify DNS records'>
+            <Typography variant='body2' color='text.secondary' sx={{ mb: 4 }}>
+              Create websites or landing pages using your own domain. Learn{' '}
+              <Link href='#' underline='hover' color='primary'>
+                how to add custom domains
+              </Link>
+              .
+            </Typography>
+
+            <TableContainer>
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Domain</TableCell>
+                    <TableCell>Status</TableCell>
+                    <TableCell>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                        SSL
+                        <Tooltip title='SSL certificates are automatically provisioned for verified domains'>
+                          <i className='tabler-help-circle text-[16px]' style={{ opacity: 0.5, cursor: 'help' }} />
+                        </Tooltip>
+                      </Box>
+                    </TableCell>
+                    <TableCell>Site</TableCell>
+                    {siteDomains.length > 0 && <TableCell align='right'>Actions</TableCell>}
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {siteDomains.length > 0 ? (
+                    siteDomains.map(domain => (
+                      <TableRow key={domain.id} hover>
+                        <TableCell>
+                          <Typography fontWeight={500}>{domain.domain}</Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Chip
+                            label={domain.status.charAt(0).toUpperCase() + domain.status.slice(1)}
+                            color={getStatusColor(domain.status) as any}
+                            size='small'
+                            variant='tonal'
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <Chip
+                            label={domain.ssl ? 'Active' : 'Inactive'}
+                            color={domain.ssl ? 'success' : 'default'}
+                            size='small'
+                            variant='tonal'
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <Typography variant='body2' color='text.secondary'>
+                            {domain.site || '-'}
+                          </Typography>
+                        </TableCell>
+                        <TableCell align='right'>
+                          <div className='flex items-center justify-end gap-1'>
+                            {domain.status !== 'verified' && (
+                              <Tooltip title='Verify DNS records'>
+                                <IconButton
+                                  size='small'
+                                  aria-label='Verify DNS records'
+                                  onClick={() => setVerifyDomain(domain)}
+                                >
+                                  <i className='tabler-settings text-[18px]' />
+                                </IconButton>
+                              </Tooltip>
+                            )}
+                            <Tooltip title='Remove'>
                               <IconButton
                                 size='small'
-                                aria-label='Verify DNS records'
-                                onClick={() => setVerifyDomain(domain)}
+                                aria-label='Remove domain'
+                                onClick={() => setDeleteConfirm({ open: true, domain })}
                               >
-                                <i className='tabler-settings text-[18px]' />
+                                <i className='tabler-trash text-[18px]' />
                               </IconButton>
                             </Tooltip>
-                          )}
-                          <Tooltip title='Remove'>
-                            <IconButton
-                              size='small'
-                              aria-label='Remove domain'
-                              onClick={() => setDeleteConfirm({ open: true, domain })}
-                            >
-                              <i className='tabler-trash text-[18px]' />
-                            </IconButton>
-                          </Tooltip>
-                        </div>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={4}>
+                        <Typography color='text.secondary'>No custom domains.</Typography>
                       </TableCell>
                     </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={4}>
-                      <Typography color='text.secondary'>No custom domains.</Typography>
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </CardContent>
-      </Card>
+                  )}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Add Sending Domain Dialog */}
       <Dialog

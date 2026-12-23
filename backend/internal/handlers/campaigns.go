@@ -6,18 +6,22 @@ import (
 	"log"
 	"strconv"
 
+	"github.com/jmoiron/sqlx"
 	"github.com/labstack/echo/v4"
 
 	"github.com/sandeep/nepsetradingemail/backend/internal/services/listmonk"
 	"github.com/sandeep/nepsetradingemail/backend/pkg/response"
 )
 
+// CampaignHandler shows admins the shared Listmonk campaigns, and everybody else
+// the campaigns of their own account.
 type CampaignHandler struct {
-	lm *listmonk.Client
+	lm  *listmonk.Client
+	own ownCampaigns
 }
 
-func NewCampaignHandler(lm *listmonk.Client) *CampaignHandler {
-	return &CampaignHandler{lm: lm}
+func NewCampaignHandler(lm *listmonk.Client, db *sqlx.DB, envSendGridKey, siteURL string) *CampaignHandler {
+	return &CampaignHandler{lm: lm, own: newOwnCampaigns(db, envSendGridKey, siteURL)}
 }
 
 // validateCampaignID validates that the path param is a numeric ID
@@ -29,10 +33,19 @@ func validateCampaignID(c echo.Context) (string, error) {
 	return id, nil
 }
 
+// withOwn hands a request about one campaign to the account's own campaigns.
+func withOwn(c echo.Context, do func(echo.Context, int) error) error {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		return response.BadRequest(c, "Invalid campaign ID")
+	}
+
+	return do(c, id)
+}
+
 func (h *CampaignHandler) List(c echo.Context) error {
-	// Non-admin users get a fresh/clean view (no shared Listmonk data)
 	if !isAdmin(c) {
-		return emptyListmonkList(c)
+		return h.own.List(c)
 	}
 
 	params := map[string]string{}
@@ -78,11 +91,11 @@ func (h *CampaignHandler) List(c echo.Context) error {
 
 func (h *CampaignHandler) Get(c echo.Context) error {
 	if !isAdmin(c) {
-		return response.NotFound(c, "Campaign not found")
+		return withOwn(c, h.own.Get)
 	}
 
 	id, err := validateCampaignID(c)
-	if err != nil {
+	if id == "" {
 		return err
 	}
 
@@ -97,7 +110,7 @@ func (h *CampaignHandler) Get(c echo.Context) error {
 
 func (h *CampaignHandler) Create(c echo.Context) error {
 	if !isAdmin(c) {
-		return adminOnly(c)
+		return h.own.Save(c, 0)
 	}
 
 	var payload map[string]interface{}
@@ -116,11 +129,11 @@ func (h *CampaignHandler) Create(c echo.Context) error {
 
 func (h *CampaignHandler) Update(c echo.Context) error {
 	if !isAdmin(c) {
-		return adminOnly(c)
+		return withOwn(c, h.own.Save)
 	}
 
 	id, err := validateCampaignID(c)
-	if err != nil {
+	if id == "" {
 		return err
 	}
 
@@ -140,11 +153,11 @@ func (h *CampaignHandler) Update(c echo.Context) error {
 
 func (h *CampaignHandler) Delete(c echo.Context) error {
 	if !isAdmin(c) {
-		return adminOnly(c)
+		return withOwn(c, h.own.Delete)
 	}
 
 	id, err := validateCampaignID(c)
-	if err != nil {
+	if id == "" {
 		return err
 	}
 
@@ -159,11 +172,11 @@ func (h *CampaignHandler) Delete(c echo.Context) error {
 
 func (h *CampaignHandler) UpdateStatus(c echo.Context) error {
 	if !isAdmin(c) {
-		return adminOnly(c)
+		return withOwn(c, h.own.SetStatus)
 	}
 
 	id, err := validateCampaignID(c)
-	if err != nil {
+	if id == "" {
 		return err
 	}
 
@@ -191,11 +204,11 @@ func (h *CampaignHandler) UpdateStatus(c echo.Context) error {
 
 func (h *CampaignHandler) Test(c echo.Context) error {
 	if !isAdmin(c) {
-		return adminOnly(c)
+		return withOwn(c, h.own.Test)
 	}
 
 	id, err := validateCampaignID(c)
-	if err != nil {
+	if id == "" {
 		return err
 	}
 
@@ -287,11 +300,11 @@ func (h *CampaignHandler) Test(c echo.Context) error {
 
 func (h *CampaignHandler) Preview(c echo.Context) error {
 	if !isAdmin(c) {
-		return adminOnly(c)
+		return withOwn(c, h.own.Preview)
 	}
 
 	id, err := validateCampaignID(c)
-	if err != nil {
+	if id == "" {
 		return err
 	}
 
@@ -317,11 +330,11 @@ func (h *CampaignHandler) Preview(c echo.Context) error {
 
 func (h *CampaignHandler) GetStats(c echo.Context) error {
 	if !isAdmin(c) {
-		return response.NotFound(c, "Campaign not found")
+		return withOwn(c, h.own.Get)
 	}
 
 	id, err := validateCampaignID(c)
-	if err != nil {
+	if id == "" {
 		return err
 	}
 
@@ -334,10 +347,19 @@ func (h *CampaignHandler) GetStats(c echo.Context) error {
 	return c.JSONBlob(statusCode, data)
 }
 
+// Recipients, Audience and PreviewDraft are about an account's own campaigns.
+// Listmonk has nothing like them, so admins don't use them.
+func (h *CampaignHandler) Recipients(c echo.Context) error { return withOwn(c, h.own.Recipients) }
+
+func (h *CampaignHandler) Audience(c echo.Context) error { return h.own.Audience(c) }
+
+func (h *CampaignHandler) PreviewDraft(c echo.Context) error { return h.own.PreviewDraft(c) }
+
 func (h *CampaignHandler) GetRunning(c echo.Context) error {
-	// Non-admin users get a fresh/clean view
 	if !isAdmin(c) {
-		return emptyListmonkList(c)
+		c.QueryParams().Set("status", "running")
+
+		return h.own.List(c)
 	}
 
 	// Fetch campaigns with status=running filter (Listmonk doesn't have a /running/stats endpoint)
@@ -423,7 +445,7 @@ func (h *CampaignHandler) ListArchive(c echo.Context) error {
 // GetArchive returns a single finished campaign's rendered HTML for public viewing
 func (h *CampaignHandler) GetArchive(c echo.Context) error {
 	id, err := validateCampaignID(c)
-	if err != nil {
+	if id == "" {
 		return err
 	}
 

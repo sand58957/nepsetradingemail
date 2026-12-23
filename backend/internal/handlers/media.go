@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jmoiron/sqlx"
 	"github.com/labstack/echo/v4"
 
 	"github.com/sandeep/nepsetradingemail/backend/internal/models"
@@ -54,18 +55,20 @@ func validateMediaID(c echo.Context) (string, error) {
 	return id, nil
 }
 
+// MediaHandler shows admins the shared Listmonk files, and everybody else the
+// pictures of their own account.
 type MediaHandler struct {
-	lm *listmonk.Client
+	lm  *listmonk.Client
+	own ownPictures
 }
 
-func NewMediaHandler(lm *listmonk.Client) *MediaHandler {
-	return &MediaHandler{lm: lm}
+func NewMediaHandler(lm *listmonk.Client, db *sqlx.DB, siteURL string) *MediaHandler {
+	return &MediaHandler{lm: lm, own: ownPictures{db, siteURL}}
 }
 
 func (h *MediaHandler) List(c echo.Context) error {
-	// Non-admin users get a fresh/clean view (no shared Listmonk data)
 	if !isAdmin(c) {
-		return emptyListmonkList(c)
+		return h.own.List(c)
 	}
 
 	params := map[string]string{}
@@ -85,13 +88,13 @@ func (h *MediaHandler) List(c echo.Context) error {
 }
 
 func (h *MediaHandler) Get(c echo.Context) error {
-	if !isAdmin(c) {
-		return response.NotFound(c, "Media not found")
+	id, err := validateMediaID(c)
+	if id == "" {
+		return err
 	}
 
-	id, err := validateMediaID(c)
-	if err != nil {
-		return err
+	if !isAdmin(c) {
+		return h.own.Get(c, id)
 	}
 
 	data, statusCode, err := h.lm.Get(fmt.Sprintf("/media/%s", id), nil)
@@ -119,7 +122,7 @@ const maxUploadSize = 10 * 1024 * 1024
 
 func (h *MediaHandler) Upload(c echo.Context) error {
 	if !isAdmin(c) {
-		return adminOnly(c)
+		return h.own.Upload(c)
 	}
 
 	file, err := c.FormFile("file")
@@ -175,13 +178,13 @@ func (h *MediaHandler) Upload(c echo.Context) error {
 }
 
 func (h *MediaHandler) Delete(c echo.Context) error {
-	if !isAdmin(c) {
-		return adminOnly(c)
+	id, err := validateMediaID(c)
+	if id == "" {
+		return err
 	}
 
-	id, err := validateMediaID(c)
-	if err != nil {
-		return err
+	if !isAdmin(c) {
+		return h.own.Delete(c, id)
 	}
 
 	data, statusCode, err := h.lm.Delete(fmt.Sprintf("/media/%s", id))

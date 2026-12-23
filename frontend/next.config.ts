@@ -37,6 +37,14 @@ const nextConfig: NextConfig = {
   },
   rewrites: async () => {
     return [
+      // On the server nginx sends all of /api to the backend. In development these two are opened
+      // from emails, which only know the address of the site.
+      ...(process.env.NODE_ENV === 'development'
+        ? ['/api/pictures/:path*', '/api/unsubscribe/:path*'].map(source => ({
+            source,
+            destination: `${(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api').replace(/\/api$/, '')}${source}`
+          }))
+        : []),
       {
         source: '/',
         destination: '/front-pages/landing-page'

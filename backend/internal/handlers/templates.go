@@ -29,6 +29,18 @@ func NewTemplateHandler(lm *listmonk.Client, cfg *config.Config, db *sqlx.DB) *T
 	return &TemplateHandler{lm: lm, cfg: cfg, db: db}
 }
 
+// own are the templates and pictures of one account, which everybody but admins works with.
+func (h *TemplateHandler) own() ownTemplates { return ownTemplates{h.db} }
+
+func (h *TemplateHandler) withOwn(c echo.Context, do func(echo.Context, int) error) error {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		return response.BadRequest(c, "Invalid template ID")
+	}
+
+	return do(c, id)
+}
+
 // validateTemplateID validates that the path param is a numeric ID
 func validateTemplateID(c echo.Context) (string, error) {
 	id := c.Param("id")
@@ -39,10 +51,9 @@ func validateTemplateID(c echo.Context) (string, error) {
 }
 
 func (h *TemplateHandler) List(c echo.Context) error {
-	// Non-admin users get a fresh/clean view (no shared Listmonk data).
-	// Templates is a flat-array endpoint — the paginated shape crashes the frontend.
+	// Everybody but admins works with the templates of their own account
 	if !isAdmin(c) {
-		return emptyListmonkArray(c)
+		return h.own().List(c)
 	}
 
 	params := map[string]string{}
@@ -64,11 +75,11 @@ func (h *TemplateHandler) List(c echo.Context) error {
 
 func (h *TemplateHandler) Get(c echo.Context) error {
 	if !isAdmin(c) {
-		return response.NotFound(c, "Template not found")
+		return h.withOwn(c, h.own().Get)
 	}
 
 	id, err := validateTemplateID(c)
-	if err != nil {
+	if id == "" {
 		return err
 	}
 
@@ -83,7 +94,7 @@ func (h *TemplateHandler) Get(c echo.Context) error {
 
 func (h *TemplateHandler) Create(c echo.Context) error {
 	if !isAdmin(c) {
-		return adminOnly(c)
+		return h.own().Save(c, 0)
 	}
 
 	var payload map[string]interface{}
@@ -102,11 +113,11 @@ func (h *TemplateHandler) Create(c echo.Context) error {
 
 func (h *TemplateHandler) Update(c echo.Context) error {
 	if !isAdmin(c) {
-		return adminOnly(c)
+		return h.withOwn(c, h.own().Save)
 	}
 
 	id, err := validateTemplateID(c)
-	if err != nil {
+	if id == "" {
 		return err
 	}
 
@@ -126,11 +137,11 @@ func (h *TemplateHandler) Update(c echo.Context) error {
 
 func (h *TemplateHandler) Delete(c echo.Context) error {
 	if !isAdmin(c) {
-		return adminOnly(c)
+		return h.withOwn(c, h.own().Delete)
 	}
 
 	id, err := validateTemplateID(c)
-	if err != nil {
+	if id == "" {
 		return err
 	}
 
@@ -145,11 +156,11 @@ func (h *TemplateHandler) Delete(c echo.Context) error {
 
 func (h *TemplateHandler) Preview(c echo.Context) error {
 	if !isAdmin(c) {
-		return adminOnly(c)
+		return h.withOwn(c, h.own().Preview)
 	}
 
 	id, err := validateTemplateID(c)
-	if err != nil {
+	if id == "" {
 		return err
 	}
 
@@ -168,7 +179,7 @@ func (h *TemplateHandler) SetDefault(c echo.Context) error {
 	}
 
 	id, err := validateTemplateID(c)
-	if err != nil {
+	if id == "" {
 		return err
 	}
 
@@ -344,7 +355,7 @@ func (h *TemplateHandler) ImportSendGridTemplates(c echo.Context) error {
 // returning the hosted CDN URL. This avoids base64-inlining images in email HTML.
 func (h *TemplateHandler) UploadMedia(c echo.Context) error {
 	if !isAdmin(c) {
-		return adminOnly(c)
+		return ownPictures{h.db, h.cfg.FrontendURL}.Upload(c)
 	}
 
 	file, err := c.FormFile("file")

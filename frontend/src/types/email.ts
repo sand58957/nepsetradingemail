@@ -92,6 +92,7 @@ export interface Template {
   type: ContentType
   subject: string
   body: string
+  design?: Record<string, unknown>
   is_default: boolean
   created_at: string
   updated_at: string
@@ -175,27 +176,6 @@ export interface Form {
   updated_at: string
 }
 
-export interface AutomationStep {
-  id: number
-  type: 'wait' | 'email' | 'condition'
-  delay: string | null
-  campaign_id: number | null
-  condition: string | null
-  order: number
-}
-
-export interface Automation {
-  id: number
-  uuid: string
-  name: string
-  status: 'active' | 'inactive'
-  trigger: 'subscribe' | 'campaign_open' | 'campaign_click'
-  trigger_list_id: number | null
-  steps: AutomationStep[]
-  created_at: string
-  updated_at: string
-}
-
 // API Request types
 export interface CreateSubscriberPayload {
   email: string
@@ -251,6 +231,9 @@ export interface CreateTemplatePayload {
   type: ContentType
   subject?: string
   body: string
+
+  /** What the designer needs to open it again. Customers' templates keep it. */
+  design?: Record<string, unknown>
 }
 
 export interface UpdateTemplatePayload {
@@ -258,6 +241,7 @@ export interface UpdateTemplatePayload {
   type?: ContentType
   subject?: string
   body?: string
+  design?: Record<string, unknown>
 }
 
 export interface SMTPSettings {
@@ -392,6 +376,9 @@ export interface APIImportResult {
     failed: number
     skipped: number
     errors: ImportError[]
+
+    /** How many didn't fit in the plan's subscriber limit */
+    over_limit?: number
   }
 }
 

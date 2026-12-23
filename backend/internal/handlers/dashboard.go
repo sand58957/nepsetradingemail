@@ -2,8 +2,10 @@ package handlers
 
 import (
 	"encoding/json"
+	"errors"
 	"log"
 	"sync"
+	"time"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/labstack/echo/v4"
@@ -36,6 +38,13 @@ type DashboardStats struct {
 	VerifiedDomains   int             `json:"verified_domains"`
 	SendingDomains    int             `json:"sending_domains"`
 	SiteDomains       int             `json:"site_domains"`
+
+	// A customer's emails, from campaigns and automations. Admins have open and
+	// click rates instead, which only Listmonk counts. MonthlyEmails is -1 for no limit.
+	EmailsSent      int `json:"emails_sent"`
+	EmailsFailed    int `json:"emails_failed"`
+	EmailsThisMonth int `json:"emails_this_month"`
+	MonthlyEmails   int `json:"monthly_emails"`
 }
 
 func (h *DashboardHandler) GetStats(c echo.Context) error {
@@ -212,9 +221,66 @@ func (h *DashboardHandler) GetStats(c echo.Context) error {
 				mu.Unlock()
 			}
 		}()
+	} else if accountID > 0 && h.db != nil {
+		// Everybody else sees the subscribers and lists of their own account
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			total, active, lists, meters, err := emailBook{h.db}.counts(accountID)
+			meterJSON, jsonErr := json.Marshal(meters)
+
+			mu.Lock()
+			defer mu.Unlock()
+
+			if err != nil || jsonErr != nil {
+				errs = append(errs, "Failed to count the account's subscribers")
+				return
+			}
+
+			stats.TotalSubscribers, stats.ActiveSubscribers, stats.TotalLists, stats.ListStats = total, active, lists, meterJSON
+		}()
+
+		// and their own campaigns
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			campaigns, total, finished, err := newOwnCampaigns(h.db, "", "").recent(accountID, 5)
+			campaignJSON, jsonErr := json.Marshal(campaigns)
+
+			mu.Lock()
+			defer mu.Unlock()
+
+			if err != nil || jsonErr != nil {
+				errs = append(errs, "Failed to read the account's campaigns")
+				return
+			}
+
+			stats.TotalCampaigns, stats.CampaignsSent, stats.RecentCampaigns = total, finished, campaignJSON
+		}()
+
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			var sends struct {
+				Sent   int `db:"sent"`
+				Failed int `db:"failed"`
+			}
+			err := h.db.Get(&sends, `SELECT COUNT(*) FILTER (WHERE status = 'sent') AS sent, COUNT(*) FILTER (WHERE status = 'failed') AS failed
+				FROM (`+ownEmailSends+`) s`, accountID)
+			limits, limitsErr := planLimits(h.db, accountID)
+			used, usedErr := planEmailsUsed(h.db, accountID, time.Now())
+
+			mu.Lock()
+			defer mu.Unlock()
+
+			if err := errors.Join(err, limitsErr, usedErr); err != nil {
+				errs = append(errs, "Failed to count the account's emails: "+err.Error())
+				return
+			}
+
+			stats.EmailsSent, stats.EmailsFailed, stats.EmailsThisMonth, stats.MonthlyEmails = sends.Sent, sends.Failed, used, limits.MonthlyEmails
+		}()
 	}
-	// For non-admin users: stats stay at zero defaults (fresh/clean dashboard)
-	// They only see their own account-scoped domain data below
 
 	// Fetch account-scoped domain stats (for all roles with an account)
 	if accountID > 0 && h.db != nil {

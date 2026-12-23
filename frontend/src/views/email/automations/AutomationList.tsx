@@ -1,256 +1,275 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+// React Imports
+import { useState } from 'react'
 
-import { useRouter, useParams } from 'next/navigation'
+// Next Imports
+import Link from 'next/link'
+import { useParams } from 'next/navigation'
 
-import { isAxiosError } from 'axios'
-
-import Card from '@mui/material/Card'
-import CardContent from '@mui/material/CardContent'
+// MUI Imports
+import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
-import Typography from '@mui/material/Typography'
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TableRow from '@mui/material/TableRow'
-import Chip from '@mui/material/Chip'
-import IconButton from '@mui/material/IconButton'
+import Card from '@mui/material/Card'
 import CircularProgress from '@mui/material/CircularProgress'
-import Box from '@mui/material/Box'
-import Switch from '@mui/material/Switch'
-import Tooltip from '@mui/material/Tooltip'
 import Dialog from '@mui/material/Dialog'
-import DialogTitle from '@mui/material/DialogTitle'
-import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
+import DialogContent from '@mui/material/DialogContent'
+import DialogContentText from '@mui/material/DialogContentText'
+import DialogTitle from '@mui/material/DialogTitle'
+import IconButton from '@mui/material/IconButton'
+import Switch from '@mui/material/Switch'
+
+// Third-party Imports
+import classnames from 'classnames'
+
+// Type Imports
+import type { AutomationData } from '@/services/automation'
 
 // Component Imports
 import EmptyState from '@components/dashboard/EmptyState'
 import LoadError from '@components/dashboard/LoadError'
 import PageHeader from '@components/dashboard/PageHeader'
+import StatStrip from '@components/dashboard/StatStrip'
+import AutomationNotices from './AutomationNotices'
+
+// Hook Imports
+import useLoad from '@/hooks/useLoad'
+
+// Service Imports
+import automationService from '@/services/automation'
 
 // Util Imports
-import { formatDay } from '@components/dashboard/format'
+import { formatCount } from '@components/dashboard/format'
 
-import automationService from '@/services/automation'
-import type { AutomationData } from '@/services/automation'
+// Style Imports
+import dashboardStyles from '@components/dashboard/dashboard.module.css'
+import styles from './Automation.module.css'
 
-const triggerLabels: Record<string, string> = {
-  subscriber_added: 'Subscriber Added to List',
-  manual: 'Manual Trigger',
-  campaign_open: 'Campaign Opened',
-  campaign_click: 'Campaign Link Clicked'
-}
+const sum = (automations: AutomationData[], key: 'people_in_progress' | 'emails_sent') =>
+  formatCount(automations.reduce((total, automation) => total + automation[key], 0))
 
 const AutomationList = () => {
-  const router = useRouter()
-  const { lang: locale } = useParams()
-  const [automations, setAutomations] = useState<AutomationData[]>([])
-  const [loading, setLoading] = useState(true)
-  const [problem, setProblem] = useState<'not-allowed' | 'failed' | null>(null)
-  const [deleteId, setDeleteId] = useState<number | null>(null)
-  const [toggling, setToggling] = useState<number | null>(null)
+  // Hooks
+  const { lang } = useParams()
+  const locale = String(lang)
 
-  const fetchAutomations = async () => {
+  const { data, setData, loading, failed, reload } = useLoad(async () => {
+    const [automations, options] = await Promise.all([automationService.getAll(), automationService.getOptions()])
+
+    return { automations, options }
+  })
+
+  // States
+  const [problem, setProblem] = useState<{ id: number; message: string } | null>(null)
+  const [switching, setSwitching] = useState<number | null>(null)
+  const [deleting, setDeleting] = useState<AutomationData | null>(null)
+
+  // Vars
+  const automations = data?.automations ?? []
+  const options = data?.options
+  const createHref = `/${locale}/automations/create`
+  const left = options ? Math.max(options.monthly_limit - options.monthly_used, 0) : 0
+
+  const startOf = (automation: AutomationData) => {
+    if (!automation.list_id) return 'Starts for every new subscriber'
+
+    const list = options?.lists.find(({ id }) => id === automation.list_id)
+
+    return list ? `Starts when someone joins ${list.name}` : 'Its list was deleted'
+  }
+
+  const change = async (automation: AutomationData, action: () => Promise<AutomationData | void>) => {
+    setProblem(null)
+
     try {
-      setLoading(true)
-      const res = await automationService.getAll({ page: 1, per_page: 50 })
+      const changed = await action()
 
-      setAutomations(res.data || [])
-      setProblem(null)
-    } catch (err) {
-      setProblem(isAxiosError(err) && err.response?.status === 403 ? 'not-allowed' : 'failed')
-    } finally {
-      setLoading(false)
+      setData(
+        current =>
+          current && {
+            ...current,
+            automations: changed
+              ? current.automations.map(item => (item.id === changed.id ? changed : item))
+              : current.automations.filter(item => item.id !== automation.id)
+          }
+      )
+    } catch (error: any) {
+      setProblem({
+        id: automation.id,
+        message: `${automation.name}: ${error?.response?.data?.message || 'That didn’t work. Please try again.'}`
+      })
     }
   }
 
-  useEffect(() => {
-    fetchAutomations()
-  }, [])
-
-  const handleToggle = async (id: number) => {
-    try {
-      setToggling(id)
-      await automationService.toggleStatus(id)
-      await fetchAutomations()
-    } catch (err) {
-      console.error('Failed to toggle:', err)
-    } finally {
-      setToggling(null)
-    }
-  }
-
-  const handleDelete = async () => {
-    if (!deleteId) return
-
-    try {
-      await automationService.delete(deleteId)
-      setDeleteId(null)
-      await fetchAutomations()
-    } catch (err) {
-      console.error('Failed to delete:', err)
-    }
+  const toggle = async (automation: AutomationData) => {
+    setSwitching(automation.id)
+    await change(automation, () => automationService.toggleStatus(automation.id))
+    setSwitching(null)
   }
 
   return (
-    <>
-      <div className='mbe-6'>
-        <PageHeader
-          channel='email'
-          title='Automations'
-          description='Emails that send themselves when a subscriber does something'
-          actions={
-            !problem && (
-              <Button variant='contained' onClick={() => router.push(`/${locale}/automations/create`)}>
-                Create automation
-              </Button>
-            )
+    <div className='flex flex-col gap-6'>
+      <PageHeader
+        channel='email'
+        title='Automations'
+        description='Emails that send themselves when someone joins your list'
+        actions={
+          <Button component={Link} href={createHref} variant='contained'>
+            Create automation
+          </Button>
+        }
+      />
+
+      {options && <AutomationNotices options={options} locale={locale} />}
+
+      {problem && (
+        <Alert
+          severity='error'
+          action={
+            <Button component={Link} href={`/${locale}/automations/${problem.id}`} color='inherit' size='small'>
+              Open it
+            </Button>
           }
+        >
+          {problem.message}
+        </Alert>
+      )}
+
+      {failed && <LoadError onRetry={reload} message='We couldn’t load your automations.' />}
+
+      {options && automations.length > 0 && (
+        <StatStrip
+          stats={[
+            {
+              label: 'Switched on',
+              value: automations.filter(automation => automation.is_active).length,
+              hint: `of ${automations.length}`
+            },
+            { label: 'People in a series', value: sum(automations, 'people_in_progress'), hint: 'Getting emails now' },
+            { label: 'Emails sent', value: sum(automations, 'emails_sent'), hint: 'By all automations' },
+            options.monthly_limit < 0
+              ? { label: 'Left this month', value: 'No limit', hint: 'In your plan' }
+              : {
+                  label: 'Left this month',
+                  value: formatCount(left),
+                  hint: `of ${formatCount(options.monthly_limit)} in your plan`
+                }
+          ]}
         />
-      </div>
-      <Card>
-        <CardContent sx={{ p: 0 }}>
-          {loading ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-              <CircularProgress />
-            </Box>
-          ) : problem === 'not-allowed' ? (
-            <EmptyState icon='tabler-lock' title='Automations aren’t part of your account yet'>
-              Ask the person who manages your account to turn them on.
-            </EmptyState>
-          ) : problem ? (
-            <LoadError onRetry={fetchAutomations} message='We couldn’t load your automations.' />
-          ) : automations.length === 0 ? (
-            <Box sx={{ textAlign: 'center', py: 8 }}>
-              <i className='tabler-robot text-[48px]' style={{ color: 'var(--mui-palette-text-secondary)' }} />
-              <Typography variant='h6' sx={{ mt: 2 }}>
-                No automations yet
-              </Typography>
-              <Typography color='text.secondary' sx={{ mt: 1 }}>
-                Create your first automation to send email sequences automatically.
-              </Typography>
-              <Button
-                variant='contained'
-                sx={{ mt: 3 }}
-                startIcon={<i className='tabler-plus' />}
-                onClick={() => router.push(`/${locale}/automations/create`)}
-              >
-                Create automation
-              </Button>
-            </Box>
-          ) : (
-            <TableContainer>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Name</TableCell>
-                    <TableCell>Trigger</TableCell>
-                    <TableCell>Steps</TableCell>
-                    <TableCell>Status</TableCell>
-                    <TableCell>Created</TableCell>
-                    <TableCell align='right'>Actions</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {automations.map(automation => (
-                    <TableRow
-                      key={automation.id}
-                      hover
-                      sx={{ cursor: 'pointer' }}
-                      onClick={() => router.push(`/${locale}/automations/${automation.id}`)}
-                    >
-                      <TableCell>
-                        <Typography fontWeight={600}>{automation.name}</Typography>
-                        {automation.description && (
-                          <Typography variant='caption' color='text.secondary'>
-                            {automation.description}
-                          </Typography>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <Chip
-                          label={triggerLabels[automation.trigger_type] || automation.trigger_type}
-                          size='small'
-                          variant='tonal'
-                          color='primary'
-                        />
-                      </TableCell>
-                      <TableCell>
-                        {automation.steps?.length || 0} step{(automation.steps?.length || 0) !== 1 ? 's' : ''}
-                      </TableCell>
-                      <TableCell>
-                        <Tooltip
-                          title={automation.is_active ? 'Active — click to deactivate' : 'Inactive — click to activate'}
-                        >
+      )}
+
+      {loading && !data ? (
+        <div className='flex justify-center p-16'>
+          <CircularProgress aria-label='Loading' />
+        </div>
+      ) : (
+        data && (
+          <Card>
+            {automations.length ? (
+              <div className={dashboardStyles.campaignsBox}>
+                <table className={classnames(dashboardStyles.campaigns, styles.list)}>
+                  <thead>
+                    <tr>
+                      <th scope='col'>Name</th>
+                      <th scope='col'>On</th>
+                      <th scope='col' className={dashboardStyles.number}>
+                        Emails in it
+                      </th>
+                      <th scope='col' className={dashboardStyles.number}>
+                        People in it
+                      </th>
+                      <th scope='col' className={dashboardStyles.number}>
+                        Sent
+                      </th>
+                      <th scope='col'>
+                        <span className='sr-only'>Delete</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {automations.map(automation => (
+                      <tr key={automation.id}>
+                        <td>
+                          <Link
+                            href={`/${locale}/automations/${automation.id}`}
+                            className={dashboardStyles.campaignName}
+                          >
+                            {automation.name}
+                          </Link>
+                          <span className={dashboardStyles.campaignMeta}>{startOf(automation)}</span>
+                        </td>
+                        <td>
                           <Switch
                             checked={automation.is_active}
-                            size='small'
+                            disabled={switching === automation.id}
+                            onChange={() => toggle(automation)}
                             slotProps={{ input: { 'aria-label': `Run ${automation.name}` } }}
-                            disabled={toggling === automation.id}
-                            onClick={e => {
-                              e.stopPropagation()
-                              handleToggle(automation.id)
-                            }}
                           />
-                        </Tooltip>
-                      </TableCell>
-                      <TableCell>
-                        <Typography variant='body2'>{formatDay(automation.created_at)}</Typography>
-                      </TableCell>
-                      <TableCell align='right'>
-                        <Tooltip title='Edit'>
-                          <IconButton
-                            size='small'
-                            aria-label='Edit automation'
-                            onClick={e => {
-                              e.stopPropagation()
-                              router.push(`/${locale}/automations/${automation.id}`)
-                            }}
-                          >
-                            <i className='tabler-edit text-[20px]' />
+                        </td>
+                        <td data-label='Emails in it' className={dashboardStyles.number}>
+                          {automation.email_count}
+                        </td>
+                        <td data-label='People in it' className={dashboardStyles.number}>
+                          {formatCount(automation.people_in_progress)}
+                        </td>
+                        <td data-label='Sent' className={dashboardStyles.number}>
+                          {formatCount(automation.emails_sent)}
+                        </td>
+                        <td className='text-end'>
+                          <IconButton aria-label={`Delete ${automation.name}`} onClick={() => setDeleting(automation)}>
+                            <i className='tabler-trash' />
                           </IconButton>
-                        </Tooltip>
-                        <Tooltip title='Delete'>
-                          <IconButton
-                            size='small'
-                            color='error'
-                            aria-label='Delete automation'
-                            onClick={e => {
-                              e.stopPropagation()
-                              setDeleteId(automation.id)
-                            }}
-                          >
-                            <i className='tabler-trash text-[20px]' />
-                          </IconButton>
-                        </Tooltip>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          )}
-        </CardContent>
-      </Card>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <EmptyState
+                icon='tabler-mail-forward'
+                title='No automations yet'
+                action={
+                  <Button component={Link} href={createHref} variant='contained'>
+                    Create your first automation
+                  </Button>
+                }
+              >
+                Welcome new subscribers with a series of emails. You write it once, and everyone who joins gets it.
+              </EmptyState>
+            )}
+          </Card>
+        )
+      )}
 
-      {/* Delete Confirmation Dialog */}
-      <Dialog open={!!deleteId} onClose={() => setDeleteId(null)}>
-        <DialogTitle>Delete automation</DialogTitle>
+      <Dialog open={!!deleting} onClose={() => setDeleting(null)}>
+        <DialogTitle>Delete {deleting?.name}?</DialogTitle>
         <DialogContent>
-          <Typography>Are you sure you want to delete this automation? This action cannot be undone.</Typography>
+          <DialogContentText>
+            {deleting?.people_in_progress
+              ? `${formatCount(deleting.people_in_progress)} people are still in it and won’t get the rest of the emails. `
+              : ''}
+            Its emails and the record of what was sent go too. You can’t undo this.
+          </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDeleteId(null)}>Cancel</Button>
-          <Button onClick={handleDelete} color='error' variant='contained'>
+          <Button onClick={() => setDeleting(null)} color='secondary'>
+            Keep it
+          </Button>
+          <Button
+            color='error'
+            variant='contained'
+            onClick={() => {
+              if (deleting) change(deleting, () => automationService.delete(deleting.id))
+              setDeleting(null)
+            }}
+          >
             Delete
           </Button>
         </DialogActions>
       </Dialog>
-    </>
+    </div>
   )
 }
 

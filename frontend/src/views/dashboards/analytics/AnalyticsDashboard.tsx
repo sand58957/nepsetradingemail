@@ -18,7 +18,7 @@ import PageHeader from '@components/dashboard/PageHeader'
 import Panel from '@components/dashboard/Panel'
 import RecentCampaigns from '@components/dashboard/RecentCampaigns'
 import StatStrip from '@components/dashboard/StatStrip'
-import { emailCampaignRow, listMeters } from '@components/dashboard/emailStats'
+import { emailCampaignRow, listMeters, ownEmailCampaignRow, ownEmailTotals } from '@components/dashboard/emailStats'
 
 // Service Imports
 import analyticsService from '@/services/analytics'
@@ -28,7 +28,7 @@ import { importService } from '@/services/import'
 // Type Imports
 import type { AnalyticsOverview } from '@/services/analytics'
 import type { ImportAnalytics } from '@/types/email'
-import type { EmailCampaign, EmailList } from '@components/dashboard/emailStats'
+import type { EmailCampaign, EmailList, OwnEmailTotals } from '@components/dashboard/emailStats'
 
 // Hook Imports
 import useLoad from '@/hooks/useLoad'
@@ -43,6 +43,7 @@ type AnalyticsData = {
   lists: EmailList[]
   totalLists: number
   imports: ImportAnalytics | null
+  totals: OwnEmailTotals | null
 }
 
 const valueOf = <T,>(result: PromiseSettledResult<{ data: T }>) =>
@@ -62,17 +63,20 @@ const loadAnalytics = async (): Promise<AnalyticsData | null> => {
 
   const overview = valueOf(results[0])
 
-  const dashboard = valueOf(results[1]) as {
-    recent_campaigns?: EmailCampaign[] | null
-    list_stats?: EmailList[] | null
-    total_lists?: number
-  } | null
+  const dashboard = valueOf(results[1]) as
+    | (OwnEmailTotals & {
+        recent_campaigns?: EmailCampaign[] | null
+        list_stats?: EmailList[] | null
+        total_lists?: number
+      })
+    | null
 
   return {
     overview,
     campaigns: dashboard?.recent_campaigns ?? [],
     lists: overview?.lists?.details ?? dashboard?.list_stats ?? [],
-    totalLists: overview?.lists?.total ?? dashboard?.total_lists ?? 0,
+    totalLists: overview?.lists?.total || dashboard?.total_lists || 0,
+    totals: dashboard,
     imports: valueOf(results[2]) as ImportAnalytics | null
   }
 }
@@ -82,7 +86,7 @@ const rate = (value?: number) => `${(value ?? 0).toFixed(1)}%`
 const AnalyticsDashboard = () => {
   // Hooks
   const { lang: locale } = useParams()
-  const { data: session } = useSession()
+  const { data: session, status } = useSession()
   const { data, loading, failed, reload } = useLoad(loadAnalytics)
 
   // Vars
@@ -91,8 +95,38 @@ const AnalyticsDashboard = () => {
   const lists = data?.lists ?? []
   const imports = data?.imports
 
-  // Email figures cover the whole platform, so the server gives them to admins only
-  const hasActivity = isAdmin(session?.role ?? '') && Boolean(performance?.total_sent)
+  // Admins see the shared campaigns, which count opens and clicks. Customers see their own.
+  const shared = isAdmin(session?.role ?? '')
+  const hasActivity = Boolean(shared ? performance?.total_sent : data?.totals?.emails_sent)
+
+  const sharedStats = [
+    { label: 'Emails sent', value: formatCount(performance?.total_sent), hint: 'By finished campaigns' },
+    {
+      label: 'Delivered',
+      value: rate(performance?.delivery_rate),
+      hint: `${formatCount(performance?.total_delivered)} emails`
+    },
+    {
+      label: 'Opened',
+      value: rate(performance?.avg_open_rate),
+      hint: `${formatCount(performance?.total_opens)} opens`
+    },
+    {
+      label: 'Clicked',
+      value: rate(performance?.avg_click_rate),
+      hint: `${formatCount(performance?.total_clicks)} clicks`
+    },
+    {
+      label: 'Bounced',
+      value: rate(performance?.bounce_rate),
+      hint: `${formatCount(performance?.total_bounces)} emails`
+    },
+    {
+      label: 'Marked as spam',
+      value: rate(performance?.spam_rate),
+      hint: `${formatCount(performance?.spam_reports)} reports`
+    }
+  ]
 
   const campaignCounts = [
     { label: 'Sent', value: campaignTotals?.sent ?? 0 },
@@ -107,44 +141,17 @@ const AnalyticsDashboard = () => {
       {failed && <LoadError onRetry={reload} />}
 
       <StatStrip
-        loading={loading}
-        stats={[
-          { label: 'Emails sent', value: formatCount(performance?.total_sent), hint: 'By finished campaigns' },
-          {
-            label: 'Delivered',
-            value: rate(performance?.delivery_rate),
-            hint: `${formatCount(performance?.total_delivered)} emails`
-          },
-          {
-            label: 'Opened',
-            value: rate(performance?.avg_open_rate),
-            hint: `${formatCount(performance?.total_opens)} opens`
-          },
-          {
-            label: 'Clicked',
-            value: rate(performance?.avg_click_rate),
-            hint: `${formatCount(performance?.total_clicks)} clicks`
-          },
-          {
-            label: 'Bounced',
-            value: rate(performance?.bounce_rate),
-            hint: `${formatCount(performance?.total_bounces)} emails`
-          },
-          {
-            label: 'Marked as spam',
-            value: rate(performance?.spam_rate),
-            hint: `${formatCount(performance?.spam_reports)} reports`
-          }
-        ]}
+        loading={loading || status === 'loading'}
+        stats={shared ? sharedStats : ownEmailTotals(data?.totals)}
       />
 
       {hasActivity && <ActivityPanel channel='email' startWith='12m' />}
 
       <RecentCampaigns
         loading={loading}
-        rows={campaigns.map(campaign => emailCampaignRow(campaign, `/${locale}`))}
-        reachedLabel='Opened'
-        countLabels={['Clicks']}
+        rows={campaigns.map(campaign => (shared ? emailCampaignRow : ownEmailCampaignRow)(campaign, `/${locale}`))}
+        reachedLabel={shared ? 'Opened' : undefined}
+        countLabels={[shared ? 'Clicks' : 'Not delivered']}
         allHref={`/${locale}/campaigns/list`}
         createHref={`/${locale}/campaigns/create`}
       />

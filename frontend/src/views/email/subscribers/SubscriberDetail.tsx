@@ -23,6 +23,7 @@ import Select from '@mui/material/Select'
 import MenuItem from '@mui/material/MenuItem'
 import FormControl from '@mui/material/FormControl'
 import InputLabel from '@mui/material/InputLabel'
+import Autocomplete from '@mui/material/Autocomplete'
 
 // Util Imports
 import { formatDay } from '@components/dashboard/format'
@@ -32,9 +33,13 @@ import PageHeader from '@components/dashboard/PageHeader'
 import CustomAvatar from '@core/components/mui/Avatar'
 
 // Type Imports
-import type { Subscriber, SubscriberStatus } from '@/types/email'
+import type { List, Subscriber, SubscriberStatus } from '@/types/email'
+
+// Hook Imports
+import useOwnEmailBook from '@/hooks/useOwnEmailBook'
 
 // Service Imports
+import listService from '@/services/lists'
 import subscriberService from '@/services/subscribers'
 
 interface SubscriberDetailProps {
@@ -55,6 +60,7 @@ const statusColorMap: Record<
 const SubscriberDetail = ({ id }: SubscriberDetailProps) => {
   // Hooks
   const { lang: locale } = useParams()
+  const ownBook = useOwnEmailBook()
 
   const [subscriber, setSubscriber] = useState<Subscriber | null>(null)
   const [loading, setLoading] = useState(true)
@@ -66,6 +72,8 @@ const SubscriberDetail = ({ id }: SubscriberDetailProps) => {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<SubscriberStatus>('enabled')
+  const [lists, setLists] = useState<List[]>([])
+  const [availableLists, setAvailableLists] = useState<List[]>([])
 
   // Snackbar
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
@@ -88,6 +96,7 @@ const SubscriberDetail = ({ id }: SubscriberDetailProps) => {
         setName(data.name || '')
         setEmail(data.email || '')
         setStatus(data.status)
+        setLists(data.lists || [])
       } catch (err: any) {
         const msg = err?.response?.data?.message || 'Failed to load subscriber'
 
@@ -101,6 +110,16 @@ const SubscriberDetail = ({ id }: SubscriberDetailProps) => {
       fetchSubscriber()
     }
   }, [id])
+
+  // The lists to choose from, once somebody edits
+  useEffect(() => {
+    if (!editing || !ownBook) return
+
+    listService.getAll({ per_page: 500 }).then(
+      response => setAvailableLists(response.data?.results || []),
+      () => setSnackbar({ open: true, message: 'Failed to load lists', severity: 'error' })
+    )
+  }, [editing, ownBook])
 
   // Handle save
   const handleSave = async () => {
@@ -119,7 +138,8 @@ const SubscriberDetail = ({ id }: SubscriberDetailProps) => {
       const response = await subscriberService.update(subscriber.id, {
         name: name.trim(),
         email: email.trim(),
-        status
+        status,
+        ...(ownBook && { lists: lists.map(list => list.id) })
       })
 
       const updated = response.data
@@ -128,6 +148,7 @@ const SubscriberDetail = ({ id }: SubscriberDetailProps) => {
       setName(updated.name || '')
       setEmail(updated.email || '')
       setStatus(updated.status)
+      setLists(updated.lists || [])
       setEditing(false)
       setSnackbar({ open: true, message: 'Subscriber updated successfully', severity: 'success' })
     } catch (err: any) {
@@ -145,6 +166,7 @@ const SubscriberDetail = ({ id }: SubscriberDetailProps) => {
       setName(subscriber.name || '')
       setEmail(subscriber.email || '')
       setStatus(subscriber.status)
+      setLists(subscriber.lists || [])
     }
 
     setEditing(false)
@@ -208,12 +230,14 @@ const SubscriberDetail = ({ id }: SubscriberDetailProps) => {
                   <Typography color='text.secondary'>Updated</Typography>
                   <Typography className='font-medium'>{formatDay(subscriber.updated_at)}</Typography>
                 </div>
-                <div className='flex justify-between flex-wrap gap-2'>
-                  <Typography color='text.secondary'>UUID</Typography>
-                  <Typography className='font-medium' variant='body2'>
-                    {subscriber.uuid}
-                  </Typography>
-                </div>
+                {subscriber.uuid && (
+                  <div className='flex justify-between flex-wrap gap-2'>
+                    <Typography color='text.secondary'>UUID</Typography>
+                    <Typography className='font-medium' variant='body2'>
+                      {subscriber.uuid}
+                    </Typography>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -277,15 +301,30 @@ const SubscriberDetail = ({ id }: SubscriberDetailProps) => {
                       <Select
                         value={status}
                         label='Status'
+                        disabled={ownBook && subscriber.status === 'unsubscribed'}
                         onChange={e => setStatus(e.target.value as SubscriberStatus)}
                       >
                         <MenuItem value='enabled'>Enabled</MenuItem>
                         <MenuItem value='disabled'>Disabled</MenuItem>
                         <MenuItem value='blocklisted'>Blocklisted</MenuItem>
-                        <MenuItem value='unconfirmed'>Unconfirmed</MenuItem>
+                        {!ownBook && <MenuItem value='unconfirmed'>Unconfirmed</MenuItem>}
                         <MenuItem value='unsubscribed'>Unsubscribed</MenuItem>
                       </Select>
                     </FormControl>
+                  </Grid>
+                )}
+                {editing && ownBook && (
+                  <Grid size={{ xs: 12 }}>
+                    <Autocomplete
+                      multiple
+                      disableCloseOnSelect
+                      options={availableLists}
+                      getOptionLabel={list => list.name}
+                      isOptionEqualToValue={(list, chosen) => list.id === chosen.id}
+                      value={lists}
+                      onChange={(_, chosen) => setLists(chosen)}
+                      renderInput={params => <TextField {...params} label='Lists' />}
+                    />
                   </Grid>
                 )}
               </Grid>
@@ -340,12 +379,14 @@ const SubscriberDetail = ({ id }: SubscriberDetailProps) => {
                           )}
                         </div>
                       </div>
-                      <Chip
-                        label={list.type === 'public' ? 'Public' : list.type === 'private' ? 'Private' : 'Temporary'}
-                        color={list.type === 'public' ? 'success' : 'default'}
-                        size='small'
-                        variant='tonal'
-                      />
+                      {!ownBook && (
+                        <Chip
+                          label={list.type === 'public' ? 'Public' : list.type === 'private' ? 'Private' : 'Temporary'}
+                          color={list.type === 'public' ? 'success' : 'default'}
+                          size='small'
+                          variant='tonal'
+                        />
+                      )}
                     </div>
                   ))}
                 </div>
