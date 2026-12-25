@@ -20,6 +20,9 @@ import styles from './channel.module.css'
 const ChannelPageView = ({ page }: { page: ChannelPage }) => {
   const channel = channelById[page.id]
 
+  // "Email" is an ordinary word, so it is only capitalised at the start of a line
+  const inSentence = page.id === 'email' ? 'email' : channel.name
+
   // The smallest list, billed yearly: the lowest price anyone can pay for it
   const price = findPlan(page.id, 500, true)
   const others = channelPages.filter(other => other.id !== page.id)
@@ -63,7 +66,7 @@ const ChannelPageView = ({ page }: { page: ChannelPage }) => {
 
         <section className={`${homeStyles.section} ${homeStyles.sectionBand}`}>
           <p className={homeStyles.eyebrow}>How it works</p>
-          <h2 className={homeStyles.heading}>From sign-up to your first {channel.name} campaign</h2>
+          <h2 className={homeStyles.heading}>From sign-up to your first {inSentence} campaign</h2>
           <ol className={styles.steps}>
             {page.steps.map((step, index) => (
               <li key={step.title}>
@@ -77,7 +80,7 @@ const ChannelPageView = ({ page }: { page: ChannelPage }) => {
 
         <section className={homeStyles.section}>
           <p className={homeStyles.eyebrow}>What you get</p>
-          <h2 className={homeStyles.heading}>What you can do with {channel.name}</h2>
+          <h2 className={homeStyles.heading}>What you can do with {inSentence}</h2>
           <ul className={styles.features}>
             {page.features.map(feature => (
               <li key={feature.title}>
