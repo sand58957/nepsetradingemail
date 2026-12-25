@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 
+import { channelPages } from '@/data/channelPages'
 import { getApiBase } from '@/utils/apiBase'
 
 const BASE_URL = 'https://nepalfillings.com'
@@ -108,6 +109,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   ]
 
+  // One page per channel
+  const channelUrls: MetadataRoute.Sitemap = channelPages.map(page => ({
+    url: `${BASE_URL}/${page.slug}`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly' as const,
+    priority: 0.9
+  }))
+
   // Blog posts
   const blogPages: MetadataRoute.Sitemap = posts.map(post => ({
     url: `${BASE_URL}/blog/${post.slug}`,
@@ -124,5 +133,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6
   }))
 
-  return [...staticPages, ...blogPages, ...categoryPages]
+  return [...staticPages, ...channelUrls, ...blogPages, ...categoryPages]
 }

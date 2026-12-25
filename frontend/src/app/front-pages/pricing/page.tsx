@@ -7,6 +7,7 @@ import PricingFaqs from '@views/front-pages/pricing/PricingFaqs'
 
 // Util Imports
 import { pageMetadata } from '@/utils/seo'
+import { faqJsonLd, productJsonLd } from '@/utils/structuredData'
 
 // This route used to render a theme's demo pricing page: a USD form-builder at
 // $0/$40/$80 with a 14-day trial, whose buttons led to a card-and-password form.
@@ -21,6 +22,8 @@ export const metadata: Metadata = pageMetadata({
 export default function PricingPage() {
   return (
     <div className='bg-backgroundPaper'>
+      <script type='application/ld+json' dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }} />
+      <script type='application/ld+json' dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <NprPricing pageTitle='Nepal Fillings pricing' />
       <PricingFaqs />
     </div>

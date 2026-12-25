@@ -31,11 +31,11 @@ const columns: { heading: string; links: FooterLink[] }[] = [
     // Each link goes to that channel's own row on the homepage.
     heading: 'Channels',
     links: [
-      { label: 'Email marketing', href: '/#channel-email' },
-      { label: 'Telegram marketing', href: '/#channel-telegram' },
-      { label: 'WhatsApp marketing', href: '/#channel-whatsapp' },
-      { label: 'SMS marketing', href: '/#channel-sms' },
-      { label: 'Messenger marketing', href: '/#channel-messenger' }
+      { label: 'Email marketing', href: '/email-marketing' },
+      { label: 'Telegram marketing', href: '/telegram-marketing' },
+      { label: 'WhatsApp marketing', href: '/whatsapp-marketing' },
+      { label: 'Bulk SMS', href: '/bulk-sms' },
+      { label: 'Messenger marketing', href: '/messenger-marketing' }
     ]
   },
   {
