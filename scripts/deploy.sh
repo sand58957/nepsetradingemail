@@ -139,7 +139,10 @@ build_frontend() {
   run install corepack "$pnpm" install --frozen-lockfile --ignore-scripts --prefer-offline
   run prisma npx prisma generate --schema=src/prisma/schema.prisma
   run icons npx tsx src/assets/iconify-icons/bundle-icons-css.ts
-  run build env NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_API_URL="$SITE/api" \
+  # SITEMAP_FRESH: the sitemap is written during this build from the live post list. Without
+  # a value of its own the request can be answered with a copy the edge stored before the
+  # last blog change (see frontend/src/app/sitemap.ts).
+  run build env NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_API_URL="$SITE/api" SITEMAP_FRESH="$COMMIT-$(date +%s)" \
     NEXT_PUBLIC_GOOGLE_CLIENT_ID="$google" NEXT_PUBLIC_GLITCHTIP_DSN="$glitchtip" corepack "$pnpm" build
   ok "built"
 

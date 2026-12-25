@@ -6,6 +6,12 @@ import { getApiBase } from '@/utils/apiBase'
 const BASE_URL = 'https://nepalfillings.com'
 const API_URL = getApiBase()
 
+// The deploy builds this file on another machine and reads the post list through the
+// site's public address, where the edge may hand back a copy it stored up to an hour
+// ago. That once put 352 archived posts into a freshly built sitemap. The deploy script
+// sets this to a value no stored copy can match, so the build always gets the current list.
+const FRESH = process.env.SITEMAP_FRESH ? `fresh=${encodeURIComponent(process.env.SITEMAP_FRESH)}` : ''
+
 async function getBlogPosts(): Promise<Array<{ slug: string; updated_at: string; featured_image_url: string }>> {
   const allPosts: Array<{ slug: string; updated_at: string; featured_image_url: string }> = []
 
@@ -15,7 +21,7 @@ async function getBlogPosts(): Promise<Array<{ slug: string; updated_at: string;
     let hasMore = true
 
     while (hasMore) {
-      const res = await fetch(`${API_URL}/public/blog/posts?per_page=100&page=${page}`, {
+      const res = await fetch(`${API_URL}/public/blog/posts?per_page=100&page=${page}${FRESH && `&${FRESH}`}`, {
         next: { revalidate: 3600 }
       })
 
@@ -50,7 +56,7 @@ async function getBlogPosts(): Promise<Array<{ slug: string; updated_at: string;
 
 async function getBlogCategories(): Promise<Array<{ slug: string }>> {
   try {
-    const res = await fetch(`${API_URL}/public/blog/categories`, {
+    const res = await fetch(`${API_URL}/public/blog/categories${FRESH && `?${FRESH}`}`, {
       next: { revalidate: 3600 }
     })
 
