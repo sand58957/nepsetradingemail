@@ -239,7 +239,24 @@ const button: Theme['components'] = {
             props: { variant: 'contained', color: 'primary' },
             style: {
               '&:not(.Mui-disabled)': {
-                boxShadow: 'var(--mui-customShadows-primary-sm)'
+                boxShadow:
+                  'inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(11 38 130 / 0.3), 0 6px 14px -8px rgb(29 79 184 / 0.6)'
+              },
+
+              // The attribute is `data-dark`, which is what this app sets on <html>
+              '[data-dark] &': {
+                backgroundColor: '#2C66F2',
+                color: '#FFFFFF',
+                '&:not(.Mui-disabled):hover': {
+                  backgroundColor: '#4178F5'
+                },
+                '&:not(.Mui-disabled):active': {
+                  backgroundColor: '#1A56E8'
+                },
+                '&.Mui-disabled': {
+                  backgroundColor: '#2C66F2',
+                  color: '#FFFFFF'
+                }
               },
               '&:not(.Mui-disabled):active, &.Mui-focusVisible:not(:has(span.MuiTouchRipple-root))': {
                 backgroundColor: 'var(--mui-palette-primary-dark)'

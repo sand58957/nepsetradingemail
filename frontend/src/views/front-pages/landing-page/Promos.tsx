@@ -68,7 +68,7 @@ const Promos = () => {
               <br />
               &nbsp; <i>&quot;to&quot;</i>: &quot;9812345678&quot;,
               <br />
-              &nbsp; <i>&quot;message&quot;</i>: &quot;Order shipped&quot;
+              &nbsp; <i>&quot;message&quot;</i>: &quot;Namaste&quot;
               <br />
               {'}'}
             </code>

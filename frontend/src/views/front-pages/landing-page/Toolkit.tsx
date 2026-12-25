@@ -33,23 +33,36 @@ const automation = [
 const Toolkit = () => {
   return (
     <section className={homeStyles.section}>
+      <p className={homeStyles.eyebrow}>Reports and automations</p>
       <h2 className={homeStyles.heading}>Know what worked, and let the rest run itself</h2>
       <div className={styles.tools}>
         <article id='reports' className={styles.tool}>
           <div className={styles.toolArt} data-look='report'>
             <RidgeLines className={styles.toolLines} />
-            <dl className={styles.report} aria-label='Example email report'>
-              {report.map(row => (
-                <div key={row.label}>
-                  <dt>{row.label}</dt>
-                  <dd>
-                    {row.value}
-                    <small>{Math.round((row.value / report[0].value) * 100)}%</small>
-                  </dd>
-                  <span aria-hidden='true' style={{ blockSize: `${(row.value / report[0].value) * 100}%` }} />
-                </div>
-              ))}
-            </dl>
+            <div className={styles.report}>
+              <header>
+                <i className='tabler-mail' aria-hidden='true' />
+                <p>
+                  <strong>Winter collection</strong>
+                  <small>Example email campaign</small>
+                </p>
+                <b>Finished</b>
+              </header>
+              <dl aria-label='Example email report'>
+                {report.map(row => (
+                  <div key={row.label}>
+                    <dt>{row.label}</dt>
+                    <dd>
+                      {row.value}
+                      <small>{Math.round((row.value / report[0].value) * 100)}%</small>
+                    </dd>
+                    <span aria-hidden='true'>
+                      <span style={{ inlineSize: `${(row.value / report[0].value) * 100}%` }} />
+                    </span>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
           <div className={styles.toolText}>
             <h3>See what reached people</h3>

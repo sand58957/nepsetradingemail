@@ -84,7 +84,7 @@ const colorSchemes = (skin: Skin): Theme['colorSchemes'] => {
         divider: `rgb(var(--mui-mainColorChannels-light) / 0.12)`,
         dividerChannel: 'var(--mui-mainColorChannels-light)',
         background: {
-          default: skin === 'bordered' ? '#FFFFFF' : '#F5F8FD',
+          default: skin === 'bordered' ? '#FFFFFF' : '#F3F6FC',
           paper: '#FFFFFF',
           paperChannel: '255 255 255'
         },
@@ -149,7 +149,7 @@ const colorSchemes = (skin: Skin): Theme['colorSchemes'] => {
           border: 'var(--mui-palette-divider)'
         },
         customColors: {
-          bodyBg: '#F5F8FD',
+          bodyBg: '#F3F6FC',
           chatBg: '#EEF4FC',
           greyLightBg: '#F7FAFE',
           inputBorder: `rgb(var(--mui-mainColorChannels-light) / 0.46)`,

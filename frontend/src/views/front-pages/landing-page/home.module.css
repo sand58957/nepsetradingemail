@@ -12,14 +12,22 @@
 
   @media (min-width: 1200px) {
     --gutter: 2.5rem;
+  }
 
-    grid-template-columns: auto minmax(0, 1fr);
+  /* Only with the side menu beside it */
+  &:has(> [data-side-menu]) {
+    @media (min-width: 1200px) {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
   }
 }
 
 .content {
   min-inline-size: 0;
   padding-block-end: 4rem;
+
+  /* Tinted bands run to its edges and no further */
+  overflow-x: clip;
 }
 
 /* Side menu */
@@ -140,7 +148,56 @@
   scroll-margin-block-start: calc(var(--nf-header) - 1rem);
 
   @media (min-width: 900px) {
-    padding-block-start: 5rem;
+    padding-block-start: 6rem;
+  }
+}
+
+/* A section on the page's tint, edge to edge, so the white ones around it read as separate */
+.sectionBand {
+  position: relative;
+  isolation: isolate;
+  margin-block-start: 3.5rem;
+  padding-block-end: 3.5rem;
+
+  @media (min-width: 900px) {
+    margin-block-start: 6rem;
+    padding-block: 5rem;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: -100vw;
+    z-index: -1;
+    border-block: 1px solid var(--nf-line);
+    background-color: var(--nf-tint);
+  }
+
+  /* Straight into the dashboard's navy */
+  & + .band {
+    margin-block-start: 0;
+  }
+}
+
+/* The few words over a heading that say what the section is */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-block: 0 0.75rem;
+  color: var(--nf-link);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  &::before {
+    content: '';
+    inline-size: 1.5rem;
+    block-size: 2px;
+    border-radius: 2px;
+    background-color: currentColor;
   }
 }
 
@@ -271,7 +328,7 @@
   mask-image: linear-gradient(#000 30%, transparent);
 
   @media (min-width: 900px) {
-    block-size: 44rem;
+    block-size: 34rem;
     object-position: 50% 60%;
     opacity: 0.35;
     mask-image: linear-gradient(transparent 12%, #000 45%);
@@ -281,26 +338,26 @@
 .bandInner {
   max-inline-size: calc(80rem + 2 * var(--gutter));
   margin-inline: auto;
-  padding-block: clamp(3rem, 6vw, 5rem) clamp(2.5rem, 5vw, 4rem);
+  padding-block: clamp(2.5rem, 4.5vw, 3.75rem) clamp(2rem, 4vw, 3rem);
   padding-inline: var(--gutter);
 }
 
 .bandText {
   display: grid;
   align-items: end;
-  gap: 1.5rem 2rem;
-  margin-block-end: 2.5rem;
+  gap: 1rem 2rem;
+  margin-block-end: 2rem;
 
   @media (min-width: 900px) {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
   h2 {
-    max-inline-size: 12em;
+    max-inline-size: 14em;
     margin: 0;
     color: #fff;
     font-family: var(--nf-font-display), sans-serif;
-    font-size: clamp(2rem, 1.1rem + 3vw, 3.25rem);
+    font-size: clamp(1.75rem, 1.1rem + 2.2vw, 2.625rem);
     font-weight: 700;
     line-height: 1.08;
     letter-spacing: -0.03em;
@@ -359,7 +416,7 @@
   dd {
     margin: 0;
     font-family: var(--nf-font-display), sans-serif;
-    font-size: clamp(2rem, 1.2rem + 2.4vw, 3rem);
+    font-size: clamp(1.625rem, 1.1rem + 1.6vw, 2.25rem);
     font-weight: 700;
     line-height: 1.1;
     letter-spacing: -0.03em;
@@ -367,47 +424,48 @@
   }
 }
 
-/* Last call: the logo above the mountains */
+/* Last call: centred, with the mountains along its floor */
 .closing {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   display: grid;
-  align-items: center;
-  gap: 2rem;
+  justify-items: center;
   max-inline-size: 80rem;
   margin-block-start: 5rem;
   margin-inline: var(--gutter);
-  padding-block: clamp(2.25rem, 6vw, 5rem);
+  padding-block: clamp(2.5rem, 5vw, 4rem);
   padding-inline: clamp(1.5rem, 5vw, 4rem);
   border-radius: 28px;
-  background: linear-gradient(165deg, #1a56e8, #1442c2 48%, #0a2784);
+  background:
+    radial-gradient(60rem 22rem at 50% -6rem, rgb(96 150 255 / 0.55), transparent 70%),
+    linear-gradient(170deg, #1a4fd6, #0f35a4 50%, #0a2278);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 32px 64px -32px rgb(10 34 120 / 0.7);
   color: #e2eafd;
-
-  @media (min-width: 768px) {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
+  text-align: center;
 
   @media (min-width: 1440px) {
     margin-inline: max(var(--gutter), calc((100% - 80rem) / 2));
   }
 
   h2 {
-    max-inline-size: 11em;
+    max-inline-size: 18em;
     margin: 0;
     color: #fff;
     font-family: var(--nf-font-display), sans-serif;
-    font-size: clamp(2rem, 1.1rem + 3vw, 3.5rem);
+    font-size: clamp(1.75rem, 1.1rem + 2.4vw, 2.75rem);
     font-weight: 700;
-    line-height: 1.05;
+    line-height: 1.08;
     letter-spacing: -0.035em;
     text-wrap: balance;
   }
 
   p {
-    margin-block: 1rem 1.75rem;
+    margin-block: 0.75rem 1.75rem;
     margin-inline: 0;
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
   }
 }
 
@@ -418,22 +476,17 @@
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  object-position: 60% 45%;
-  opacity: 0.55;
-  mask-image: linear-gradient(transparent, #000 60%);
-
-  @media (min-width: 768px) {
-    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.15) 25%, #000 60%);
-  }
+  object-position: 50% 45%;
+  opacity: 0.4;
+  mask-image: linear-gradient(transparent 35%, #000);
 }
 
 /* The same mark as the phone app's Send button, in its white frame */
 .closingMark {
   position: relative;
-  justify-self: center;
-  inline-size: clamp(8rem, 20vw, 14rem);
+  inline-size: 4.5rem;
   aspect-ratio: 1;
-  margin-inline: 1rem;
+  margin-block-end: 1.25rem;
 
   svg {
     position: absolute;
@@ -444,7 +497,7 @@
   }
 
   > svg:first-child {
-    filter: drop-shadow(0 24px 32px rgb(0 10 60 / 0.45));
+    filter: drop-shadow(0 12px 16px rgb(0 10 60 / 0.4));
 
     path {
       fill: #fff;
@@ -452,5 +505,54 @@
       stroke-width: 18;
       stroke-linejoin: round;
     }
+  }
+}
+
+.closingActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.buttonGhost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 52px;
+  padding-inline: 1.5rem;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+  color: #fff;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    background-color: rgb(255 255 255 / 0.12);
+  }
+}
+
+.closingTicks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem 1.5rem;
+  margin-block: 1.5rem 0;
+  margin-inline: 0;
+  padding: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  i {
+    color: #8ce0ab;
+    font-size: 1.125rem;
   }
 }

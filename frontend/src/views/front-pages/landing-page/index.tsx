@@ -7,9 +7,7 @@ import { useEffect } from 'react'
 import dynamic from 'next/dynamic'
 
 // Component Imports — HeroSection is above-the-fold, eager-load
-import FreeTickets from './FreeTickets'
 import HeroSection from './HeroSection'
-import SideNav from './SideNav'
 import { useSettings } from '@core/hooks/useSettings'
 
 // Styles Imports
@@ -44,13 +42,13 @@ const LandingPageWrapper = () => {
 
   return (
     <div className={styles.page}>
-      <SideNav />
+      {/* One menu: the header's. The side menu repeated it, and the free plan's own strip
+          repeated the hero, the pricing table and the last panel. */}
       <div className={styles.content}>
         <HeroSection />
-        <FreeTickets />
+        <ChannelCards />
         <Promos />
         <Ideas />
-        <ChannelCards />
         <UsefulFeature />
         <Toolkit />
         <Pricing />

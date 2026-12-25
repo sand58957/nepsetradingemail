@@ -77,6 +77,12 @@
   @media (min-width: 900px) {
     grid-template-columns: minmax(0, 1fr) auto;
   }
+
+  /* On the homepage it sits on the tint already */
+  &[data-on-band] {
+    background-color: var(--nf-raised);
+    box-shadow: var(--nf-shadow);
+  }
 }
 
 .priceSlider {
@@ -153,6 +159,20 @@
   border-radius: 20px;
   background-color: var(--nf-raised);
   box-shadow: var(--nf-shadow);
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.25s ease;
+
+    &:hover {
+      transform: translateY(-4px);
+    }
+
+    &:not(.planHighlight):hover {
+      box-shadow: var(--nf-shadow-lift);
+    }
+  }
 
   p {
     margin: 0;

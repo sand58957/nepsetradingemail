@@ -11,6 +11,23 @@
   border-radius: 20px;
   color: #fff;
 
+  /* The pictures are sized from the poster's own width, so they fit it at any size */
+  container-type: inline-size;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.25s ease;
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow:
+        inset 0 0 0 1px rgb(255 255 255 / 12%),
+        0 24px 40px -18px rgb(8 21 58 / 55%);
+    }
+  }
+
   &[data-look='festival'] {
     background: linear-gradient(160deg, #15317f, #0b1f4b);
   }
@@ -22,11 +39,15 @@
   &[data-look='api'] {
     background: linear-gradient(160deg, #1a56e8, #0f35a4);
 
-    /* Wide posters: keep the text clear of the code window */
-    @media (min-width: 1400px) {
-      p {
-        padding-inline-end: 1.5rem;
-      }
+    /* Half for the words, half for the code window */
+    .promoText {
+      inline-size: 50%;
+      padding-inline-end: 0.5rem;
+    }
+
+    /* The headline sits above the code window, so it can run the poster's full width */
+    h3 {
+      inline-size: calc(100cqi - 3rem);
     }
   }
 }
@@ -65,7 +86,7 @@
     margin: 0;
     color: inherit;
     font-family: var(--nf-font-display), sans-serif;
-    font-size: 1.5rem;
+    font-size: clamp(1.375rem, 6cqi, 1.625rem);
     font-weight: 700;
     line-height: 1.12;
     letter-spacing: -0.025em;
@@ -142,19 +163,21 @@
   }
 }
 
+/* The whole request, inside the poster: nothing runs off its edge */
 .codeArt {
   position: absolute;
-  inset-block: 5.5rem -1rem;
-  inset-inline-end: -3.5rem;
+  inset-block-end: 1.5rem;
+  inset-inline-end: 4.5cqi;
   z-index: -1;
   overflow: hidden;
-  inline-size: 62%;
   border-radius: 12px;
   background-color: #0b1736;
-  box-shadow: 0 12px 32px rgb(15 26 51 / 28%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 8%),
+    0 12px 32px rgb(8 21 58 / 40%);
   color: #dfe8ff;
   font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  font-size: 0.6875rem;
+  font-size: clamp(0.5625rem, 2.8cqi, 0.75rem);
   line-height: 1.8;
   white-space: nowrap;
 

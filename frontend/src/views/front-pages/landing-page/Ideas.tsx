@@ -35,6 +35,7 @@ const Ideas = () => {
 
   return (
     <section id='ideas' className={homeStyles.section}>
+      <p className={homeStyles.eyebrow}>Message ideas</p>
       <h2 className={homeStyles.heading}>What will you send?</h2>
 
       <div className={styles.pills} role='group' aria-label='Kind of business'>

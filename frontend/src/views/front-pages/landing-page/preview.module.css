@@ -74,7 +74,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
-  block-size: 46rem;
+  block-size: 40rem;
   border-radius: 41px;
   background-color: var(--mui-palette-background-default);
   color: var(--mui-palette-text-primary);
@@ -82,8 +82,9 @@
   line-height: 1.5;
   scroll-margin-block-start: calc(var(--nf-header) + 2rem);
 
+  /* A first look: the top of the screen. The button under it opens the rest. */
   @media (min-width: 600px) {
-    block-size: 66rem;
+    block-size: 35rem;
     border-radius: 18px;
   }
 

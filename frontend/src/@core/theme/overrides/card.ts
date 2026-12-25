@@ -16,8 +16,8 @@ const card = (skin: Skin): Theme['components'] => {
         root: ({ ownerState }) => ({
           borderRadius: 'var(--mui-shape-customBorderRadius-lg)',
           ...(ownerState.variant !== 'outlined' && {
-            border: '1px solid var(--mui-palette-divider)',
-            boxShadow: 'none'
+            border: '1px solid var(--card-border)',
+            boxShadow: 'var(--card-shadow)'
           })
         })
       }

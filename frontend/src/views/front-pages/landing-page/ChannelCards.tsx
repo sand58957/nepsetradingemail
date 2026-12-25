@@ -89,7 +89,8 @@ const visuals: Record<ChannelId, ReactNode> = {
 
 const ChannelCards = () => {
   return (
-    <section id='channels' className={homeStyles.section}>
+    <section id='channels' className={`${homeStyles.section} ${homeStyles.sectionBand}`}>
+      <p className={homeStyles.eyebrow}>Five channels</p>
       <h2 className={homeStyles.heading}>Choose your channels</h2>
       <CardRow label='Channels' className={styles.cards}>
         {channels.map(channel => {

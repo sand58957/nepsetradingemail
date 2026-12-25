@@ -19,6 +19,17 @@
   box-shadow: var(--nf-shadow);
   scroll-margin-block-start: calc(var(--nf-header) + 5rem);
 
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.25s ease;
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--nf-shadow-lift);
+    }
+  }
+
   &[data-channel='telegram'] {
     --light: #3f8cf2;
     --dark: #164a9e;
@@ -58,14 +69,17 @@
   font-size: 0.8125rem;
   line-height: 1.35;
 
-  /* The channel's own sign, large and faint behind */
+  /* Nothing behind the picture but the colour and a soft light from the top corner */
   > i {
+    display: none;
+  }
+
+  &::before {
+    content: '';
     position: absolute;
-    inset-block-end: -2.5rem;
-    inset-inline-end: -2.25rem;
+    inset: 0;
     z-index: -1;
-    font-size: 11rem;
-    color: rgb(255 255 255 / 0.16);
+    background: radial-gradient(120% 90% at 0% 0%, rgb(255 255 255 / 0.22), transparent 60%);
   }
 }
 

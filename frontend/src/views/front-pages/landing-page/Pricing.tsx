@@ -120,18 +120,25 @@ const PricingPlan = ({ pageTitle }: { pageTitle?: string }) => {
     <section
       id='pricing-plans'
       ref={ref}
-      className={pageTitle ? classnames(styles.section, frontCommonStyles.layoutSpacing) : homeStyles.section}
+      className={
+        pageTitle
+          ? classnames(styles.section, frontCommonStyles.layoutSpacing)
+          : classnames(homeStyles.section, homeStyles.sectionBand)
+      }
     >
       {pageTitle ? (
         <h1 className={styles.title}>{pageTitle}</h1>
       ) : (
-        <h2 className={homeStyles.heading}>Pay for the size of your list</h2>
+        <>
+          <p className={homeStyles.eyebrow}>Pricing</p>
+          <h2 className={homeStyles.heading}>Pay for the size of your list</h2>
+        </>
       )}
       <p className={pageTitle ? styles.lede : homeStyles.lede}>
         Set your subscriber count to see your price. Every plan includes email campaigns, templates and automations.
       </p>
 
-      <div className={styles.priceControls}>
+      <div className={styles.priceControls} data-on-band={pageTitle ? undefined : ''}>
         <div className={styles.priceSlider}>
           <p>
             <strong>{currentTier.label}</strong> subscribers

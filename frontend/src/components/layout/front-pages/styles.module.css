@@ -17,12 +17,17 @@
   --nf-link: #1a56e8;
   --nf-soft: #ebf1ff;
   --nf-ok: #007036;
-  --nf-shadow: 0 0 3px rgb(15 26 51 / 12%), 0 6px 24px rgb(15 26 51 / 9%);
+  --nf-shadow: 0 0 0 1px rgb(15 26 51 / 5%), 0 1px 2px rgb(15 26 51 / 6%), 0 14px 32px -12px rgb(15 26 51 / 16%);
+  --nf-shadow-lift: 0 0 0 1px rgb(15 26 51 / 6%), 0 2px 4px rgb(15 26 51 / 6%), 0 24px 48px -16px rgb(15 26 51 / 24%);
+  --nf-wash: #e9effe;
 
   /* What the first screen of a phone sits on: the dashboard's own page colour */
   --nf-page: var(--mui-palette-background-default);
 
-  background-color: var(--nf-bg);
+  /* A breath of the brand's blue behind the top of the page, gone by the second screen */
+  background:
+    radial-gradient(70rem 34rem at 78% -8rem, var(--nf-wash), transparent 70%) no-repeat,
+    var(--nf-bg);
   color: var(--nf-body);
 }
 
@@ -40,7 +45,9 @@
   --nf-link: #8db2ff;
   --nf-soft: #1a2549;
   --nf-ok: #3fcb83;
-  --nf-shadow: 0 0 3px rgb(0 0 0 / 40%), 0 8px 28px rgb(0 0 0 / 35%);
+  --nf-shadow: 0 0 0 1px rgb(141 178 255 / 9%), inset 0 1px 0 rgb(255 255 255 / 4%), 0 16px 36px -14px rgb(0 0 0 / 60%);
+  --nf-shadow-lift: 0 0 0 1px rgb(141 178 255 / 18%), inset 0 1px 0 rgb(255 255 255 / 6%), 0 28px 52px -16px rgb(0 0 0 / 75%);
+  --nf-wash: #14204a;
 }
 
 /* Header */
@@ -49,13 +56,15 @@
   inset-block-start: 0;
   z-index: var(--header-z-index);
   inline-size: 100%;
-  border-block-end: 1px solid var(--nf-line);
-  background-color: var(--nf-bg);
+  border-block-end: 1px solid color-mix(in srgb, var(--nf-line) 70%, transparent);
+  background-color: color-mix(in srgb, var(--nf-bg) 92%, transparent);
+  backdrop-filter: saturate(1.6) blur(16px);
 
   /* As in the dashboard: no line, on the page's own colour */
   @media (max-width: 599px) {
     border-block-end: 0;
     background-color: var(--nf-page);
+    backdrop-filter: none;
   }
 }
 
@@ -73,6 +82,11 @@
 
   @media (min-width: 600px) {
     padding-inline: 1.5rem;
+  }
+
+  /* In line with the sections below it */
+  @media (min-width: 1200px) {
+    padding-inline: max(2.5rem, calc((100% - 80rem) / 2));
   }
 }
 
@@ -128,9 +142,12 @@
   font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
-  transition: color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
 
   &:hover {
+    background-color: var(--nf-soft);
     color: var(--nf-link);
   }
 }
@@ -156,7 +173,13 @@
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 0.15s ease;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 18%),
+    0 1px 2px rgb(11 38 130 / 30%),
+    0 6px 14px -6px rgb(26 86 232 / 55%);
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
 
   @media (max-width: 389px) {
     padding-inline: 0.75rem;
@@ -164,6 +187,10 @@
 
   &:hover {
     background-color: var(--nf-action-hover);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 18%),
+      0 1px 2px rgb(11 38 130 / 30%),
+      0 10px 20px -8px rgb(26 86 232 / 65%);
   }
 }
 

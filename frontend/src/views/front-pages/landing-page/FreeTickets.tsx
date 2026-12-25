@@ -11,15 +11,17 @@ import RidgeLines from '@components/layout/shared/RidgeLines'
 import homeStyles from './home.module.css'
 import styles from './pass.module.css'
 
-// Each part of the ticket draws what it gives: 500 people are 500 dots (twelve rows of 42, less four),
+// Each part of the ticket draws what it gives: 500 people are five faces and the 495 behind them,
 // and 12,000 emails are twelve envelopes
 const people = (
-  <svg viewBox='0 0 168 48' width='168' height='48'>
-    <pattern id='pass-person' width='4' height='4' patternUnits='userSpaceOnUse'>
-      <circle cx='2' cy='2' r='1.3' fill='currentColor' />
-    </pattern>
-    <path d='M0 0h168v44h-16v4H0Z' fill='url(#pass-person)' />
-  </svg>
+  <span className={styles.people}>
+    <i />
+    <i />
+    <i />
+    <i />
+    <i />
+    <b>+495</b>
+  </span>
 )
 
 const emails = (
@@ -72,6 +74,7 @@ const parts: { big: string; text: string; art: ReactNode }[] = [
 const FreeTickets = () => {
   return (
     <section className={homeStyles.section}>
+      <p className={homeStyles.eyebrow}>Free plan</p>
       <h2 className={homeStyles.heading}>Free when you sign up</h2>
       <div className={styles.pass}>
         <div className={styles.lead}>

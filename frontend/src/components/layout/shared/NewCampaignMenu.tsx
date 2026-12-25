@@ -28,7 +28,7 @@ const NewCampaignMenu = () => {
     <>
       <Button
         id='new-campaign-button'
-        variant='tonal'
+        variant='outlined'
         aria-haspopup='menu'
         aria-expanded={Boolean(anchorEl)}
         aria-controls={anchorEl ? 'new-campaign-menu' : undefined}

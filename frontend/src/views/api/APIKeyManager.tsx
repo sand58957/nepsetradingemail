@@ -282,9 +282,16 @@ const APIKeyManager = () => {
                   <TableBody>
                     {keys.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={8} align='center' sx={{ py: 4 }}>
+                        <TableCell colSpan={8} align='center' sx={{ py: 8 }}>
                           <TableMessage>
-                            <Typography color='text.secondary'>No API keys yet. Create one to get started.</Typography>
+                            <Box sx={{ display: 'grid', justifyItems: 'center', gap: 1 }}>
+                              <i className='tabler-key text-[2rem] text-primary' aria-hidden='true' />
+                              <Typography variant='h6'>No API keys yet</Typography>
+                              <Typography color='text.secondary' sx={{ maxWidth: '26rem' }}>
+                                A key lets your own website or app send messages through one channel. Use Create API
+                                key above, then copy the key into your code.
+                              </Typography>
+                            </Box>
                           </TableMessage>
                         </TableCell>
                       </TableRow>

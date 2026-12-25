@@ -22,6 +22,7 @@ const ContactUs = () => {
 
   return (
     <section id='contact-us' ref={ref} className={homeStyles.section}>
+      <p className={homeStyles.eyebrow}>Contact</p>
       <h2 className={homeStyles.heading}>Talk to us</h2>
       <p className={homeStyles.lede}>Upgrade your plan, buy API credits, or get help setting up a channel.</p>
       {/* No message form: the old one posted nowhere, so every enquiry was lost

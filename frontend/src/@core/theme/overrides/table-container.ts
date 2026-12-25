@@ -9,6 +9,25 @@ const tableContainer: Theme['components'] = {
         position: 'relative'
       }
     }
+  },
+
+  // Lists read as lists: body text at reading size, rows no taller than their menu button needs
+  MuiTableCell: {
+    styleOverrides: {
+      sizeMedium: {
+        paddingBlock: '0.5rem'
+      },
+      body: {
+        fontSize: '0.875rem'
+      },
+      head: {
+        paddingBlock: '0.75rem',
+        fontSize: '0.8125rem',
+        fontWeight: 600,
+        color: 'var(--mui-palette-text-secondary)',
+        whiteSpace: 'nowrap'
+      }
+    }
   }
 }
 

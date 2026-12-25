@@ -37,17 +37,17 @@
 
   @media (max-width: 899px) {
     li:nth-child(even) {
-      border-inline-start: 2px dotted var(--nf-line-strong);
+      border-inline-start: 1px dashed var(--nf-line-strong);
     }
 
     li:nth-child(n + 3) {
-      border-block-start: 2px dotted var(--nf-line-strong);
+      border-block-start: 1px dashed var(--nf-line-strong);
     }
   }
 
   @media (min-width: 900px) {
     li + li {
-      border-inline-start: 2px dotted var(--nf-line-strong);
+      border-inline-start: 1px dashed var(--nf-line-strong);
     }
   }
 
@@ -144,6 +144,59 @@
   svg {
     block-size: auto;
     max-inline-size: 100%;
+  }
+}
+
+/* Five people in a row, and a count of the rest */
+.people {
+  display: flex;
+  align-items: center;
+
+  i {
+    --tone: var(--nf-link);
+
+    flex: none;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border: 2px solid var(--nf-raised);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 38%, #fff 0 20%, transparent 21%),
+      radial-gradient(ellipse 46% 34% at 50% 100%, #fff 0 98%, transparent 100%),
+      var(--tone);
+  }
+
+  i + i {
+    margin-inline-start: -0.625rem;
+  }
+
+  i:nth-child(2) {
+    --tone: color-mix(in srgb, var(--nf-link) 78%, #fff);
+  }
+
+  i:nth-child(3) {
+    --tone: color-mix(in srgb, var(--nf-link) 60%, #0b1f4b);
+  }
+
+  i:nth-child(4) {
+    --tone: color-mix(in srgb, var(--nf-link) 55%, #fff);
+  }
+
+  i:nth-child(5) {
+    --tone: color-mix(in srgb, var(--nf-link) 80%, #0b1f4b);
+  }
+
+  b {
+    margin-inline-start: 0.5rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.5rem;
+    border-radius: 999px;
+    background-color: var(--nf-soft);
+    color: var(--nf-link);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
   }
 }
 
